@@ -65,6 +65,7 @@ const STRINGS := {
 	"settings.music_vol": "Music Volume",
 	"settings.sfx_on": "Sound Effects",
 	"settings.sfx_vol": "SFX Volume",
+	"settings.fullscreen": "Fullscreen",
 	"settings.dmg_nums": "Damage Numbers",
 	"settings.back": "Back",
 

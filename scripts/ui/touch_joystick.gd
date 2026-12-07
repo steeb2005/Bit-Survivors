@@ -53,11 +53,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		var delta := ev.position - _origin
 		var dist := delta.length()
-		# Gently slide the anchor if the thumb drifts far past the outer ring.
-		if dist > MAX_RADIUS * 1.25:
-			_origin = ev.position - delta.normalized() * (MAX_RADIUS * 1.25)
-			delta = ev.position - _origin
-			dist = delta.length()
 		var clamped := delta.limit_length(MAX_RADIUS)
 		_knob = _origin + clamped
 		if dist <= DEADZONE:

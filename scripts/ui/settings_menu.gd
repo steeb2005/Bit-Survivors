@@ -7,6 +7,7 @@ var _music_check: Button
 var _music_slider: HSlider
 var _sfx_check: Button
 var _sfx_slider: HSlider
+var _fullscreen_check: Button
 var _dmg_check: Button
 var _evo_guide: Control
 
@@ -56,6 +57,10 @@ func _ready() -> void:
 	_sfx_check.toggled.connect(func(on: bool) -> void: Sfx.set_sfx_enabled(on))
 	v.add_child(_sfx_check)
 	_sfx_slider = _make_slider_row(v, L.t("settings.sfx_vol"), func(val: float) -> void: Sfx.set_sfx_volume(val))
+
+	_fullscreen_check = UiKit.toggle_button(L.t("settings.fullscreen"), 18)
+	_fullscreen_check.toggled.connect(func(on: bool) -> void: G.set_fullscreen(on))
+	v.add_child(_fullscreen_check)
 
 	_dmg_check = UiKit.toggle_button(L.t("settings.dmg_nums"), 18)
 	_dmg_check.toggled.connect(func(on: bool) -> void:
@@ -199,6 +204,7 @@ func open() -> void:
 	_sfx_check.set_pressed_no_signal(G.sfx_on)
 	_sfx_slider.set_value_no_signal(G.sfx_vol)
 	_sfx_slider.value_changed.emit(G.sfx_vol)
+	_fullscreen_check.set_pressed_no_signal(G.is_fullscreen())
 	_dmg_check.set_pressed_no_signal(G.damage_numbers)
 	if _evo_guide != null:
 		_evo_guide.visible = false
