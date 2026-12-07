@@ -10,6 +10,7 @@ const DEADZONE := 6.0
 
 var main: Node = null
 var output := Vector2.ZERO
+var blocked_controls: Array = []
 
 var _touch_id := -1
 var _active := false
@@ -34,6 +35,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var ev := event as InputEventScreenTouch
 		if ev.pressed:
 			if _touch_id != -1 or get_tree().paused or main == null or main.game_over or main.won:
+				return
+			if _is_over_blocked_control(ev.position):
 				return
 			_touch_id = ev.index
 			_active = true
@@ -63,6 +66,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			output = clamped / MAX_RADIUS
 		_sync_player()
 		queue_redraw()
+
+
+func _is_over_blocked_control(pos: Vector2) -> bool:
+	for c in blocked_controls:
+		if not is_instance_valid(c) or not c.is_visible_in_tree():
+			continue
+		var local_pos: Vector2 = c.get_global_transform_with_canvas().affine_inverse() * pos
+		if Rect2(Vector2.ZERO, c.size).has_point(local_pos):
+			return true
+	return false
 
 
 func _reset() -> void:

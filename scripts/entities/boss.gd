@@ -311,8 +311,6 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 					queue_redraw()
 					Sfx.play("bomb", -5.0)
 					Fx.poof(main.fx_layer, global_position, 1.5)
-					if main.camera != null:
-						main.camera.add_trauma(0.35)
 					var n := 4 if _enraged else 3
 					for i in n:
 						var a := TAU * float(i) / float(n) + randf_range(-0.2, 0.2)
@@ -421,8 +419,6 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 						Fx.sparkle(main.fx_layer, global_position, 1.5)
 						sprite.play("Attack")
 						Sfx.play("boss_roar", -5.0)
-						if main.camera != null:
-							main.camera.add_trauma(0.28)
 						var n: int = int(cfg["orbs_enraged"]) if _enraged else int(cfg["orbs"])
 						for i in n:
 							var a := TAU * float(i) / float(n)
@@ -458,8 +454,6 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 					sprite.play("Attack")
 					Sfx.play("boss_roar", -4.0)
 					Fx.poof(main.fx_layer, global_position, 1.4)
-					if main.camera != null:
-						main.camera.add_trauma(0.25)
 					var bat_count: int = int(cfg["bat_swarm_enraged"]) if _enraged else int(cfg["bat_swarm"])
 					main.spawn_flyby_flock("Bat", bat_count)
 					_spec_cycle += 1
@@ -574,8 +568,6 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 					sprite.position = Vector2(0.0, 3.0)
 					Sfx.play("bomb", -5.0, 0.08)
 					Fx.poof(main.fx_layer, global_position + Vector2(0.0, 8.0), 1.35)
-					if main.camera != null:
-						main.camera.add_trauma(0.32)
 					# Spawn telegraphed ground-strike zones around the arena + player to dodge.
 					# Stagger delays & throttle per-zone FX/SFX to prevent frame spikes on eruption.
 					var zones := 4 if _enraged else 3
@@ -599,8 +591,6 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 					sprite.play("Attack")
 					sprite.frame = 0
 					Sfx.play("boss_roar", -5.0)
-					if main.camera != null:
-						main.camera.add_trauma(0.25)
 					var base_a := (pl.global_position - global_position).angle()
 					var storm_spd := 130.0 if _enraged else 115.0
 					var storm_life := 4.8 if _enraged else 4.2
@@ -728,8 +718,6 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 						modulate = Color(1.15, 1.08, 1.25)
 						Sfx.play("boss_roar", -5.0)
 						Fx.poof(main.fx_layer, global_position, 1.3)
-						if main.camera != null:
-							main.camera.add_trauma(0.24)
 						var burst_n := 8 if _enraged else 6
 						for b in burst_n:
 							var ba := _spec_angle + TAU * float(b) / float(burst_n)
@@ -807,8 +795,6 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 						Sfx.play("shoot", -10.0, 0.15)
 					if _spec_t <= 0.0:
 						Fx.poof(main.fx_layer, global_position, 1.1)
-						if main.camera != null:
-							main.camera.add_trauma(0.22)
 						_spec_count += 1
 						var total_jumps := 4 if _enraged else 3
 						if _spec_count < total_jumps:

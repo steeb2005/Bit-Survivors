@@ -375,7 +375,6 @@ func spawn_boss(id: String, dist := 480.0) -> void:
 	hud.banner(L.f("banner.boss_approaches_fmt", [title]), UiText.COL_RED)
 	Sfx.play("boss_roar", 0.0, 0.02)
 	Sfx.music("boss")
-	camera.add_trauma(0.6)
 
 
 ## Boss HP changed -> the boss bar follows it immediately.
@@ -388,7 +387,6 @@ func on_boss_died(b: Boss) -> void:
 	var pos := b.global_position
 	Fx.spawn(fx_layer, pos, "big_explosion", 1.0)
 	Fx.sparkle(fx_layer, pos + Vector2(0, -10), 1.5)
-	camera.add_trauma(0.7)
 	if b.is_final:
 		hud.hide_boss()
 		var boss_title := str(DB.BOSSES.get(b.id, {}).get("title", b.id))
@@ -479,7 +477,6 @@ func pull_all_gems() -> void:
 
 func bomb() -> void:
 	Sfx.play("bomb", -2.0)
-	camera.add_trauma(0.65)
 	_bomb_buf.clear()
 	grid.query_circle(player.global_position, 420.0, _bomb_buf)
 	var fx_count := 0
@@ -512,7 +509,6 @@ func is_frozen() -> bool:
 
 func lightning_strike(pos: Vector2, damage: float, radius: float, kb: float, weapon_id := "lightning") -> void:
 	Fx.play_strip(fx_layer, pos + Vector2(0, -20), DB.PROJ_SHEETS["lightning"], 2.2 * radius / 26.0)
-	camera.add_trauma(0.12)
 	_grid_buf.clear()
 	grid.query_circle(pos, radius, _grid_buf)
 	for e in _grid_buf:
@@ -805,8 +801,6 @@ func _levelup_shockwave() -> void:
 	const WAVE_RADIUS := 100.0
 	const WAVE_KB := 320.0
 	Fx.shockwave(fx_layer, player.global_position, WAVE_RADIUS, Color(1.0, 1.0, 1.0), 0.36)
-	if camera != null:
-		camera.add_trauma(0.18)
 	_grid_buf.clear()
 	grid.query_circle(player.global_position, WAVE_RADIUS, _grid_buf)
 	for e in _grid_buf:
@@ -830,7 +824,6 @@ func _on_player_died() -> void:
 	grid.clear()
 	Sfx.stop_music()
 	Sfx.play("lose", -2.0)
-	camera.add_trauma(0.5)
 	await get_tree().create_timer(1.2).timeout
 	G.end_run(false)
 	get_tree().paused = true
@@ -884,10 +877,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_F3:
 				debug_spawn_next_map_boss()
 			KEY_F4:
-				if not game_over and not won and cheat_menu != null:
+				if not game_over and not won and not levelup_menu.visible and cheat_menu != null:
 					if cheat_menu.visible:
 						cheat_menu.close_menu()
 					else:
+						if pause_menu != null and pause_menu.visible:
+							pause_menu.close_menu()
 						cheat_menu.open_menu()
 					get_viewport().set_input_as_handled()
 			KEY_F5:

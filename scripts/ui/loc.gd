@@ -13,14 +13,12 @@ class_name L
 const STRINGS := {
 	# --- Title screen ---
 	"title.name": "BIT SURVIVOR",
-	"title.tagline": "— a survivors-like bullet heaven —",
 	"title.start": "START RUN",
 	"title.upgrades": "UPGRADES",
 	"title.quit": "Quit",
 	"title.best_fmt": "Best time: %s   ·   Total gold: %d   ·   Runs: %d",
 	"title.time_none": "--:--",
 	"title.controls": "WASD / arrows / touch & drag to move — weapons fire automatically — ESC pauses",
-	"title.goal": "Survive 15 minutes. Kill the Vampire Lord to win.",
 	"hero.bonus.Knight": "+10 HP, +1 Armor",
 	"hero.bonus.Wizard": "+10% Area",
 	"hero.bonus.Ranger": "+10% Move Speed",
@@ -67,7 +65,6 @@ const STRINGS := {
 	"settings.music_vol": "Music Volume",
 	"settings.sfx_on": "Sound Effects",
 	"settings.sfx_vol": "SFX Volume",
-	"settings.shake": "Screen Shake",
 	"settings.dmg_nums": "Damage Numbers",
 	"settings.back": "Back",
 

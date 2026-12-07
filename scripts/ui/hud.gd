@@ -128,6 +128,22 @@ func _ready() -> void:
 	)
 	stats_box.add_child(pause_btn)
 
+	var cheat_btn := UiKit.button("CHEAT", 13, "dark")
+	cheat_btn.custom_minimum_size = Vector2(68, 32)
+	cheat_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	cheat_btn.tooltip_text = "Cheat Menu (F4)"
+	cheat_btn.pressed.connect(func() -> void:
+		if main == null or main.game_over or main.won or main.levelup_menu.visible or main.cheat_menu == null:
+			return
+		if main.cheat_menu.visible:
+			main.cheat_menu.close_menu()
+		else:
+			if main.pause_menu != null and main.pause_menu.visible:
+				main.pause_menu.close_menu()
+			main.cheat_menu.open_menu()
+	)
+	stats_box.add_child(cheat_btn)
+
 	# --- Loadout icons (top-left, under XP bar) ---
 	var loadout := VBoxContainer.new()
 	loadout.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -203,6 +219,7 @@ func _ready() -> void:
 
 	_touch_joystick = TouchJoystickScript.new()
 	_touch_joystick.main = main
+	_touch_joystick.blocked_controls = [pause_btn, cheat_btn]
 	add_child(_touch_joystick)
 
 	G.xp_changed.connect(_on_xp_changed)

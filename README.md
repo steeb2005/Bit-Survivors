@@ -9,7 +9,7 @@ A Vampire Survivors–style "bullet heaven" built in **Godot 4.7.2 (GL Compatibi
 | Icon | `assets/sprites/Weapons/Icons/Icon_Might.png` |
 | Audio | Per-map OGG soundtrack (10 8 Bit Music Loops) + procedural SFX |
 | Status | Feature complete — polish & balance ongoing |
-| Last updated | 2026-12-06 — 11 weapons, 5 maps / 15 bosses, F4 Cheat Menu, Settings Evolution Guide |
+| Last updated | 2026-12-07 — 11 weapons, 5 maps / 15 bosses, F4 / HUD Cheat Menu, mobile touch controls, title screen cleanup |
 
 ## What it is
 
@@ -20,8 +20,8 @@ Bit Survivor is a survivors-like where you pick one of four heroes, choose one o
 1. Open `Bit Survivor/project.godot` in **Godot 4.7+**.
 2. Press **F5** (Play). No plugins or extra setup required.
 3. Pick a hero on the title screen, choose a map, and start your run.
-4. Move with **WASD / arrows / left stick**. Weapons fire automatically.
-5. Collect XP gems to level up and pick 1 of 3 upgrades. **ESC / P** pauses; open **Settings → `?`** anytime to view the **Evolution Guide**.
+4. Move with **WASD / arrows / left stick / touch & drag**. Weapons fire automatically.
+5. Collect XP gems to level up and pick 1 of 3 upgrades. **ESC / P** (or the top-right `||` button) pauses; open **Settings → `?`** anytime to view the **Evolution Guide**.
 
 ### Headless test modes (CLI)
 
@@ -60,7 +60,7 @@ Bit Survivor/
 │   ├── entities/          # player, enemy, boss, boss_hazard, projectile, pickup, ground_pool, breakable_prop
 │   ├── systems/           # enemy_spawner.gd (waves, timed & random events, elites, boss schedule)
 │   ├── tools/             # enemy_spawn_test.gd, weapon_mechanic_test.gd, ui_test.gd
-│   ├── ui/                # hud, levelup_menu, pause_menu, settings_menu, cheat_menu, shop, title, end_screen, loc, ui_kit, ui_tooltip
+│   ├── ui/                # hud, levelup_menu, pause_menu, settings_menu, cheat_menu, touch_joystick, shop, title, end_screen, loc, ui_kit, ui_tooltip
 │   ├── weapons/           # weapon.gd (all 11 behaviors)
 │   └── world/             # camera, ground (infinite scrolling biomes + trails & props)
 ├── tools/
@@ -155,13 +155,14 @@ Maxing everything costs **5,300 gold**.
 
 | Input | Action |
 |---|---|
-| WASD / arrows / left stick | Move |
+| WASD / arrows / left stick / touch & drag | Move (floating virtual joystick on touchscreens) |
 | *(none)* | Weapons fire automatically |
-| `ESC` / `P` | Pause menu |
+| `ESC` / `P` / HUD `||` | Pause menu |
+| `F4` / HUD `CHEAT` | Toggle Cheat / Debug Menu |
 | `1`–`9` | Pick level-up option |
 | `R` | Reroll level-up choices |
 
-Dev hotkeys (in-run): **F1** grant all (Lv 2) · **F2** +3× level XP · **F3** spawn next map boss · **F4** toggle **Cheat / Debug Menu** (Quick Actions, Weapons & Passives, Bosses, Enemies, Events) · **F5** bomb · **F6** advance timer `+1:00` · **F7** toggle god mode · **F8** +100 gold.
+Dev hotkeys (in-run): **F1** grant all (Lv 2) · **F2** +3× level XP · **F3** spawn next map boss · **F4** (or top-right HUD **CHEAT** button) toggle **Cheat / Debug Menu** (Quick Actions, Weapons & Passives, Bosses, Enemies, Events) · **F5** bomb · **F6** advance timer `+1:00` · **F7** toggle god mode · **F8** +100 gold.
 
 ## Audio
 

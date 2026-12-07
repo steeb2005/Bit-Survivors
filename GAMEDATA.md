@@ -8,7 +8,7 @@ upgrades, pickups, drops and all the numbers in between.
 | Game | Bit Survivor (folder: `Bit Survivor`) |
 | Engine | Godot 4.7.2 (GL Compatibility) |
 | Source of truth | `scripts/data/db.gd` (this doc transcribes it 1:1) |
-| Last updated | 2026-12-04 — Vampire Lord Blood Nova upgrade (2-ring staggered nova + silent Bat flyby swarm) |
+| Last updated | 2026-12-07 — Mobile/touch controls, on-screen HUD Pause & Cheat Menu buttons, touch-friendly Cheat Menu |
 
 > Every value below is read straight from `scripts/data/db.gd` and the systems
 > that consume it (`enemy_spawner.gd`, `main.gd`, `game.gd`, `boss.gd`,
@@ -476,9 +476,10 @@ cooldown, area, luck, growth).
 
 | Input | Action |
 |---|---|
-| WASD / arrows / left stick | Move |
+| WASD / arrows / left stick / touch & drag | Move (floating `TouchJoystick` on touchscreens; ignores HUD buttons) |
 | *nothing* | Weapons fire automatically |
-| `ESC` / `P` | Pause menu |
+| `ESC` / `P` / HUD `||` | Pause menu |
+| `F4` / HUD `CHEAT` | Toggle in-run Cheat / Debug Menu |
 | `1`–`9` | Pick level-up option |
 | `R` | Reroll level-up choices |
 
@@ -489,7 +490,7 @@ Dev hotkeys (in-run):
 | F1 | Grant all weapons + passives (level 2) |
 | F2 | Dump 3× current level's XP |
 | F3 | Spawn current map's boss (cycles through the map's scheduled bosses) |
-| F4 | Toggle in-run Cheat / Debug Menu (pause-aware, tabbed: Quick Actions, Weapons & Passives, Bosses, Enemies, Events) |
+| F4 / HUD `CHEAT` | Toggle in-run Cheat / Debug Menu (pause-aware, touch-friendly, tabbed: Quick Actions, Weapons & Passives, Bosses, Enemies, Events) |
 | F5 | Bomb |
 | F6 | Advance run timer by +1:00 (repeatable; syncs spawn era, scaling, events & boss schedule) |
 | F7 | Toggle god mode |

@@ -10,7 +10,7 @@ A Vampire Survivors–style "bullet heaven" built in **Godot 4.7** using the
 | Assets | Survivors Starter Kit v1.0 (sprites) · 10 8 Bit Music Loops (soundtrack) |
 | Icon | `assets/sprites/Weapons/Icons/Icon_Might.png` |
 | Status | FEATURE COMPLETE — polish & balance ongoing |
-| Last updated | 2026-12-05 — Holy Water rework (Sanctified Chill & Blessed Font), Whip/Axe/Orbs polish, Dungeon boss pacing, HUD/flyby fixes |
+| Last updated | 2026-12-07 — Mobile/touch HUD Cheat Menu button, TouchJoystick button-blocking, touch-friendly Cheat Menu sizing, title screen text cleanup |
 
 ---
 
@@ -91,7 +91,7 @@ Legend: `[x]` done · `[~]` partially done / needs polish · `[ ]` TODO
 
 ### 6. UI/UX
 - [x] Title screen with animated hero select (stats, starter weapon, bonus)
-- [x] HUD: XP bar, level, run timer, kill counter, gold counter, weapon/passive loadout icons
+- [x] HUD: XP bar, level, run timer, kill counter, gold counter, weapon/passive loadout icons, plus top-right `||` Pause and `CHEAT` buttons and floating `TouchJoystick` for mobile/touchscreens
 - [x] Boss health bar + intro banners + event toasts
 - [x] Pause menu (Esc): stats, loadout, audio toggles, restart/quit
 - [x] Game over + victory screens with run stats and persisted best time
@@ -148,6 +148,14 @@ Legend: `[x]` done · `[~]` partially done / needs polish · `[ ]` TODO
 ---
 
 ## Changelog
+
+### 2026-12-07 — Mobile Cheat Menu Button, Touch Controls Polish & Title Screen Cleanup
+
+- **On-screen HUD Cheat Menu button (`scripts/ui/hud.gd`, `scripts/main.gd`)**: Added a compact `UiKit`-styled `CHEAT` button directly below the top-right `||` Pause button so mobile/touch players can toggle the Cheat Menu in one tap without function keys. Guarded both the HUD button and `KEY_F4` against `game_over`, `won`, and `levelup_menu.visible`, with clean pause-state handoff when `pause_menu` is open.
+- **TouchJoystick HUD button blocking (`scripts/ui/touch_joystick.gd`, `scripts/ui/hud.gd`)**: Added `blocked_controls` and `_is_over_blocked_control()` to `TouchJoystick` and registered `pause_btn` and `cheat_btn`, preventing taps on HUD buttons from triggering the floating virtual thumbstick.
+- **Touch-friendly Cheat Menu (`scripts/ui/cheat_menu.gd`)**: Expanded the panel to `980×610` within the `1280×720` canvas stretch, simplified the header close button to `"Close"` (`116×42`), increased button heights (`40–42px`) across all tabs and rows for touch tapping, and set `scroll_deadzone = 8` on tab `ScrollContainer`s.
+- **Title screen text cleanup (`scripts/ui/title.gd`, `scripts/ui/loc.gd`)**: Removed the subtitle below **BIT SURVIVOR** (`title.tagline`) and the outdated goal line below the controls hint (`title.goal`).
+- **Verification**: `--smoketest` → `SMOKE_OK` (exit `0`), `--uitest` → `UI_OK (50 checks, 0 failures)` (exit `0`).
 
 ### 2026-12-06 — F4 Cheat Menu (+Events), F6 +1:00 skip, Weapon/Evo Reworks & GroundPool Optimization
 

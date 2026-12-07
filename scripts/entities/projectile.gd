@@ -277,8 +277,6 @@ func _explode() -> void:
 		return
 	Fx.explosion(main.fx_layer, global_position, maxf(1.0, explode_radius / 40.0))
 	Sfx.play("bomb", -8.0)
-	if main.camera != null:
-		main.camera.add_trauma(0.2)
 	_boom_buf.clear()
 	main.grid.query_circle(global_position, explode_radius, _boom_buf)
 	for e in _boom_buf:

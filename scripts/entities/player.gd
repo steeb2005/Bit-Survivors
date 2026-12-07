@@ -104,8 +104,6 @@ func take_damage(amount: float, _from_pos: Vector2) -> void:
 	invuln = 0.18
 	DamageNumber.spawn(main.dmg_layer if main != null else null, global_position + Vector2(0, -16), "-" + str(int(dmg)), DamageNumber.COLOR_PLAYER, 10)
 	Sfx.play("hurt", -4.0)
-	if main != null and main.camera != null:
-		main.camera.add_trauma(0.4)
 	queue_redraw()
 	var tw := create_tween()
 	modulate = Color(1.6, 0.5, 0.5)

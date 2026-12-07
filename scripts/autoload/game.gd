@@ -42,7 +42,6 @@ var music_on := true
 var sfx_on := true
 var music_vol := 1.0
 var sfx_vol := 1.0
-var screen_shake := true
 var damage_numbers := true
 var meta := {}               # meta upgrade id -> owned rank (persistent)
 
@@ -408,7 +407,6 @@ func _save() -> void:
 	cfg.set_value("audio", "sfx_on", sfx_on)
 	cfg.set_value("audio", "music_vol", music_vol)
 	cfg.set_value("audio", "sfx_vol", sfx_vol)
-	cfg.set_value("settings", "screen_shake", screen_shake)
 	cfg.set_value("settings", "damage_numbers", damage_numbers)
 	cfg.save(SAVE_PATH)
 
@@ -428,7 +426,6 @@ func _load_save() -> void:
 	sfx_on = bool(cfg.get_value("audio", "sfx_on", true))
 	music_vol = clampf(float(cfg.get_value("audio", "music_vol", 1.0)), 0.0, 1.0)
 	sfx_vol = clampf(float(cfg.get_value("audio", "sfx_vol", 1.0)), 0.0, 1.0)
-	screen_shake = bool(cfg.get_value("settings", "screen_shake", true))
 	damage_numbers = bool(cfg.get_value("settings", "damage_numbers", true))
 
 

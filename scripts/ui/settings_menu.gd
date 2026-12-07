@@ -1,13 +1,12 @@
 class_name SettingsScreen
 extends Control
-## Settings overlay: music/SFX toggles + volume sliders, screen shake, damage numbers,
+## Settings overlay: music/SFX toggles + volume sliders, damage numbers,
 ## plus a "?" Evolution Guide popup showing all weapon + passive evolution recipes.
 
 var _music_check: Button
 var _music_slider: HSlider
 var _sfx_check: Button
 var _sfx_slider: HSlider
-var _shake_check: Button
 var _dmg_check: Button
 var _evo_guide: Control
 
@@ -57,13 +56,6 @@ func _ready() -> void:
 	_sfx_check.toggled.connect(func(on: bool) -> void: Sfx.set_sfx_enabled(on))
 	v.add_child(_sfx_check)
 	_sfx_slider = _make_slider_row(v, L.t("settings.sfx_vol"), func(val: float) -> void: Sfx.set_sfx_volume(val))
-
-	_shake_check = UiKit.toggle_button(L.t("settings.shake"), 18)
-	_shake_check.toggled.connect(func(on: bool) -> void:
-		G.screen_shake = on
-		G._save()
-	)
-	v.add_child(_shake_check)
 
 	_dmg_check = UiKit.toggle_button(L.t("settings.dmg_nums"), 18)
 	_dmg_check.toggled.connect(func(on: bool) -> void:
@@ -207,7 +199,6 @@ func open() -> void:
 	_sfx_check.set_pressed_no_signal(G.sfx_on)
 	_sfx_slider.set_value_no_signal(G.sfx_vol)
 	_sfx_slider.value_changed.emit(G.sfx_vol)
-	_shake_check.set_pressed_no_signal(G.screen_shake)
 	_dmg_check.set_pressed_no_signal(G.damage_numbers)
 	if _evo_guide != null:
 		_evo_guide.visible = false

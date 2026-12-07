@@ -33,7 +33,6 @@ func _ready() -> void:
 	v.add_child(UiKit.flourish("flourish_light"))
 	var title := UiText.label(L.t("title.name"), 58, Color(0.9, 0.2, 0.25), 8)
 	v.add_child(title)
-	v.add_child(UiText.label(L.t("title.tagline"), 19, UiText.COL_DIM, 0))
 	v.add_child(UiKit.divider())
 	v.add_child(_spacer(4))
 	# Hero cards.
@@ -77,7 +76,6 @@ func _ready() -> void:
 	_best_label = UiText.label("", 17, UiText.COL_GOLD, 3)
 	v.add_child(_best_label)
 	v.add_child(UiText.label(L.t("title.controls"), 14, UiText.COL_DIM, 0))
-	v.add_child(UiText.label(L.t("title.goal"), 14, UiText.COL_TEXT, 0))
 	# Meta-progression shop overlay (hidden until opened).
 	_shop = ShopScreen.new()
 	add_child(_shop)

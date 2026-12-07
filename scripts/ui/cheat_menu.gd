@@ -28,7 +28,7 @@ func _ready() -> void:
 	add_child(center)
 
 	var panel := UiKit.panel("frame_large", 2.0, 10)
-	panel.custom_minimum_size = Vector2(920, 580)
+	panel.custom_minimum_size = Vector2(980, 610)
 	center.add_child(panel)
 
 	var root_v := VBoxContainer.new()
@@ -45,7 +45,9 @@ func _ready() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 
-	var close_btn := UiKit.button("Close [F4]", 16, "blue")
+	var close_btn := UiKit.button("Close", 16, "blue")
+	close_btn.custom_minimum_size = Vector2(116, 42)
+	close_btn.tooltip_text = "Close (F4)"
 	close_btn.pressed.connect(close_menu)
 	header.add_child(close_btn)
 
@@ -68,6 +70,7 @@ func _ready() -> void:
 	for t in tabs:
 		var tid: String = t["id"]
 		var btn := UiKit.button(str(t["label"]), 16, "dark")
+		btn.custom_minimum_size = Vector2(0, 42)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.pressed.connect(func() -> void: _select_tab(tid))
 		tab_bar.add_child(btn)
@@ -129,6 +132,7 @@ func _select_tab(tab_id: String) -> void:
 func _make_scroll() -> Array:
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.scroll_deadzone = 8
 	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var vbox := VBoxContainer.new()
@@ -223,6 +227,7 @@ func _build_quick_tab() -> ScrollContainer:
 
 func _add_action_btn(parent: Container, text: String, cb: Callable, kind := "dark") -> Button:
 	var b := UiKit.button(text, 16, kind)
+	b.custom_minimum_size = Vector2(0, 42)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(func() -> void:
 		if main == null:
@@ -259,7 +264,7 @@ func _build_items_tab() -> ScrollContainer:
 		row.add_child(status_lbl)
 
 		var add_btn := UiKit.button("Add", 15, "dark")
-		add_btn.custom_minimum_size = Vector2(110, 0)
+		add_btn.custom_minimum_size = Vector2(116, 40)
 		add_btn.pressed.connect(func() -> void:
 			if main == null:
 				return
@@ -269,7 +274,7 @@ func _build_items_tab() -> ScrollContainer:
 		row.add_child(add_btn)
 
 		var evo_btn := UiKit.button("Evolve", 15, "blue")
-		evo_btn.custom_minimum_size = Vector2(110, 0)
+		evo_btn.custom_minimum_size = Vector2(116, 40)
 		evo_btn.pressed.connect(func() -> void:
 			if main == null:
 				return
@@ -301,7 +306,7 @@ func _build_items_tab() -> ScrollContainer:
 		row.add_child(status_lbl)
 
 		var add_btn := UiKit.button("Add", 15, "dark")
-		add_btn.custom_minimum_size = Vector2(130, 0)
+		add_btn.custom_minimum_size = Vector2(130, 40)
 		add_btn.pressed.connect(func() -> void:
 			if main == null:
 				return
@@ -336,6 +341,7 @@ func _build_bosses_tab() -> ScrollContainer:
 		if bdata.get("final", false):
 			title += " [FINAL]"
 		var btn := UiKit.button("Spawn: " + title, 15, "dark")
+		btn.custom_minimum_size = Vector2(0, 42)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.pressed.connect(func() -> void:
 			if main == null:
@@ -376,7 +382,7 @@ func _build_enemies_tab() -> ScrollContainer:
 		row.add_child(name_lbl)
 
 		var b1 := UiKit.button("+1", 14, "dark")
-		b1.custom_minimum_size = Vector2(54, 0)
+		b1.custom_minimum_size = Vector2(64, 40)
 		b1.pressed.connect(func() -> void:
 			if main == null:
 				return
@@ -387,7 +393,7 @@ func _build_enemies_tab() -> ScrollContainer:
 		row.add_child(b1)
 
 		var b10 := UiKit.button("+10", 14, "dark")
-		b10.custom_minimum_size = Vector2(62, 0)
+		b10.custom_minimum_size = Vector2(72, 40)
 		b10.pressed.connect(func() -> void:
 			if main == null:
 				return
