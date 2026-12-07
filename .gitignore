@@ -60,6 +60,8 @@ __pycache__/
 *.pyc
 tools/__pycache__/
 
-# Proposed
-
+# Proposed enemies
 proposed_enemies
+
+# Exceptions
+!exports/Web/*.pck
