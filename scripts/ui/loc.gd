@@ -19,7 +19,7 @@ const STRINGS := {
 	"title.quit": "Quit",
 	"title.best_fmt": "Best time: %s   ·   Total gold: %d   ·   Runs: %d",
 	"title.time_none": "--:--",
-	"title.controls": "WASD / arrows / left stick to move — weapons fire automatically — ESC pauses",
+	"title.controls": "WASD / arrows / touch & drag to move — weapons fire automatically — ESC pauses",
 	"title.goal": "Survive 15 minutes. Kill the Vampire Lord to win.",
 	"hero.bonus.Knight": "+10 HP, +1 Armor",
 	"hero.bonus.Wizard": "+10% Area",

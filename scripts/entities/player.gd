@@ -11,6 +11,7 @@ var alive := true
 var invuln := 0.0
 var invulnerable_god := false
 var aim_dir := Vector2.RIGHT
+var touch_move := Vector2.ZERO
 var magnet_radius := 60.0
 var sprite: AnimatedSprite2D
 var _bar_t := 0.0
@@ -62,8 +63,10 @@ func _physics_process(delta: float) -> void:
 	if _slow_mult < 1.0 and G.run_time > _slow_until:
 		_slow_mult = 1.0
 		modulate = Color(1, 1, 1)
-	# Movement.
+	# Movement (keyboard/gamepad + mobile floating touch joystick).
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if input.length_squared() < 0.001 and touch_move.length_squared() > 0.001:
+		input = touch_move
 	if input.length_squared() > 1.0:
 		input = input.normalized()
 	global_position += input * float(G.stats.get("speed", 108.0)) * _slow_mult * delta

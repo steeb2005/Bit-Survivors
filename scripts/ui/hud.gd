@@ -7,6 +7,7 @@ extends CanvasLayer
 ## Explicit preload instead of a global class_name: the tooltip has to work on
 ## a fresh checkout, where Godot's global class cache has not been rebuilt yet.
 const UiTooltipScript = preload("res://scripts/ui/ui_tooltip.gd")
+const TouchJoystickScript = preload("res://scripts/ui/touch_joystick.gd")
 
 var main: Node = null
 var _xp_bar: UiKit.FillBar
@@ -31,6 +32,7 @@ var _chest_label: Label
 var _chest_t := 0.0
 var _tooltip: Control
 var _indicators: IndicatorOverlay
+var _touch_joystick: Control
 
 
 class IndicatorOverlay extends Control:
@@ -110,6 +112,21 @@ func _ready() -> void:
 	kills_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stats_box.add_child(kills_chip)
 	_kills_label = kills_chip.get_node("Text") as Label
+	var pause_btn := UiKit.button("||", 15, "dark")
+	pause_btn.custom_minimum_size = Vector2(42, 32)
+	pause_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	pause_btn.tooltip_text = "Pause"
+	pause_btn.pressed.connect(func() -> void:
+		if main == null or main.game_over or main.won or main.levelup_menu.visible:
+			return
+		if main.cheat_menu != null and main.cheat_menu.visible:
+			main.cheat_menu.close_menu()
+		elif main.pause_menu.visible:
+			main.pause_menu.close_menu()
+		else:
+			main.pause_menu.open_menu()
+	)
+	stats_box.add_child(pause_btn)
 
 	# --- Loadout icons (top-left, under XP bar) ---
 	var loadout := VBoxContainer.new()
@@ -183,6 +200,10 @@ func _ready() -> void:
 	_indicators.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_indicators.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_indicators)
+
+	_touch_joystick = TouchJoystickScript.new()
+	_touch_joystick.main = main
+	add_child(_touch_joystick)
 
 	G.xp_changed.connect(_on_xp_changed)
 	G.gold_changed.connect(_on_gold_changed)
