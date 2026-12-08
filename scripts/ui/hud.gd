@@ -13,6 +13,8 @@ var main: Node = null
 var _xp_bar: UiKit.FillBar
 var _xp_label: Label
 var _timer_label: Label
+var _endless_chip: Control
+var _endless_label: Label
 var _gold_label: Label
 var _kills_label: Label
 var _weapons_box: HBoxContainer
@@ -93,6 +95,16 @@ func _ready() -> void:
 	_timer_label.offset_left = -60
 	_timer_label.offset_right = 60
 	add_child(_timer_label)
+
+	_endless_chip = UiKit.chip("", 13, UiText.COL_GOLD)
+	_endless_chip.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_endless_chip.offset_top = 56
+	_endless_chip.offset_left = -85
+	_endless_chip.offset_right = 85
+	_endless_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_endless_chip.visible = false
+	add_child(_endless_chip)
+	_endless_label = _endless_chip.get_node("Text") as Label
 
 	# --- Top-right stat chips (dark pill panels) ---
 	var stats_box := VBoxContainer.new()
@@ -428,3 +440,11 @@ func toast(text: String) -> void:
 	_toast_label.text = text
 	_toast_t = 2.6
 	_toast_root.modulate.a = 1.0
+
+
+func set_endless_loop(loop: int) -> void:
+	if _endless_chip == null:
+		return
+	_endless_chip.visible = loop > 0
+	if loop > 0 and _endless_label != null:
+		_endless_label.text = L.f("hud.endless_fmt", [loop])

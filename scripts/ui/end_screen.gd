@@ -49,6 +49,8 @@ func open(win: bool, boss_title := "") -> void:
 		L.f("end.best_fmt", [DB.format_time(G.best_time)]),
 		L.f("end.hero_fmt", [G.hero_id]),
 	]
+	if G.endless and G.endless_loop > 0:
+		lines.insert(1, L.f("end.endless_loop_fmt", [G.endless_loop]))
 	for line in lines:
 		var l := UiText.label(line, 18, col_dim, 0)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -82,7 +84,14 @@ func open(win: bool, boss_title := "") -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 16)
 	v.add_child(row)
-	var retry := UiKit.button(L.t("end.play_again"), 18, "blue")
+	if win and not G.endless:
+		var cont := UiKit.button(L.t("end.continue_endless"), 18, "blue")
+		cont.pressed.connect(func() -> void:
+			Sfx.play("click", -6.0)
+			main.continue_endless()
+		)
+		row.add_child(cont)
+	var retry := UiKit.button(L.t("end.play_again"), 18, "dark" if (win and not G.endless) else "blue")
 	retry.pressed.connect(func() -> void:
 		Sfx.play("click", -6.0)
 		main.restart_run()

@@ -397,6 +397,8 @@ func on_boss_died(b: Boss) -> void:
 		spawn_pickup(type, DB.gem_value_of(type), pos + Vector2(randf_range(-14, 14), randf_range(-14, 14)))
 	spawn_pickup("chest", 0, pos + Vector2(10, 0))
 	spawn_pickup("coin_bag", 0, pos + Vector2(-10, 6))
+	if G.endless:
+		spawn_pickup("coin_bag", 0, pos + Vector2(0, -10))
 	hud.banner(L.t("banner.boss_slain"), UiText.COL_GOLD)
 
 
@@ -740,6 +742,23 @@ func apply_choice(c: Dictionary) -> String:
 					G.bonus_max_hp += 10
 					G.recalc_stats()
 					text = L.f("toast.vitality_fmt", [10])
+				"endless_might":
+					G.endless_might += 1
+					G.recalc_stats()
+					text = L.t("toast.endless_might")
+				"endless_haste":
+					G.endless_haste += 1
+					G.recalc_stats()
+					text = L.t("toast.endless_haste")
+				"endless_fortitude":
+					G.endless_fortitude += 1
+					G.recalc_stats()
+					player.heal(15.0)
+					text = L.t("toast.endless_fortitude")
+				"endless_greed":
+					G.endless_greed += 1
+					G.recalc_stats()
+					text = L.t("toast.endless_greed")
 	Sfx.play("levelup", -4.0)
 	hud.refresh_loadout()
 	return text
@@ -748,6 +767,30 @@ func apply_choice(c: Dictionary) -> String:
 func open_chest(pos: Vector2) -> void:
 	Fx.sparkle(fx_layer, pos, 1.4)
 	Sfx.play("chest", -2.0)
+	if G.endless:
+		var rewards: PackedStringArray = []
+		var icon_path := ""
+		var any_evo := false
+		for _i in 3:
+			var c: Dictionary = {}
+			for wid in G.weapons:
+				if DB.evolution_ready(str(wid), G.weapons, G.evolved, G.passives):
+					c = {"kind": "evo", "id": str(wid)}
+					break
+			if c.is_empty():
+				var choices := G.build_choices()
+				c = choices[0]
+			var kind := str(c.get("kind", ""))
+			if icon_path.is_empty():
+				if kind == "new_weapon" or kind == "weapon" or kind == "evo":
+					icon_path = DB.weapon_icon_path(str(c.get("id", "")))
+				elif kind == "new_passive" or kind == "passive":
+					icon_path = DB.passive_icon_path(str(c.get("id", "")))
+			if kind == "evo":
+				any_evo = true
+			rewards.append(apply_choice(c))
+		hud.show_chest_reward(L.f("toast.endless_chest_fmt", [" · ".join(rewards)]), icon_path, any_evo)
+		return
 	# Prioritize any ready weapon evolution when opening a boss/elite chest.
 	var c: Dictionary = {}
 	for wid in G.weapons:
@@ -850,6 +893,21 @@ func win_run(boss_title := "") -> void:
 	G.end_run(true)
 	get_tree().paused = true
 	end_screen.open(true, title)
+
+
+func continue_endless() -> void:
+	won = false
+	game_over = false
+	G.enter_endless()
+	end_screen.visible = false
+	get_tree().paused = false
+	if player != null and is_instance_valid(player):
+		player.heal(player.max_hp * 0.5)
+		player.invuln = maxf(player.invuln, 2.0)
+	spawner.start_endless()
+	hud.set_endless_loop(G.endless_loop)
+	hud.banner(L.t("banner.endless_start"), UiText.COL_GOLD)
+	Sfx.music_for_map(G.current_map_id())
 
 
 func restart_run() -> void:

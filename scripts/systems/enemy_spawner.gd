@@ -23,6 +23,9 @@ var _section_start_t := 0.0
 var _final_phase_t := 0.0
 var _rand_event_t := 55.0
 var _last_rand_event := ""
+var _endless_boss_t := 0.0
+var _endless_boss_idx := 0
+var _endless_loop_t := 300.0
 
 
 func setup(p_main: Node) -> void:
@@ -39,6 +42,18 @@ func setup(p_main: Node) -> void:
 	_final_phase_t = 0.0
 	_rand_event_t = randf_range(50.0, 68.0)
 	_last_rand_event = ""
+	_endless_boss_t = 0.0
+	_endless_boss_idx = 0
+	_endless_loop_t = 300.0
+
+
+func start_endless() -> void:
+	_endless_boss_idx = 0
+	_endless_boss_t = 90.0
+	_endless_loop_t = 300.0
+	_elite_t = 18.0
+	_rand_event_t = 35.0
+	_final_phase_t = 10.0
 
 
 func _physics_process(delta: float) -> void:
@@ -80,29 +95,61 @@ func _physics_process(delta: float) -> void:
 			_rand_event_t = 15.0
 		else:
 			_trigger_random_event(section)
-			_rand_event_t = randf_range(55.0, 80.0)
+			_rand_event_t = randf_range(38.0, 56.0) if G.endless else randf_range(55.0, 80.0)
 
 	# Boss schedule (waits if a boss is still alive).
-	if _boss_idx < _sorted_bosses.size() and t >= float(_sorted_bosses[_boss_idx]["t"]) and main.active_boss == null:
-		main.spawn_boss(str(_sorted_bosses[_boss_idx]["id"]))
-		_boss_idx += 1
+	if not G.endless:
+		if _boss_idx < _sorted_bosses.size() and t >= float(_sorted_bosses[_boss_idx]["t"]) and main.active_boss == null:
+			main.spawn_boss(str(_sorted_bosses[_boss_idx]["id"]))
+			_boss_idx += 1
+	else:
+		# Endless loop escalation every 5 minutes.
+		_endless_loop_t -= delta
+		if _endless_loop_t <= 0.0:
+			_endless_loop_t = 300.0
+			G.endless_loop += 1
+			if main.hud != null:
+				main.hud.set_endless_loop(G.endless_loop)
+				main.hud.banner(L.f("banner.endless_loop_fmt", [G.endless_loop]), UiText.COL_GOLD)
+		# Looping bosses every 3 minutes (faster on higher loops).
+		if main.active_boss == null:
+			_endless_boss_t -= delta
+			if _endless_boss_t <= 0.0:
+				var boss_id := _pick_endless_boss_id()
+				main.spawn_boss(boss_id)
+				_endless_boss_idx += 1
+				_endless_boss_t = maxf(90.0, 180.0 - 15.0 * float(G.endless_loop - 1))
 
 	# Elites punctuate the run; the cadence comes from the current section.
 	var elite_every := float(section.get("elite_every", 0.0))
 	if elite_every > 0.0 and t > 120.0:
+		if G.endless:
+			elite_every = maxf(14.0, elite_every * maxf(0.45, 1.0 - 0.12 * float(G.endless_loop)))
 		_elite_t -= delta
 		if _elite_t <= 0.0:
 			_elite_t = elite_every
-			_spawn_elite(section)
+			var elite_cnt := 1 + mini(2, int(float(G.endless_loop) / 2.0)) if G.endless else 1
+			for _i in elite_cnt:
+				_spawn_elite(section)
 
-	# Endgame pressure after the final boss appears: a steady stream of the
-	# strongest mobs, not a wall of weak ones.
-	if t >= 900.0 and main.active_boss != null:
+	# Endgame pressure after the final boss appears (and throughout Endless):
+	# a steady stream of the strongest mobs, not a wall of weak ones.
+	if (t >= 900.0 and main.active_boss != null) or G.endless:
 		_final_phase_t -= delta
 		if _final_phase_t <= 0.0:
-			_final_phase_t = 15.0
+			_final_phase_t = maxf(8.0, 15.0 - float(G.endless_loop) * 1.2) if G.endless else 15.0
 			var pool := DB.section_pool(section, t - _section_start_t)
-			_spawn_batch(pool, 5, 0.0, DB.section_scale(section), true)
+			var batch := 5 + mini(4, G.endless_loop) if G.endless else 5
+			_spawn_batch(pool, batch, 0.0, DB.section_scale(section), true)
+
+
+func _pick_endless_boss_id() -> String:
+	if G.endless_loop <= 1 and not _sorted_bosses.is_empty():
+		return str(_sorted_bosses[_endless_boss_idx % _sorted_bosses.size()]["id"])
+	var all_ids := DB.BOSSES.keys()
+	if all_ids.is_empty():
+		return "Demon_Lord"
+	return str(all_ids[randi() % all_ids.size()])
 
 
 ## One wave: every enemy of the batch enters from the same side of the

@@ -1019,13 +1019,17 @@ static func passive_icon_path(id: String) -> String:
 ## Level scaling: +18% damage, -5% cooldown, +6% area per level beyond 1.
 static func weapon_stats(id: String, lvl: int, evo: bool) -> Dictionary:
 	var w: Dictionary = WEAPONS[id]
+	var base_steps := mini(maxi(lvl - 1, 0), 7)
+	var over := maxi(0, lvl - 8)
 	# Aura grows only on its explicit area milestones (at most 3 steps while
 	# leveling) so the field stays compact and readable.
-	var auto_area := 1.0 if str(w["behavior"]) == "aura" else (1.0 + 0.06 * float(lvl - 1))
+	var auto_area := 1.0 if str(w["behavior"]) == "aura" else ((1.0 + 0.06 * float(base_steps)) * minf(1.65, 1.0 + 0.03 * float(over)))
+	var cd_mult := maxf(0.30, (1.0 - 0.05 * float(base_steps)) * pow(0.97, float(over)))
+	var dmg_mult := (1.0 + 0.18 * float(base_steps)) * pow(1.12, float(over))
 	var s := {
 		"behavior": w["behavior"],
-		"damage": float(w["damage"]) * (1.0 + 0.18 * float(lvl - 1)),
-		"cooldown": float(w["cooldown"]) * (1.0 - 0.05 * float(lvl - 1)),
+		"damage": float(w["damage"]) * dmg_mult,
+		"cooldown": float(w["cooldown"]) * cd_mult,
 		"count": int(w.get("count", 1)),
 		"paths": int(w.get("paths", 1)),
 		"area": float(w.get("area", 1.0)) * auto_area,
@@ -1039,6 +1043,13 @@ static func weapon_stats(id: String, lvl: int, evo: bool) -> Dictionary:
 		"duration": float(w.get("duration", 3.0)),
 		"aoe": float(w.get("aoe", 0.0)),
 	}
+	if over >= 5:
+		var over_tier := mini(int(over / 5.0), 3)
+		var beh := str(w["behavior"])
+		if beh in ["nearest", "linear", "lob", "homing"]:
+			s["pierce"] = int(s["pierce"]) + over_tier
+		elif beh != "aura" and beh != "orbit":
+			s["count"] = int(s["count"]) + over_tier
 	for key in w.get("levels", {}):
 		if lvl >= int(key):
 			var bonus: Dictionary = w["levels"][key]
@@ -1082,7 +1093,19 @@ static func weapon_upgrade_desc(id: String, from_lvl: int) -> String:
 	var w: Dictionary = WEAPONS[id]
 	var to_lvl := from_lvl + 1
 	var parts := PackedStringArray()
-	if to_lvl >= 2:
+	if to_lvl > 8:
+		var beh := str(w["behavior"])
+		if beh == "aura":
+			parts.append("Overdrive: Damage +12%")
+		else:
+			parts.append("Overdrive: Damage +12%, cooldown -3%, area +3%")
+		var over := to_lvl - 8
+		if over % 5 == 0 and over <= 15:
+			if beh in ["nearest", "linear", "lob", "homing"]:
+				parts.append("Pierce +1")
+			elif beh != "aura" and beh != "orbit":
+				parts.append("Count +1")
+	elif to_lvl >= 2:
 		if str(w["behavior"]) == "aura":
 			parts.append("Damage +18%")
 		else:
@@ -1366,6 +1389,11 @@ static func difficulty(minute: float) -> Dictionary:
 	var hp := 1.0 + 0.5 * minute + maxf(0.0, (minute - 10.0)) * 0.55
 	var dmg := 1.0 + 0.06 * minute
 	var spd := minf(1.2, 1.0 + 0.008 * minute)
+	if minute > 15.0:
+		var overtime := minute - 15.0
+		hp *= pow(1.18, overtime)
+		dmg *= pow(1.08, overtime)
+		spd = minf(1.45, 1.0 + 0.008 * minute + 0.012 * overtime)
 	return {"hp": hp, "dmg": dmg, "spd": spd}
 
 

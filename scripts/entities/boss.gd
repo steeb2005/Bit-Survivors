@@ -58,13 +58,20 @@ func setup(p_main: Node, boss_id: String, pos: Vector2) -> void:
 	dmg = float(data["dmg"])
 	radius = float(data.get("r", 12.0))
 	scale = Vector2.ONE * float(data.get("scale", 1.0))
-	is_final = bool(data.get("final", false))
+	is_final = bool(data.get("final", false)) and not G.endless
 	_enrage_at = float(data.get("enrage", 120.0))
+	if G.endless and G.endless_loop > 0:
+		var lp := float(G.endless_loop)
+		hp *= pow(1.6, lp)
+		max_hp = hp
+		dmg *= pow(1.2, lp)
+		speed *= minf(1.30, 1.0 + 0.05 * lp)
+		_enrage_at = maxf(35.0, _enrage_at - 15.0 * lp)
 	position = pos
 	_state = State.CHASE
 	_state_t = 0.0
 	_age = 0.0
-	_enraged = false
+	_enraged = G.endless and G.endless_loop >= 2
 	_slow_mult = 1.0
 	_slow_until = 0.0
 	_special_cd = 3.5
