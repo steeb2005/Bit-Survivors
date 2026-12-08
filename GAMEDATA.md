@@ -248,8 +248,8 @@ a coin bag.
 | GIANT SCORPION | Sand 5:00 | 950 | 30.5 | 15 | 65 | 115s | **Venom Lob** — predictive venom orbs that form poison pools |
 | STONE GOLEM | Sand 11:00 | 2,800 | 19 | 22 | 100 | 110s | **Seismic Slam** — alternates between 3–4 ground-pound tremors (`3–4` staggered telegraphs/slam + shockwave ring) and 2 sweeping Sandstorms |
 | **PHARAOH LICH** | Sand 15:00 | 9,000 | 30.5 | 34 | 200 | 95s | **Tomb Curse** — summons `6–8` Mummies + 2 staggered waves of homing golden orbs (`7` normal: 4+3; `10` enraged: 5+5) |
-| CRYSTAL WYRM | CrystalCaves 8:00 | 1,800 | 33.5 | 19 | 85 | 110s | **Prism Ricochet** — crystal shards that bounce off screen edges |
-| CRYSTAL TITAN | CrystalCaves 12:00 | 3,600 | 24 | 26 | 120 | 100s | **Shatter Spires** — alternates between a screen-spanning cascading crystal line (`8–9` spires, `368–414 px`) + flanking shard volley, and a 4-way X-shaped crystal cascade (+ ring when enraged) |
+| CRYSTAL WYRM | CrystalCaves 5:00 | 1,800 | 33.5 | 19 | 85 | 110s | **Prism Ricochet** — crystal shards that bounce off screen edges |
+| CRYSTAL TITAN | CrystalCaves 11:00 | 3,600 | 24 | 26 | 120 | 100s | **Shatter Spires** — alternates between a screen-spanning cascading crystal line (`8–9` spires, `368–414 px`) + flanking shard volley, and a 4-way X-shaped crystal cascade (+ ring when enraged) |
 | **CRYSTAL CRAB** | CrystalCaves 15:00 | 9,200 | 33.5 | 35 | 200 | 95s | **Shell Spin** — crystal vortex charge + opening burst → `1.8×` spinning chase firing dense `3–4`-arm alternating cyan/magenta spiral shards (+ final 8-shard burst when enraged) |
 
 Each map's **bolded 15:00 boss** (**Sylvan Hydra**, **Demon Lord**, **Ice Queen**,

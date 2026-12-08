@@ -496,41 +496,192 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 						_spec_t = 0.22 if _enraged else 0.32
 
 		"ice_breath":
-			# Frost Wyrm: slowly sweeps a cone of frost bolts across ~70 degrees.
-			if _spec_phase == 0:
-				if _spec_t <= 0.0:
-					sprite.play("Attack")
-					_spec_angle = (pl.global_position - global_position).angle() - 0.60
-					_spec_phase = 1
-					_spec_t = 1.35
-					_spec_sub_t = 0.0
+			# Frost Wyrm: alternates between a wide sweeping twin-stream frost breath
+			# (chilling orbs + lingering frost pools) and a glacial lunge that drops
+			# frost telegraphs before erupting in a frost ring + radial shards.
+			if _spec_cycle % 2 == 0:
+				if _spec_phase == 0:
+					if _spec_t <= 0.0:
+						sprite.play("Attack")
+						Sfx.play("freeze", -7.0)
+						_spec_angle = (pl.global_position - global_position).angle()
+						_spec_phase = 1
+						_spec_t = 1.35 if _enraged else 1.20
+						_spec_sub_t = 0.0
+				else:
+					_spec_sub_t -= delta
+					if _spec_sub_t <= 0.0:
+						_spec_sub_t = 0.09 if _enraged else 0.115
+						var total := 14.0 if _enraged else 10.0
+						var frac := clampf(float(_spec_count) / total, 0.0, 1.0)
+						# Sweep from -48 deg to +48 deg and back slightly
+						var sweep := sin(frac * PI * 1.15 - PI * 0.5) * 0.84
+						var a := _spec_angle + sweep
+						_spec_count += 1
+						var fast_orb = _spawn_orb(global_position, Vector2.from_angle(a) * 225.0, dmg * 0.80,
+							Color(0.55, 0.94, 1.0), 6.0, 1.9)
+						fast_orb.slow_mult = 0.68
+						fast_orb.slow_dur = 1.0
+						var pool_orb = _spawn_orb(global_position, Vector2.from_angle(a + 0.08) * 165.0, dmg * 0.75,
+							Color(0.32, 0.78, 1.0), 6.5, 1.25, 0.0, 0, 2.0, 22.0)
+						pool_orb.slow_mult = 0.65
+						pool_orb.slow_dur = 1.2
+						Sfx.play("bolt", -13.0, 0.18)
+					if _spec_t <= 0.0:
+						if _enraged:
+							var fan_a := (pl.global_position - global_position).angle()
+							for i in 5:
+								var oa := fan_a + (float(i) - 2.0) * 0.22
+								var orb = _spawn_orb(global_position, Vector2.from_angle(oa) * 210.0, dmg * 0.85,
+									Color(0.65, 0.96, 1.0), 6.5, 2.0)
+								orb.slow_mult = 0.65
+								orb.slow_dur = 1.0
+						_spec_cycle += 1
+						_end_special(1.2)
 			else:
-				_spec_sub_t -= delta
-				if _spec_sub_t <= 0.0:
-					_spec_sub_t = 0.13 if _enraged else 0.16
-					var step := 1.20 / 8.0
-					var a := _spec_angle + float(_spec_count) * step
-					_spec_count += 1
-					var orb = _spawn_orb(global_position, Vector2.from_angle(a) * 165.0, dmg * 0.80,
-						Color(0.45, 0.88, 1.0), 6.0, 2.2)
-					orb.slow_mult = 0.65
-					orb.slow_dur = 1.0
-					Sfx.play("bolt", -12.0, 0.15)
-				if _spec_t <= 0.0:
-					_end_special(1.3)
+				if _spec_phase == 0:
+					_spec_angle = (pl.global_position - global_position).angle()
+					_spec_phase = 1
+					_spec_t = 0.38
+					sprite.play("Hit")
+					Sfx.play("freeze", -6.0, 0.1)
+				elif _spec_phase == 1:
+					if _spec_t <= 0.0:
+						_spec_phase = 2
+						_spec_t = 0.50
+						_spec_sub_t = 0.0
+						sprite.play("Attack")
+						Sfx.play("dash", -5.0, 0.1)
+				else:
+					var lunge_spd := 275.0 if _enraged else 235.0
+					position += Vector2.from_angle(_spec_angle) * lunge_spd * delta
+					_spec_sub_t -= delta
+					if _spec_sub_t <= 0.0:
+						_spec_sub_t = 0.14 if _enraged else 0.17
+						var h = _spawn_telegraph(global_position, 26.0, 0.72, dmg * 0.90,
+							Color(0.42, 0.88, 1.0), 0.62, 1.2, 2.4)
+						h.erupt_sfx = (_spec_count == 0)
+						_spec_count += 1
+					if _spec_t <= 0.0:
+						_spawn_ring(global_position, 145.0, 225.0, dmg * 0.90, Color(0.48, 0.92, 1.0))
+						var shards := 8 if _enraged else 6
+						for i in shards:
+							var sa := TAU * float(i) / float(shards)
+							var orb = _spawn_orb(global_position, Vector2.from_angle(sa) * 190.0, dmg * 0.80,
+								Color(0.60, 0.95, 1.0), 6.0, 2.0)
+							orb.slow_mult = 0.65
+							orb.slow_dur = 1.0
+						Sfx.play("freeze", -5.0)
+						_spec_cycle += 1
+						_end_special(1.25)
 
 		"glacial_barrage":
-			# Ice Queen: 6-8 cyan frost telegraphs around player leaving slowing frost zones.
-			if _spec_t <= 0.0:
-				sprite.play("Attack")
-				Sfx.play("freeze", -6.0)
-				_spawn_telegraph(pl.global_position, 28.0, 0.90, dmg * 0.95, Color(0.42, 0.90, 1.0), 0.55, 1.4, 2.8)
-				var n := 7 if _enraged else 5
-				for i in n:
-					var a := TAU * float(i) / float(n) + randf_range(-0.25, 0.25)
-					var pos := pl.global_position + Vector2.from_angle(a) * randf_range(55.0, 115.0)
-					_spawn_telegraph(pos, 26.0, 0.90, dmg * 0.95, Color(0.42, 0.90, 1.0), 0.55, 1.4, 2.8)
-				_end_special(1.4)
+			# Ice Queen (final boss): cycles through 3 distinct cryo patterns:
+			# 0) Blizzard Ring + rotating Cryo-Spiral waves
+			# 1) Rapid aimed Ice Lance fan volleys + wide Glacial Shockwave
+			# 2) Hailstorm Cross telegraphs + Homing Ice Crystals
+			var mode := _spec_cycle % 3
+			if mode == 0:
+				if _spec_phase == 0:
+					_spec_phase = 1
+					_spec_t = 0.42
+					modulate = Color(0.78, 1.0, 1.35)
+					sprite.play("Hit")
+					Sfx.play("freeze", -4.0)
+				elif _spec_phase == 1:
+					if _spec_t <= 0.0:
+						_spec_phase = 2
+						_spec_count = 0
+						_spec_angle = randf() * TAU
+						_spec_t = 0.0
+				else:
+					if _spec_t <= 0.0:
+						sprite.play("Attack")
+						if _spec_count == 0:
+							var n := 8 if _enraged else 6
+							for i in n:
+								var a := TAU * float(i) / float(n)
+								var pos := pl.global_position + Vector2.from_angle(a) * 85.0
+								var h = _spawn_telegraph(pos, 28.0, 0.85, dmg * 0.95,
+									Color(0.42, 0.90, 1.0), 0.60, 1.4, 3.0)
+								h.erupt_sfx = (i == 0)
+							_spawn_telegraph(pl.global_position, 28.0, 0.85, dmg * 0.95,
+								Color(0.65, 0.96, 1.0), 0.60, 1.4, 3.0)
+						else:
+							var arms := 8 if _enraged else 6
+							var rot := _spec_angle + float(_spec_count) * 0.35
+							for i in arms:
+								var sa := rot + TAU * float(i) / float(arms)
+								var orb = _spawn_orb(global_position, Vector2.from_angle(sa) * 205.0, dmg * 0.85,
+									Color(0.58, 0.95, 1.0), 6.5, 2.4)
+								orb.slow_mult = 0.65
+								orb.slow_dur = 1.1
+							Sfx.play("bolt", -10.0, 0.15)
+						_spec_count += 1
+						if _spec_count >= 3:
+							_spec_cycle += 1
+							_end_special(1.25)
+						else:
+							_spec_t = 0.30 if _enraged else 0.38
+			elif mode == 1:
+				if _spec_phase == 0:
+					_spec_phase = 1
+					_spec_t = 0.38
+					sprite.play("Hit")
+					Sfx.play("freeze", -5.0, 0.15)
+				else:
+					if _spec_t <= 0.0:
+						sprite.play("Attack")
+						var lead := pl.global_position + pl.aim_dir * 40.0
+						var base_a := (lead - global_position).angle()
+						var fan_n := 7 if _enraged else 5
+						var ric := 1 if _enraged else 0
+						for i in fan_n:
+							var a := base_a + (float(i) - float(fan_n - 1) * 0.5) * 0.21
+							var spd := 230.0 + float(i % 2) * 32.0
+							var orb = _spawn_orb(global_position, Vector2.from_angle(a) * spd, dmg * 0.88,
+								Color(0.50, 0.92, 1.0), 6.5, 2.3, 0.0, ric)
+							orb.slow_mult = 0.65
+							orb.slow_dur = 1.0
+						Sfx.play("shoot", -6.0, 0.2)
+						_spec_count += 1
+						if _spec_count >= 3:
+							_spawn_ring(global_position, 190.0, 240.0, dmg * 0.95, Color(0.45, 0.92, 1.0))
+							_spec_cycle += 1
+							_end_special(1.3)
+						else:
+							_spec_t = 0.28 if _enraged else 0.34
+			else:
+				if _spec_phase == 0:
+					_spec_phase = 1
+					_spec_t = 0.40
+					modulate = Color(0.80, 0.95, 1.35)
+					sprite.play("Hit")
+					Sfx.play("freeze", -4.0)
+				else:
+					if _spec_t <= 0.0:
+						sprite.play("Attack")
+						var center := pl.global_position + pl.aim_dir * 35.0
+						var arm_steps := 3 if _enraged else 2
+						for d in 4:
+							var da := PI * 0.25 + float(d) * (PI * 0.5)
+							for s in range(1, arm_steps + 1):
+								var pos := center + Vector2.from_angle(da) * (float(s) * 48.0)
+								var h = _spawn_telegraph(pos, 26.0, 0.72 + float(s) * 0.09, dmg * 0.95,
+									Color(0.42, 0.90, 1.0), 0.58, 1.4, 2.8)
+								h.erupt_sfx = false
+						_spawn_telegraph(center, 28.0, 0.72, dmg * 1.0,
+							Color(0.68, 0.98, 1.0), 0.58, 1.4, 2.8)
+						var hom_n := 6 if _enraged else 4
+						for i in hom_n:
+							var ha := TAU * float(i) / float(hom_n)
+							var orb = _spawn_orb(global_position, Vector2.from_angle(ha) * 150.0, dmg * 0.85,
+								Color(0.75, 0.95, 1.0), 6.5, 2.6, 1.55)
+							orb.slow_mult = 0.65
+							orb.slow_dur = 1.0
+						Sfx.play("freeze", -5.0)
+						_spec_cycle += 1
+						_end_special(1.35)
 
 		"venom_lob":
 			# Giant Scorpion: spits 2 rapid wide venom volleys toward predicted position leaving poison pools.

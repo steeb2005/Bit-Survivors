@@ -149,6 +149,11 @@ Legend: `[x]` done · `[~]` partially done / needs polish · `[ ]` TODO
 
 ## Changelog
 
+### 2026-12-08 — Crystal Caves Boss Schedule Alignment
+
+- **Crystal Caves boss schedule (`scripts/data/db.gd`)**: Updated `MAP_BOSS_SCHEDULES["CrystalCaves"]` from `8:00 / 12:00 / 15:00` (`480s / 720s / 900s`) to `5:00 / 11:00 / 15:00` (`300s` Crystal Wyrm → `660s` Crystal Titan → `900s` Crystal Crab) to match the other maps, leaving boss stats unchanged.
+- **Verification**: `--smoketest` → `SMOKE_OK` (exit `0`).
+
 ### 2026-12-07 — Mobile Cheat Menu Button, Touch Controls Polish & Title Screen Cleanup
 
 - **On-screen HUD Cheat Menu button (`scripts/ui/hud.gd`, `scripts/main.gd`)**: Added a compact `UiKit`-styled `CHEAT` button directly below the top-right `||` Pause button so mobile/touch players can toggle the Cheat Menu in one tap without function keys. Guarded both the HUD button and `KEY_F4` against `game_over`, `won`, and `levelup_menu.visible`, with clean pause-state handoff when `pause_menu` is open.

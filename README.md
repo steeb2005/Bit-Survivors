@@ -110,7 +110,7 @@ The run moves through **spawn eras** (early → mid_a → mid_b → late_a → l
 | **Sunken Dungeon** | The Reaper (5:00) | Vampire Lord (11:00) | **Demon Lord** |
 | **Frozen Wastes** | The Wendigo (5:00) | Frost Wyrm (11:00) | **Ice Queen** |
 | **Scorched Sands** | Giant Scorpion (5:00) | Stone Golem (11:00) | **Pharaoh Lich** |
-| **Crystal Caves** | Crystal Wyrm (8:00) | Crystal Titan (12:00) | **Crystal Crab** |
+| **Crystal Caves** | Crystal Wyrm (5:00) | Crystal Titan (11:00) | **Crystal Crab** |
 
 ## Weapons & evolutions
 

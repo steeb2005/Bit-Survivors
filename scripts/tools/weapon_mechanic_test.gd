@@ -40,7 +40,7 @@ const MECHANICS := {
 		{"lvl": 6, "flag": "aoe", "value": 60.0, "phrase": "Explodes on impact"},
 	],
 	"holy_water": [
-		{"lvl": 6, "flag": "slow", "value": 0.72, "phrase": "Slows foes inside"},
+		{"lvl": 6, "flag": "slow", "value": 0.82, "phrase": "Slows foes inside"},
 	],
 	"boomerang": [
 		{"lvl": 6, "flag": "", "value": 0.0, "phrase": "Re-hit interval"},

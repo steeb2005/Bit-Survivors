@@ -342,8 +342,8 @@ const MAP_BOSS_SCHEDULES := {
 		{"t": 900.0, "id": "Pharaoh_Lich"},
 	],
 	"CrystalCaves": [
-		{"t": 480.0, "id": "Crystal_Wyrm"},
-		{"t": 720.0, "id": "Crystal_Titan"},
+		{"t": 300.0, "id": "Crystal_Wyrm"},
+		{"t": 660.0, "id": "Crystal_Titan"},
 		{"t": 900.0, "id": "Crystal_Crab"},
 	],
 }
@@ -812,13 +812,13 @@ const WEAPONS := {
 	},
 	"holy_water": {
 		"name": "Holy Water", "desc": "Flasks burst into burning ground around you.",
-		"behavior": "pool", "damage": 8.0, "cooldown": 2.8, "count": 1,
+		"behavior": "pool", "damage": 8.0, "cooldown": 3.6, "count": 1,
 		"area": 1.0, "duration": 3.5, "interval": 0.45, "lifetime": 0.65, "knockback": 0.0,
-		"levels": {3: {"count": 1}, 5: {"count": 1, "duration": 1.2}, 6: {"flags": {"slow": 0.72}},
+		"levels": {3: {"count": 1}, 5: {"count": 1, "duration": 1.2}, 6: {"flags": {"slow": 0.82}},
 			7: {"count": 1}},
 		"evo": {"passive": "max_hp", "name": "Blessed Font", "desc": "A wide ring of consecrated pools that slow and rapidly sear foes.",
 			"mult": {"damage": 1.5, "count": 3, "interval": 0.55, "duration": -1.5},
-			"flags": {"blessed_font": 1, "slow": 0.62}},
+			"flags": {"blessed_font": 1, "slow": 0.75}},
 	},
 	"boomerang": {
 		"name": "Boomerang", "desc": "Flies out and carves its way back.",

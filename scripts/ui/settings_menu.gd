@@ -7,7 +7,8 @@ var _music_check: Button
 var _music_slider: HSlider
 var _sfx_check: Button
 var _sfx_slider: HSlider
-var _fullscreen_check: Button
+var _windowed_btn: Button
+var _fullscreen_btn: Button
 var _dmg_check: Button
 var _evo_guide: Control
 
@@ -58,9 +59,21 @@ func _ready() -> void:
 	v.add_child(_sfx_check)
 	_sfx_slider = _make_slider_row(v, L.t("settings.sfx_vol"), func(val: float) -> void: Sfx.set_sfx_volume(val))
 
-	_fullscreen_check = UiKit.toggle_button(L.t("settings.fullscreen"), 18)
-	_fullscreen_check.toggled.connect(func(on: bool) -> void: G.set_fullscreen(on))
-	v.add_child(_fullscreen_check)
+	var display_row := HBoxContainer.new()
+	display_row.add_theme_constant_override("separation", 8)
+	var display_lbl := UiText.label(L.t("settings.display_mode"), 16, UiText.COL_TEXT, 2)
+	display_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	display_lbl.custom_minimum_size = Vector2(140, 0)
+	display_row.add_child(display_lbl)
+	_windowed_btn = UiKit.toggle_button(L.t("settings.windowed"), 17)
+	_windowed_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_windowed_btn.pressed.connect(func() -> void: _apply_display_mode(false))
+	display_row.add_child(_windowed_btn)
+	_fullscreen_btn = UiKit.toggle_button(L.t("settings.fullscreen"), 17)
+	_fullscreen_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_fullscreen_btn.pressed.connect(func() -> void: _apply_display_mode(true))
+	display_row.add_child(_fullscreen_btn)
+	v.add_child(display_row)
 
 	_dmg_check = UiKit.toggle_button(L.t("settings.dmg_nums"), 18)
 	_dmg_check.toggled.connect(func(on: bool) -> void:
@@ -204,12 +217,23 @@ func open() -> void:
 	_sfx_check.set_pressed_no_signal(G.sfx_on)
 	_sfx_slider.set_value_no_signal(G.sfx_vol)
 	_sfx_slider.value_changed.emit(G.sfx_vol)
-	_fullscreen_check.set_pressed_no_signal(G.is_fullscreen())
+	_sync_display_mode(G.is_fullscreen())
 	_dmg_check.set_pressed_no_signal(G.damage_numbers)
 	if _evo_guide != null:
 		_evo_guide.visible = false
 	visible = true
 	Sfx.play("click", -6.0)
+
+
+func _apply_display_mode(is_fs: bool) -> void:
+	G.set_fullscreen(is_fs)
+	_sync_display_mode(is_fs)
+	Sfx.play("click", -6.0)
+
+
+func _sync_display_mode(is_fs: bool) -> void:
+	_windowed_btn.set_pressed_no_signal(not is_fs)
+	_fullscreen_btn.set_pressed_no_signal(is_fs)
 
 
 func close() -> void:

@@ -43,6 +43,7 @@ var sfx_on := true
 var music_vol := 1.0
 var sfx_vol := 1.0
 var damage_numbers := true
+var fullscreen := true
 var meta := {}               # meta upgrade id -> owned rank (persistent)
 
 var smoketest := false
@@ -63,7 +64,10 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_load_save()
-	if OS.get_cmdline_user_args().has("--smoketest"):
+	var user_args := OS.get_cmdline_user_args()
+	if user_args.is_empty() and DisplayServer.get_name() != "headless":
+		set_fullscreen(fullscreen, false)
+	if user_args.has("--smoketest"):
 		smoketest = true
 		_run_smoketest()
 	elif OS.get_cmdline_user_args().has("--weapontest"):
@@ -408,17 +412,25 @@ func _save() -> void:
 	cfg.set_value("audio", "music_vol", music_vol)
 	cfg.set_value("audio", "sfx_vol", sfx_vol)
 	cfg.set_value("settings", "damage_numbers", damage_numbers)
+	cfg.set_value("settings", "fullscreen", fullscreen)
 	cfg.save(SAVE_PATH)
 
 
 func is_fullscreen() -> bool:
-	return DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	if DisplayServer.get_name() == "headless":
+		return fullscreen
+	var mode := DisplayServer.window_get_mode()
+	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
 
 
-func set_fullscreen(on: bool) -> void:
-	DisplayServer.window_set_mode(
-		DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED
-	)
+func set_fullscreen(on: bool, persist := true) -> void:
+	fullscreen = on
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(
+			DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED
+		)
+	if persist:
+		_save()
 
 
 func _load_save() -> void:
@@ -437,6 +449,7 @@ func _load_save() -> void:
 	music_vol = clampf(float(cfg.get_value("audio", "music_vol", 1.0)), 0.0, 1.0)
 	sfx_vol = clampf(float(cfg.get_value("audio", "sfx_vol", 1.0)), 0.0, 1.0)
 	damage_numbers = bool(cfg.get_value("settings", "damage_numbers", true))
+	fullscreen = bool(cfg.get_value("settings", "fullscreen", true))
 
 
 # ---------------------------------------------------------------------------
