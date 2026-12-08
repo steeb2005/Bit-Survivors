@@ -383,7 +383,7 @@ func refresh_loadout() -> void:
 			_tooltip.show_weapon(id, int(G.weapons.get(id, 1)), G.evolved.has(id)))
 		icon.mouse_exited.connect(func() -> void: _tooltip.hide_tip())
 		slot.add_child(icon)
-		var lvl_text := L.t("hud.evo") if G.evolved.has(id) else str(G.weapons[id])
+		var lvl_text := str(G.weapons[id])
 		var l := UiText.label(lvl_text, 15, UiText.COL_GOLD if G.evolved.has(id) else UiText.COL_DIM, 2)
 		slot.add_child(l)
 		_weapons_box.add_child(slot)

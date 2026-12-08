@@ -529,18 +529,19 @@ func _refresh_state() -> void:
 			add_btn.text = "Add"
 			add_btn.disabled = false
 			evo_btn.text = "Evolve"
-			evo_btn.disabled = true
+			evo_btn.disabled = not has_evo
 		elif G.evolved.has(wid):
-			status_lbl.text = "★ %s (MAX)" % evo_name
-			add_btn.text = "MAX"
-			add_btn.disabled = true
+			var lv := int(G.weapons[wid])
+			status_lbl.text = "★ %s · Lv %d" % [evo_name, lv]
+			add_btn.text = "MAX" if lv >= DB.WEAPON_MAX else "+1 Lv"
+			add_btn.disabled = (lv >= DB.WEAPON_MAX)
 			evo_btn.text = "Evolved"
 			evo_btn.disabled = true
 		else:
 			var lv := int(G.weapons[wid])
-			status_lbl.text = "Lv %d / 8" % lv + (("  (Evo: %s)" % evo_name) if has_evo else "")
-			add_btn.text = "MAX" if lv >= 8 else "+1 Lv"
-			add_btn.disabled = (lv >= 8)
+			status_lbl.text = "Lv %d" % lv + (("  (Evo: %s)" % evo_name) if has_evo else "")
+			add_btn.text = "MAX" if lv >= DB.WEAPON_MAX else "+1 Lv"
+			add_btn.disabled = (lv >= DB.WEAPON_MAX)
 			evo_btn.text = "Evolve"
 			evo_btn.disabled = not has_evo
 		add_btn.queue_redraw()
@@ -556,11 +557,11 @@ func _refresh_state() -> void:
 			add_btn.text = "Add"
 			add_btn.disabled = false
 		elif rk >= DB.PASSIVE_MAX:
-			status_lbl.text = "Rank %d / %d (MAX)" % [rk, DB.PASSIVE_MAX]
+			status_lbl.text = "Rank %d (MAX)" % rk
 			add_btn.text = "MAX"
 			add_btn.disabled = true
 		else:
-			status_lbl.text = "Rank %d / %d" % [rk, DB.PASSIVE_MAX]
+			status_lbl.text = "Rank %d" % rk
 			add_btn.text = "+1 Rank"
 			add_btn.disabled = false
 		add_btn.queue_redraw()

@@ -64,11 +64,11 @@ func show_weapon(id: String, lvl: int, evolved: bool) -> void:
 	var evo: Dictionary = w["evo"]
 	if evolved:
 		_title.text = str(evo["name"])
-		_level.text = "EVOLVED - %s" % str(w["name"])
+		_level.text = "EVOLVED · Lv %d  -  %s" % [lvl, str(w["name"])]
 		_desc.text = str(evo["desc"])
 	else:
 		_title.text = str(w["name"])
-		_level.text = "Lv %d / 8  -  %s" % [lvl, str(DB.BEHAVIOR_DESC.get(str(w["behavior"]), w["behavior"]))]
+		_level.text = "Lv %d  -  %s" % [lvl, str(DB.BEHAVIOR_DESC.get(str(w["behavior"]), w["behavior"]))]
 		_desc.text = str(w["desc"])
 	var lines := DB.weapon_stat_lines(id, lvl, evolved)
 	_stats.text = "\n".join(lines)
@@ -83,7 +83,7 @@ func show_passive(id: String, rank: int) -> void:
 		return
 	var p: Dictionary = DB.PASSIVES[id]
 	_title.text = str(p["name"])
-	_level.text = "Rank %d / %d" % [rank, DB.PASSIVE_MAX]
+	_level.text = "Rank %d" % rank
 	_desc.text = str(p["desc"])
 	_stats.text = DB.passive_value_text(id, rank)
 	_milestones.text = ""

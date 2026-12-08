@@ -34,10 +34,6 @@ var bonus_max_hp := 0      # from Vitality level-up bonuses
 var endless := false
 var endless_loop := 0
 var _gold_banked_run := 0
-var endless_might := 0
-var endless_haste := 0
-var endless_fortitude := 0
-var endless_greed := 0
 var player: Node2D = null  # set by Main
 
 # --- Persistence ---
@@ -156,10 +152,6 @@ func new_run(p_hero: String) -> void:
 	endless = false
 	endless_loop = 0
 	_gold_banked_run = 0
-	endless_might = 0
-	endless_haste = 0
-	endless_fortitude = 0
-	endless_greed = 0
 	runs_played += 1
 	if map_id != "" and DB.MAPS.has(map_id):
 		# A map was picked on the map-select screen: honour it.
@@ -237,17 +229,17 @@ func recalc_stats() -> void:
 	var mods: Dictionary = hero["mods"]
 	var p := passives
 	stats = {
-		"max_hp": float(mods.get("max_hp", 100)) + 25.0 * float(p.get("max_hp", 0)) + 10.0 * float(meta.get("vigor", 0)) + float(bonus_max_hp) + 15.0 * float(endless_fortitude),
-		"speed": 108.0 * float(mods.get("speed_mult", 1.0)) * (1.0 + 0.08 * float(p.get("move_speed", 0))) * (1.0 + 0.03 * float(meta.get("swiftness", 0))) * (1.0 + 0.04 * float(endless_haste)),
-		"might": float(mods.get("might_mult", 1.0)) * (1.0 + 0.12 * float(p.get("might", 0))) * (1.0 + 0.04 * float(meta.get("power", 0))) * (1.0 + 0.06 * float(endless_might)),
+		"max_hp": float(mods.get("max_hp", 100)) + 25.0 * float(p.get("max_hp", 0)) + 10.0 * float(meta.get("vigor", 0)) + float(bonus_max_hp),
+		"speed": 108.0 * float(mods.get("speed_mult", 1.0)) * (1.0 + 0.08 * float(p.get("move_speed", 0))) * (1.0 + 0.03 * float(meta.get("swiftness", 0))),
+		"might": float(mods.get("might_mult", 1.0)) * (1.0 + 0.12 * float(p.get("might", 0))) * (1.0 + 0.04 * float(meta.get("power", 0))),
 		"armor": int(mods.get("armor", 0)) + int(p.get("armor", 0)) + int(meta.get("plating", 0)),
-		"regen": float(mods.get("regen_add", 0.0)) + 0.3 * float(p.get("regen", 0)) + 0.4 * float(endless_fortitude),
-		"magnet": 60.0 * float(mods.get("magnet_mult", 1.0)) * (1.0 + 0.25 * float(p.get("magnet", 0))) * (1.0 + 0.08 * float(endless_haste)),
-		"cooldown": 1.0 * (1.0 - 0.06 * float(p.get("cooldown", 0))),
+		"regen": float(mods.get("regen_add", 0.0)) + 0.3 * float(p.get("regen", 0)),
+		"magnet": 60.0 * float(mods.get("magnet_mult", 1.0)) * (1.0 + 0.25 * float(p.get("magnet", 0))),
+		"cooldown": maxf(0.25, 1.0 - 0.06 * float(p.get("cooldown", 0))),
 		"area": 1.0 * float(mods.get("area_mult", 1.0)) * (1.0 + 0.10 * float(p.get("area", 0))),
 		"luck": float(mods.get("luck_add", 0.0)) + float(p.get("luck", 0)),
-		"growth": float(mods.get("growth_mult", 1.0)) * (1.0 + 0.08 * float(p.get("growth", 0))) * (1.0 + 0.15 * float(endless_greed)),
-		"crit": 0.05 + 0.03 * float(p.get("luck", 0)),
+		"growth": float(mods.get("growth_mult", 1.0)) * (1.0 + 0.08 * float(p.get("growth", 0))),
+		"crit": minf(1.0, 0.05 + 0.03 * float(p.get("luck", 0))),
 	}
 	stats_changed.emit()
 
@@ -271,7 +263,7 @@ func add_xp(n: int) -> void:
 func add_gold(n: int) -> void:
 	if n <= 0:
 		return
-	var mult := (1.5 if endless else 1.0) * (1.0 + 0.15 * float(endless_greed))
+	var mult := 1.5 if endless else 1.0
 	var amount := maxi(1, int(round(float(n) * mult)))
 	gold += amount
 	gold_earned_run += amount
@@ -301,8 +293,8 @@ func build_choices() -> Array:
 		if lvl >= 8:
 			if DB.evolution_ready(id, weapons, evolved, passives):
 				pool.append({"kind": "evo", "id": id, "w": 4.0})
-			else:
-				pool.append({"kind": "weapon", "id": id, "w": 0.6})
+			elif lvl < DB.WEAPON_MAX:
+				pool.append({"kind": "weapon", "id": id, "w": 0.8})
 		else:
 			pool.append({"kind": "weapon", "id": id, "w": 3.0})
 	if weapons.size() < DB.MAX_WEAPONS:
@@ -312,14 +304,9 @@ func build_choices() -> Array:
 	for id in DB.PASSIVES:
 		var lvl := int(passives.get(id, 0))
 		if lvl > 0 and lvl < DB.PASSIVE_MAX:
-			pool.append({"kind": "passive", "id": id, "w": 2.2})
+			pool.append({"kind": "passive", "id": id, "w": 2.2 if lvl < 5 else 0.8})
 		elif lvl == 0 and passives.size() < DB.MAX_PASSIVES:
 			pool.append({"kind": "new_passive", "id": id, "w": 1.4})
-	if endless:
-		pool.append({"kind": "bonus", "id": "endless_might", "w": 0.8})
-		pool.append({"kind": "bonus", "id": "endless_haste", "w": 0.7})
-		pool.append({"kind": "bonus", "id": "endless_fortitude", "w": 0.8})
-		pool.append({"kind": "bonus", "id": "endless_greed", "w": 0.6})
 	if pool.is_empty():
 		return [
 			{"kind": "bonus", "id": "feast", "w": 1.0},
@@ -359,10 +346,6 @@ func choice_title(c: Dictionary) -> String:
 				"feast": return L.t("choice.feast")
 				"treasure": return L.t("choice.treasure")
 				"vitality": return L.t("choice.vitality")
-				"endless_might": return L.t("choice.endless_might")
-				"endless_haste": return L.t("choice.endless_haste")
-				"endless_fortitude": return L.t("choice.endless_fortitude")
-				"endless_greed": return L.t("choice.endless_greed")
 	return "???"
 
 
@@ -385,20 +368,13 @@ func choice_desc(c: Dictionary) -> String:
 				"feast": return L.t("choice.feast_desc")
 				"treasure": return L.t("choice.treasure_desc")
 				"vitality": return L.t("choice.vitality_desc")
-				"endless_might": return L.t("choice.endless_might_desc")
-				"endless_haste": return L.t("choice.endless_haste_desc")
-				"endless_fortitude": return L.t("choice.endless_fortitude_desc")
-				"endless_greed": return L.t("choice.endless_greed_desc")
 	return ""
 
 
 func choice_level_text(c: Dictionary) -> String:
 	match c["kind"]:
 		"weapon":
-			var next_lvl := int(weapons.get(c["id"], 0) + 1)
-			if next_lvl > 8:
-				return "%s Lv %d" % [L.t("levelup.overdrive"), next_lvl]
-			return L.f("levelup.lv_fmt", [next_lvl])
+			return L.f("levelup.lv_fmt", [int(weapons.get(c["id"], 0) + 1)])
 		"new_weapon":
 			return L.t("levelup.new")
 		"evo":
@@ -408,8 +384,6 @@ func choice_level_text(c: Dictionary) -> String:
 		"new_passive":
 			return L.t("levelup.new")
 		"bonus":
-			if str(c.get("id", "")).begins_with("endless_"):
-				return L.t("levelup.blessing")
 			return L.t("levelup.bonus")
 	return ""
 

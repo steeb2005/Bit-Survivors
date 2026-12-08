@@ -50,8 +50,6 @@ const STRINGS := {
 	"levelup.lv_fmt": "Lv %d",
 	"levelup.rank_fmt": "Rank %d",
 	"levelup.bonus": "Bonus",
-	"levelup.overdrive": "OVERDRIVE",
-	"levelup.blessing": "Endless Blessing",
 
 	# --- Level-up bonus choices ---
 	"choice.feast": "Feast",
@@ -60,14 +58,6 @@ const STRINGS := {
 	"choice.treasure_desc": "Gain 25 gold.",
 	"choice.vitality": "Vitality",
 	"choice.vitality_desc": "+10 max health, permanently.",
-	"choice.endless_might": "Endless Might",
-	"choice.endless_might_desc": "+6% global damage, permanently.",
-	"choice.endless_haste": "Endless Haste",
-	"choice.endless_haste_desc": "+4% move speed & +8% pickup range.",
-	"choice.endless_fortitude": "Endless Fortitude",
-	"choice.endless_fortitude_desc": "+15 max HP & +0.4 HP/s regen.",
-	"choice.endless_greed": "Endless Greed",
-	"choice.endless_greed_desc": "+15% XP & gold gain.",
 
 	# --- Settings ---
 	"settings.title": "SETTINGS",
@@ -161,10 +151,6 @@ const STRINGS := {
 	"toast.feast": "Feast! Health restored.",
 	"toast.treasure_fmt": "Treasure! +%d gold.",
 	"toast.vitality_fmt": "Vitality! +%d max HP.",
-	"toast.endless_might": "Endless Might! +6% damage.",
-	"toast.endless_haste": "Endless Haste! +4% speed & +8% magnet.",
-	"toast.endless_fortitude": "Endless Fortitude! +15 HP & +0.4 regen.",
-	"toast.endless_greed": "Endless Greed! +15% XP & gold.",
 	"toast.endless_chest_fmt": "ENDLESS CHEST! %s",
 }
 

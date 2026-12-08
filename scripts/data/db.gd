@@ -919,7 +919,8 @@ const LEVEL_BONUS_DESC := {
 # ---------------------------------------------------------------------------
 # Passives — max level 5 each
 # ---------------------------------------------------------------------------
-const PASSIVE_MAX := 5
+const WEAPON_MAX := 50
+const PASSIVE_MAX := 25
 const PASSIVES := {
 	"might": {"name": "Might", "desc": "+12% damage per rank."},
 	"armor": {"name": "Armor", "desc": "Reduce damage taken by 1 per rank."},
@@ -1096,9 +1097,9 @@ static func weapon_upgrade_desc(id: String, from_lvl: int) -> String:
 	if to_lvl > 8:
 		var beh := str(w["behavior"])
 		if beh == "aura":
-			parts.append("Overdrive: Damage +12%")
+			parts.append("Damage +12%")
 		else:
-			parts.append("Overdrive: Damage +12%, cooldown -3%, area +3%")
+			parts.append("Damage +12%, cooldown -3%, area +3%")
 		var over := to_lvl - 8
 		if over % 5 == 0 and over <= 15:
 			if beh in ["nearest", "linear", "lob", "homing"]:

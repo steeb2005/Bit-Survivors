@@ -742,23 +742,6 @@ func apply_choice(c: Dictionary) -> String:
 					G.bonus_max_hp += 10
 					G.recalc_stats()
 					text = L.f("toast.vitality_fmt", [10])
-				"endless_might":
-					G.endless_might += 1
-					G.recalc_stats()
-					text = L.t("toast.endless_might")
-				"endless_haste":
-					G.endless_haste += 1
-					G.recalc_stats()
-					text = L.t("toast.endless_haste")
-				"endless_fortitude":
-					G.endless_fortitude += 1
-					G.recalc_stats()
-					player.heal(15.0)
-					text = L.t("toast.endless_fortitude")
-				"endless_greed":
-					G.endless_greed += 1
-					G.recalc_stats()
-					text = L.t("toast.endless_greed")
 	Sfx.play("levelup", -4.0)
 	hud.refresh_loadout()
 	return text
@@ -1081,7 +1064,7 @@ func debug_add_or_level_weapon(id: String) -> void:
 			hud.toast(L.f("toast.learned_fmt", [DB.WEAPONS[id]["name"]]))
 	else:
 		var cur := int(G.weapons[id])
-		if cur >= 8:
+		if cur >= DB.WEAPON_MAX:
 			return
 		G.weapons[id] = cur + 1
 		if weapon_nodes.has(id):
@@ -1094,14 +1077,17 @@ func debug_add_or_level_weapon(id: String) -> void:
 		hud.refresh_loadout()
 
 
-## Debug helper (Cheat Menu): evolve an owned weapon immediately (bumping to Lv 8
-## and granting its linked passive at rank 1 if needed).
+## Debug helper (Cheat Menu): give & evolve a weapon immediately (adding it if
+## unowned, bumping to at least Lv 8, and granting its linked passive if needed).
 func debug_evolve_weapon(id: String) -> void:
-	if not DB.WEAPONS.has(id) or not G.weapons.has(id):
+	if not DB.WEAPONS.has(id):
 		return
 	var wdata: Dictionary = DB.WEAPONS[id]
 	if not wdata.has("evo") or G.evolved.has(id):
 		return
+	if not G.weapons.has(id):
+		G.weapons[id] = 8
+		_add_weapon_node(id)
 	var linked_passive := str(wdata["evo"].get("passive", ""))
 	if not linked_passive.is_empty() and DB.PASSIVES.has(linked_passive) and not G.passives.has(linked_passive):
 		G.passives[linked_passive] = 1
