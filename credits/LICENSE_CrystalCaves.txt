@@ -1,0 +1,20 @@
+Crystal Caves - asset licence
+Copyright (c) 2026 pastellie. All rights reserved.
+
+You ("the licensee") bought or downloaded this pack. You may:
+
+  * use these assets in any number of your own projects, commercial or not, on any platform;
+  * modify, recolour, re-scale, atlas, animate and re-export them for that use;
+  * ship them inside a compiled game, app, video, stream or print material;
+  * hand them to contractors and employees working on your project.
+
+You may not:
+
+  * sell, sub-licence, give away or otherwise redistribute the assets as assets - on their own,
+    renamed, modified, re-rendered, bundled into another asset pack or template, or as part of a
+    game-ready project whose value is the art;
+  * publish them in a public repository, asset store, NFT or similar;
+
+No attribution is required. "Crystal Caves by pastellie" in your credits is welcome.
+
+The assets are provided as is, without warranty of any kind.

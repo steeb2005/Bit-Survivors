@@ -186,12 +186,12 @@ func _spawn_batch(pool: Array, batch: int, warmup: float, scale: Dictionary, wav
 ## Spawning at the screen edge (instead of a fixed ring) keeps the walk-in
 ## time short and makes the wave read as "enemies coming from that side".
 func _edge_pos(angle: float) -> Vector2:
-	var half: Vector2 = main.VIEW_HALF
+	var half: Vector2 = main.view_half()
 	var dir := Vector2.from_angle(angle)
 	var tx := half.x / maxf(0.001, absf(dir.x))
 	var ty := half.y / maxf(0.001, absf(dir.y))
-	var t := minf(tx, ty) + 34.0
-	return main.player.global_position + dir * t
+	var t := minf(tx, ty) + 52.0
+	return main.view_center() + dir * t
 
 
 ## One elite from the current era's roster (preferring dedicated map elites

@@ -168,11 +168,29 @@ func _physics_process(delta: float) -> void:
 # ---------------------------------------------------------------------------
 # Spawning
 # ---------------------------------------------------------------------------
+## Active camera half-extents in world space (adapts to fullscreen / expand aspect).
+func view_half() -> Vector2:
+	if camera != null and is_instance_valid(camera):
+		var vp := get_viewport()
+		if vp != null:
+			var vp_size := vp.get_visible_rect().size
+			if vp_size.x > 0.0 and vp_size.y > 0.0 and camera.zoom.x > 0.0 and camera.zoom.y > 0.0:
+				return (vp_size * 0.5) / camera.zoom
+	return VIEW_HALF
+
+
+func view_center() -> Vector2:
+	if camera != null and is_instance_valid(camera):
+		return camera.get_screen_center_position()
+	return player.global_position if player != null else Vector2.ZERO
+
+
 func ring_pos(dist := 0.0) -> Vector2:
 	var d := dist
 	if d <= 0.0:
-		d = randf_range(400.0, 440.0)
-	return player.global_position + Vector2.from_angle(randf() * TAU) * d
+		var corner := view_half().length()
+		d = corner + randf_range(44.0, 84.0)
+	return view_center() + Vector2.from_angle(randf() * TAU) * d
 
 
 ## Reposition an off-screen straggler just outside the visible screen edge,
@@ -182,10 +200,11 @@ func wrap_enemy_pos() -> Vector2:
 	var base_ang := player.aim_dir.angle() if player.aim_dir.length_squared() > 0.001 else randf() * TAU
 	var angle := base_ang + randf_range(-1.9, 1.9)
 	var dir := Vector2.from_angle(angle)
-	var tx := VIEW_HALF.x / maxf(0.001, absf(dir.x))
-	var ty := VIEW_HALF.y / maxf(0.001, absf(dir.y))
-	var t := minf(tx, ty) + 38.0
-	return player.global_position + dir * t
+	var vh := view_half()
+	var tx := vh.x / maxf(0.001, absf(dir.x))
+	var ty := vh.y / maxf(0.001, absf(dir.y))
+	var t := minf(tx, ty) + 52.0
+	return view_center() + dir * t
 
 
 ## Spawn a normal enemy.
@@ -220,11 +239,13 @@ func current_section_scale() -> Dictionary:
 func spawn_event_ring(id: String, count: int) -> void:
 	hud.banner(L.f("banner.ring_fmt", [id.replace("_", " ").to_upper()]), UiText.COL_RED)
 	var scale := current_section_scale()
+	var r := maxf(300.0, view_half().length() + 40.0)
+	var ctr := view_center()
 	for i in count:
 		if enemies.size() >= DB.MAX_ENEMIES:
 			return
 		var a := TAU * float(i) / float(count)
-		var pos := player.global_position + Vector2.from_angle(a) * 300.0
+		var pos := ctr + Vector2.from_angle(a) * r
 		spawn_enemy(id, pos, false, 0.6, scale)
 
 
@@ -233,12 +254,15 @@ func spawn_event_rush(id: String, count: int) -> void:
 	var side := randi() % 4
 	var dir: Vector2 = [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN][side]
 	var perp := dir.orthogonal()
+	var vh := view_half()
+	var d := (vh.x if absf(dir.x) > 0.5 else vh.y) + 64.0
+	var ctr := view_center()
 	var scale := current_section_scale()
 	for i in count:
 		if enemies.size() >= DB.MAX_ENEMIES:
 			return
 		var t := (float(i) - float(count) * 0.5) * 26.0
-		spawn_enemy(id, player.global_position + dir * 430.0 + perp * t, false, 0.0, scale)
+		spawn_enemy(id, ctr + dir * d + perp * t, false, 0.0, scale)
 
 
 func spawn_event_swarm(id: String, count: int) -> void:
@@ -284,9 +308,10 @@ func spawn_flyby_flock(id: String, count: int, spd_mult := 1.45, life := 11.0) -
 		return
 	var angle := randf() * TAU
 	var edge_dir := Vector2.from_angle(angle)
-	var tx := VIEW_HALF.x / maxf(0.001, absf(edge_dir.x))
-	var ty := VIEW_HALF.y / maxf(0.001, absf(edge_dir.y))
-	var origin := player.global_position + edge_dir * (minf(tx, ty) + 52.0)
+	var vh := view_half()
+	var tx := vh.x / maxf(0.001, absf(edge_dir.x))
+	var ty := vh.y / maxf(0.001, absf(edge_dir.y))
+	var origin := view_center() + edge_dir * (minf(tx, ty) + 68.0)
 	var aim_pt := player.global_position + Vector2(randf_range(-24.0, 24.0), randf_range(-24.0, 24.0))
 	var fly_dir := (aim_pt - origin).normalized()
 	var perp := fly_dir.orthogonal()
@@ -311,7 +336,9 @@ func spawn_event_pincer(id: String, count_per_side: int) -> void:
 	var horiz := randf() < 0.5
 	var dir := Vector2.RIGHT if horiz else Vector2.DOWN
 	var perp := dir.orthogonal()
-	var dist := (VIEW_HALF.x if horiz else VIEW_HALF.y) + 38.0
+	var vh := view_half()
+	var dist := (vh.x if horiz else vh.y) + 52.0
+	var ctr := view_center()
 	var scale := current_section_scale()
 	var rows := 2
 	var per_row := maxi(1, int(ceil(float(count_per_side) / float(rows))))
@@ -324,7 +351,7 @@ func spawn_event_pincer(id: String, count_per_side: int) -> void:
 				var stagger := 9.0 if (row % 2 == 1) else 0.0
 				var t := (float(i) - float(per_row - 1) * 0.5) * 18.0 + stagger
 				var depth := float(row) * 16.0
-				var pos: Vector2 = player.global_position + dir * ((dist + depth) * side) + perp * t
+				var pos: Vector2 = ctr + dir * ((dist + depth) * side) + perp * t
 				spawn_enemy(id, pos, false, 0.0, scale)
 				spawned += 1
 
@@ -355,7 +382,7 @@ func spawn_event_elite_wave(count: int) -> void:
 			id = str(dedicated[randi() % dedicated.size()])
 		else:
 			id = str(pool[randi() % pool.size()])
-		spawn_enemy(id, player.global_position + Vector2.from_angle(a) * 300.0, true, 0.6, scale, elite_scale)
+		spawn_enemy(id, view_center() + Vector2.from_angle(a) * maxf(300.0, view_half().length() + 44.0), true, 0.6, scale, elite_scale)
 
 
 ## Spawn a boss. `dist` is the distance from the player: scheduled bosses
@@ -368,7 +395,8 @@ func spawn_boss(id: String, dist := 480.0) -> void:
 	b.main = self
 	b.hp_changed.connect(_on_boss_hp_changed)
 	world.add_child(b)
-	b.setup(self, id, ring_pos(dist))
+	var spawn_d := maxf(dist, view_half().length() + 60.0) if dist >= 400.0 else dist
+	b.setup(self, id, ring_pos(spawn_d))
 	active_boss = b
 	var title := str(DB.BOSSES[id].get("title", id))
 	hud.show_boss(title, b.hp, b.max_hp)
@@ -567,7 +595,8 @@ func spawn_pool(pos: Vector2, weapon_id: String, wstats: Dictionary, _lvl: int, 
 
 
 func enemies_on_screen(max_n: int) -> Array:
-	var rect := Rect2(player.global_position - VIEW_HALF - Vector2(20, 20), (VIEW_HALF + Vector2(20, 20)) * 2.0)
+	var vh := view_half() + Vector2(20, 20)
+	var rect := Rect2(view_center() - vh, vh * 2.0)
 	var found: Array = []
 	grid.query_rect(rect, found)
 	if found.size() > max_n:
@@ -577,16 +606,8 @@ func enemies_on_screen(max_n: int) -> Array:
 
 ## True when `pos` lies inside the active camera viewport (plus `margin` world px).
 func is_in_camera_view(pos: Vector2, margin := 24.0) -> bool:
-	var center := player.global_position if player != null else Vector2.ZERO
-	var half := VIEW_HALF
-	if camera != null and is_instance_valid(camera):
-		center = camera.get_screen_center_position()
-		var vp := get_viewport()
-		if vp != null:
-			var vp_size := vp.get_visible_rect().size
-			if vp_size.x > 0.0 and vp_size.y > 0.0 and camera.zoom.x > 0.0 and camera.zoom.y > 0.0:
-				half = (vp_size * 0.5) / camera.zoom
-	var half_m := half + Vector2(margin, margin)
+	var center := view_center()
+	var half_m := view_half() + Vector2(margin, margin)
 	return absf(pos.x - center.x) <= half_m.x and absf(pos.y - center.y) <= half_m.y
 
 
