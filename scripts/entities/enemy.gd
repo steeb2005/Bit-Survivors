@@ -163,7 +163,7 @@ func _die() -> void:
 	dying = true
 	alive = false
 	scale = Vector2.ONE * _base_scale
-	G.add_kill()
+	G.add_kill(id)
 	if main != null:
 		main.spawn_drops(self)
 	Sfx.play("die", -6.0)

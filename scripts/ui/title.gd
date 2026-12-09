@@ -9,6 +9,7 @@ const HERO_ORDER := ["Knight", "Wizard", "Ranger", "Cleric"]
 ## a fresh checkout, where Godot's global class cache has not been rebuilt yet.
 const UiTooltipScript = preload("res://scripts/ui/ui_tooltip.gd")
 const SettingsScreenScript = preload("res://scripts/ui/settings_menu.gd")
+const BestiaryScreenScript = preload("res://scripts/ui/bestiary.gd")
 
 var _selected := 0
 var _hero_cards: Dictionary = {}
@@ -18,6 +19,7 @@ var _preview: AnimatedSprite2D
 var _preview_wrap: Control
 var _shop: ShopScreen
 var _settings: Control
+var _bestiary: Control
 var _tooltip: Control
 
 
@@ -62,23 +64,30 @@ func _ready() -> void:
 	_start_btn.pressed.connect(_start_selected)
 	row.add_child(_start_btn)
 	var shop_btn := UiKit.button(L.t("title.upgrades"), 17, "dark")
-	shop_btn.custom_minimum_size = Vector2(170, 0)
+	shop_btn.custom_minimum_size = Vector2(150, 0)
 	shop_btn.pressed.connect(_open_shop)
 	row.add_child(shop_btn)
+	var bestiary_btn := UiKit.button(L.t("title.bestiary"), 17, "dark")
+	bestiary_btn.custom_minimum_size = Vector2(130, 0)
+	bestiary_btn.pressed.connect(func() -> void: _bestiary.open())
+	row.add_child(bestiary_btn)
 	var settings_btn := UiKit.button(L.t("settings.button"), 17, "dark")
 	settings_btn.custom_minimum_size = Vector2(130, 0)
 	settings_btn.pressed.connect(func() -> void: _settings.open())
 	row.add_child(settings_btn)
-	var quit := UiKit.button(L.t("title.quit"), 17, "dark")
-	quit.custom_minimum_size = Vector2(120, 0)
-	quit.pressed.connect(func() -> void: get_tree().quit())
-	row.add_child(quit)
+	if not (OS.has_feature("web") or OS.has_feature("ios")):
+		var quit := UiKit.button(L.t("title.quit"), 17, "dark")
+		quit.custom_minimum_size = Vector2(110, 0)
+		quit.pressed.connect(func() -> void: get_tree().quit())
+		row.add_child(quit)
 	_best_label = UiText.label("", 17, UiText.COL_GOLD, 3)
 	v.add_child(_best_label)
 	v.add_child(UiText.label(L.t("title.controls"), 14, UiText.COL_DIM, 0))
 	# Meta-progression shop overlay (hidden until opened).
 	_shop = ShopScreen.new()
 	add_child(_shop)
+	_bestiary = BestiaryScreenScript.new()
+	add_child(_bestiary)
 	_settings = SettingsScreenScript.new()
 	add_child(_settings)
 	# Hover tooltip for the starter-weapon icons on the hero cards.

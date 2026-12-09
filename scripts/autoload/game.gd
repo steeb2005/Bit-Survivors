@@ -40,6 +40,10 @@ var player: Node2D = null  # set by Main
 var best_time := 0.0
 var best_endless_time := 0.0
 var best_endless_loop := 0
+var map_cleared := {}          # map_id -> true
+var map_best_time := {}        # map_id -> float
+var map_best_loop := {}        # map_id -> int
+var bestiary := {}             # enemy_or_boss_id -> int kills
 var best_kills := 0
 var total_gold := 0
 var runs_played := 0
@@ -207,18 +211,43 @@ func end_run(win: bool) -> void:
 	if not run_active:
 		return
 	run_active = false
+	var mid := current_map_id()
+	if win and not mid.is_empty():
+		map_cleared[mid] = true
 	if run_time > best_time:
 		best_time = run_time
+	if not mid.is_empty() and run_time > float(map_best_time.get(mid, 0.0)):
+		map_best_time[mid] = run_time
 	if endless:
 		if run_time > best_endless_time:
 			best_endless_time = run_time
 		best_endless_loop = maxi(best_endless_loop, endless_loop)
+		if not mid.is_empty() and endless_loop > int(map_best_loop.get(mid, 0)):
+			map_best_loop[mid] = endless_loop
 	best_kills = maxi(best_kills, kills)
 	var delta_gold := maxi(0, gold_earned_run - _gold_banked_run)
 	total_gold += delta_gold
 	_gold_banked_run = gold_earned_run
 	_save()
 	run_ended.emit(win)
+
+
+func map_is_cleared(id: String) -> bool:
+	return bool(map_cleared.get(id, false))
+
+
+func map_best_run_time(id: String) -> float:
+	return float(map_best_time.get(id, 0.0))
+
+
+func map_best_endless_loop(id: String) -> int:
+	return int(map_best_loop.get(id, 0))
+
+
+func record_bestiary(id: String) -> void:
+	if id.is_empty():
+		return
+	bestiary[id] = int(bestiary.get(id, 0)) + 1
 
 
 # ---------------------------------------------------------------------------
@@ -270,8 +299,10 @@ func add_gold(n: int) -> void:
 	gold_changed.emit()
 
 
-func add_kill() -> void:
+func add_kill(enemy_id := "") -> void:
 	kills += 1
+	if not enemy_id.is_empty():
+		record_bestiary(enemy_id)
 	kills_changed.emit()
 
 
@@ -427,6 +458,10 @@ func _save() -> void:
 	cfg.set_value("meta", "best_time", best_time)
 	cfg.set_value("meta", "best_endless_time", best_endless_time)
 	cfg.set_value("meta", "best_endless_loop", best_endless_loop)
+	cfg.set_value("meta", "map_cleared", map_cleared)
+	cfg.set_value("meta", "map_best_time", map_best_time)
+	cfg.set_value("meta", "map_best_loop", map_best_loop)
+	cfg.set_value("meta", "bestiary", bestiary)
 	cfg.set_value("meta", "best_kills", best_kills)
 	cfg.set_value("meta", "total_gold", total_gold)
 	cfg.set_value("meta", "runs_played", runs_played)
@@ -464,6 +499,18 @@ func _load_save() -> void:
 	best_time = float(cfg.get_value("meta", "best_time", 0.0))
 	best_endless_time = float(cfg.get_value("meta", "best_endless_time", 0.0))
 	best_endless_loop = int(cfg.get_value("meta", "best_endless_loop", 0))
+	var loaded_mc = cfg.get_value("meta", "map_cleared", {})
+	if loaded_mc is Dictionary:
+		map_cleared = loaded_mc
+	var loaded_mt = cfg.get_value("meta", "map_best_time", {})
+	if loaded_mt is Dictionary:
+		map_best_time = loaded_mt
+	var loaded_ml = cfg.get_value("meta", "map_best_loop", {})
+	if loaded_ml is Dictionary:
+		map_best_loop = loaded_ml
+	var loaded_b = cfg.get_value("meta", "bestiary", {})
+	if loaded_b is Dictionary:
+		bestiary = loaded_b
 	best_kills = int(cfg.get_value("meta", "best_kills", 0))
 	total_gold = int(cfg.get_value("meta", "total_gold", 0))
 	runs_played = int(cfg.get_value("meta", "runs_played", 0))

@@ -66,9 +66,9 @@ Shared base stats before bonuses: **108 move speed**, 0 armor, 0 regen, **60 pic
 All enemies (not bosses) multiply their DB stats by these factors as the run
 timer advances (`DB.difficulty(minute)`):
 
-- **HP** = `1 + 0.5·m + max(0, m−10)·0.55`
-- **Damage** = `1 + 0.06·m`
-- **Speed** = `min(1.2, 1 + 0.008·m)`
+- **HP** = `1 + 0.5·m + max(0, m−10)·0.55` (past `15:00`, multiplied by `1.18^(m−15)`)
+- **Damage** = `1 + 0.06·m` (past `15:00`, multiplied by `1.08^(m−15)`)
+- **Speed** = `min(1.2, 1 + 0.008·m)` (past `15:00`, `min(1.45, 1 + 0.008·m + 0.012·(m−15))`)
 
 | Minute | HP × | DMG × | SPD × |
 |---:|---:|---:|---:|
@@ -243,8 +243,8 @@ a coin bag.
 | VAMPIRE LORD | Dungeon 11:00 | 4,800 | 33.5 | 26 | 130 | 100s | **Blood Nova** — alternates between mist vanish → 2-ring staggered crimson nova (`18` orbs/ring, `24` enraged) and a silent Bat flyby swarm (`30` Bats, `36` enraged) |
 | **DEMON LORD** | Dungeon 15:00 | 9,000 | 29 | 34 | 200 | 95s | **Hellfire Cross** — 3 rotating 8–10 fireball pulses |
 | THE WENDIGO | Snow 5:00 | 950 | 35 | 15 | 65 | 115s | **Triple Pounce** — `3` fast (`390 px/s`) telegraphed dashes (`6` dashes at `520 px/s` with tighter windup when enraged) that overshoot the player (`1.6×` contact dmg) |
-| FROST WYRM | Snow 11:00 | 2,900 | 30.5 | 23 | 110 | 105s | **Ice Breath** — sweeping `~70°` cone of chilling frost bolts |
-| **ICE QUEEN** | Snow 15:00 | 8,800 | 32 | 33 | 200 | 95s | **Glacial Barrage** — 6–8 cyan frost telegraphs leaving slow zones |
+| FROST WYRM | Snow 11:00 | 2,900 | 30.5 | 23 | 110 | 105s | **Ice Breath** — alternates between a wide sweeping twin-stream frost breath (fast bolts + chilling bolts leaving `2.0s` frost pools + enraged 5-bolt fan) and a glacial lunge dropping frost telegraphs into a frost ring + `6`/`8` radial shards |
+| **ICE QUEEN** | Snow 15:00 | 8,800 | 32 | 33 | 200 | 95s | **Glacial Barrage** — cycles 3 cryo patterns: Blizzard Ring + rotating `6`/`8`-arm Cryo-Spiral; 3 rapid aimed `5`/`7`-shard Ice Lance fans (ricochet when enraged) + `190px` Glacial Shockwave; Hailstorm X-Cross telegraphs + `4`/`6` homing ice crystals |
 | GIANT SCORPION | Sand 5:00 | 950 | 30.5 | 15 | 65 | 115s | **Venom Lob** — predictive venom orbs that form poison pools |
 | STONE GOLEM | Sand 11:00 | 2,800 | 19 | 22 | 100 | 110s | **Seismic Slam** — alternates between 3–4 ground-pound tremors (`3–4` staggered telegraphs/slam + shockwave ring) and 2 sweeping Sandstorms |
 | **PHARAOH LICH** | Sand 15:00 | 9,000 | 30.5 | 34 | 200 | 95s | **Tomb Curse** — summons `6–8` Mummies + 2 staggered waves of homing golden orbs (`7` normal: 4+3; `10` enraged: 5+5) |
@@ -253,10 +253,14 @@ a coin bag.
 | **CRYSTAL CRAB** | CrystalCaves 15:00 | 9,200 | 33.5 | 35 | 200 | 95s | **Shell Spin** — crystal vortex charge + opening burst → `1.8×` spinning chase firing dense `3–4`-arm alternating cyan/magenta spiral shards (+ final 8-shard burst when enraged) |
 
 Each map's **bolded 15:00 boss** (**Sylvan Hydra**, **Demon Lord**, **Ice Queen**,
-**Pharaoh Lich**, **Crystal Crab**) has `final: true` — killing it instantly wins
-the run. If a boss is still alive when the next one is scheduled, the schedule
-waits. Bosses spawn ~480 px off-screen with a roar, banner and boss music
-crossfade.
+**Pharaoh Lich**, **Crystal Crab**) has `final: true` — killing it triggers the
+Victory screen (with an option to **Continue (Endless)**). In Endless Mode,
+looping bosses spawn every `~3:00` (map bosses on Loop 1, all 15 bosses on Loop
+2+), scaling per loop (`HP ×1.6^loop`, `DMG ×1.2^loop`, `SPD` up to `×1.3`,
+shorter enrage / pre-enraged at Loop 2+) and dropping Triple Endless Chests +
+extra coin bags instead of ending the run. If a boss is still alive when the
+next one is scheduled, the schedule waits. Bosses spawn off-screen outside the
+active camera bounds with a roar, banner and boss music crossfade.
 
 ---
 
@@ -283,7 +287,7 @@ the next level-up can offer the evolution (high weight). Evolving applies the
 | 2 | **Axe** | Lobbed arc | 24 | 1.75 | speed 360, pierce 3, life 2.4s, kb 130 | L3 +1 count · L5 **flies back to you after the apex** · L6 **explodes on impact (60px)** · L8 dmg ×1.2, +2 pierce |
 | 3 | **Lightning** | Random strikes on-screen | 34 | 2.15 | area 1.0, kb 100 | L4 **each bolt strikes twice** · L5 **chains to a 2nd nearby foe** · L6 +1 count · L8 +1 count |
 | 4 | **Whip** | Melee slash beside you | 13 | 1.25 | area 1.0, kb 160 | L2 area ×1.2 · L4 **lashes in front, then cracks behind you** (flipped) · L5 area ×1.3 · L6 **2% lifesteal (capped 2.5 HP/swing)** · L7 area ×1.3 |
-| 5 | **Holy Water** | Burning ring around you | 8 / tick | 2.80 | area 1.0, pool 3.5s, tick 0.45s, kb 0 | L3 +1 count · L5 **+1 count, +1.2s duration** · L6 **slows foes inside to 72%** · L7 +1 count |
+| 5 | **Holy Water** | Burning ring around you | 8 / tick | 3.60 | area 1.0, pool 3.5s, tick 0.45s, kb 0 | L3 +1 count · L5 **+1 count, +1.2s duration** · L6 **slows foes inside to 82%** · L7 +1 count |
 | 6 | **Boomerang** | Out and back, re-hits | 13 | 1.65 | speed 390, pierce 99, life 3.3s, re-hit 0.50s | L3 +1 count · L5 +1 count · L6 **area ×1.3 + re-hit interval ×0.75** · L8 +1 count |
 | 7 | **Sacred Orb** | Permanent orbiting orbs | 11 / contact | — | 2 orbs, orbit r 56, spin 2.05, re-hit 0.60s | L2/L4/L6/L8 each +1 orb (→ 6 total) · L5 radius ×1.2 · L7 **orbs emit periodic nova pulses** |
 | 8 | **Magic Bolt** | Targets the nearest foe | 16 | 0.90 | 1 bolt, speed 250 (ease-in), pierce 2, life 2.2s | L2 +1 count · L4 +1 count · L5 **splits into shards on the first hit** · L6 +1 pierce · L8 +1 count |
@@ -299,7 +303,7 @@ the next level-up can offer the evolution (high weight). Evolving applies the
 | Axe → **Reaper's Edge** | Luck (Rk 3+) | dmg ×1.25, +6 count, +4 pierce | **Fires spinning axes in all directions** |
 | Lightning → **Thunderstorm** | Cooldown (Rk 3+) | dmg ×1.5, +2 count, area ×1.5 | — |
 | Whip → **Bloody Tear** | Armor (Rk 3+) | dmg ×1.7, area ×1.3 | **Vivid crimson front-then-back lash, 3% lifesteal (capped 4 HP/swing)** |
-| Holy Water → **Blessed Font** | Max HP (Rk 3+) | dmg ×1.5, +3 count (7 pools), tick ×0.55, -1.5s duration | **Wide 205px circular ring of pools, slows enemies to 62%** |
+| Holy Water → **Blessed Font** | Max HP (Rk 3+) | dmg ×1.5, +3 count (7 pools), tick ×0.55, -1.5s duration | **Wide 205px circular ring of pools, slows enemies to 75%** |
 | Boomerang → **Twin Fangs** | Move Speed (Rk 3+) | dmg ×1.4, +3 count, speed ×1.45, life ×1.3 | **Over 2× outbound range** |
 | Sacred Orb → **Guardian Angels** | Magnet (Rk 3+) | +2 orbs, area ×1.05, spin ×1.4 | — |
 | Magic Bolt → **Arcane Torrent** | Growth (Rk 3+) | dmg ×1.05, cd ×0.17, +2 pierce, speed ×1.12 | **Continuous rapid overlapping stream at nearest foe** |
@@ -509,8 +513,8 @@ ENEMY_OK), `-- --uitest` (UI regressions, prints UI_OK), `-- --demofight`,
 |---|---:|---|
 | Max weapons | 6 | `DB.MAX_WEAPONS` |
 | Max passives | 6 | `DB.MAX_PASSIVES` |
-| Passive max rank | 5 | `DB.PASSIVE_MAX` |
-| Weapon max level | 8 (then evolution) | `weapon_stats()` |
+| Passive max rank | 25 (cooldown floored at 0.25×, crit capped at 100%) | `DB.PASSIVE_MAX`, `game.gd` |
+| Weapon max level | 50 (evolves at Lv 8 + passive Rk 3+; Lv 9+ scales +12% dmg, -3% cd [floor 30%], +3% area [cap 1.65×], +1 pierce/count every 5 ranks up to +3) | `DB.WEAPON_MAX`, `weapon_stats()` |
 | Max enemies alive | 300 | `DB.MAX_ENEMIES` |
 | XP gem soft cap | 220 | `DB.GEM_SOFT_CAP` |
 | Base move speed | 108 | `game.gd recalc_stats()` |
@@ -521,11 +525,11 @@ ENEMY_OK), `-- --uitest` (UI regressions, prints UI_OK), `-- --demofight`,
 | Elite multiplier | HP ×4–8, dmg ×1.3–1.5, spd ×0.9, +50 XP (per era) | `enemy.gd`, `DB.SPAWN_SECTIONS` |
 | Elite timer | every 75s → 35s (per era), from minute 2 | `enemy_spawner.gd` |
 | Separation refresh | ~8 Hz (staggered), 3 Hz off-screen | `enemy.gd` |
-| Spawn position | just outside the view edge (~34 px) | `enemy_spawner.gd` |
+| Spawn position | outside active camera bounds (`view_half() + 52 px`) | `main.gd`, `enemy_spawner.gd` |
 | Spawn rate | 2.73/s → 8.33/s (per era, one wave line) | `DB.SPAWN_SECTIONS` |
 | Peak crowd (measured) | ~176 alive ≈ 4 ms/tick (24 % of a 60 Hz frame) | `enemy_spawn_test.gd` |
-| Run length | 15:00 (win = kill Vampire Lord) | `BOSS_SCHEDULE` |
-| View | 1280×720, zoom 2, canvas stretch | `project.godot` |
+| Run length | 15:00 (kill final boss → Victory + optional **Endless Mode**) | `MAP_BOSS_SCHEDULES`, `enemy_spawner.gd` |
+| View | 1280×720, zoom 2, fullscreen default (`mode=3`), `canvas_items` + `expand` aspect | `project.godot` |
 
 ---
 

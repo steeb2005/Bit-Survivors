@@ -412,6 +412,7 @@ func _on_boss_hp_changed(hp: float, max_hp: float) -> void:
 
 
 func on_boss_died(b: Boss) -> void:
+	G.record_bestiary(b.id)
 	var pos := b.global_position
 	Fx.spawn(fx_layer, pos, "big_explosion", 1.0)
 	Fx.sparkle(fx_layer, pos + Vector2(0, -10), 1.5)
@@ -930,7 +931,7 @@ func quit_to_title() -> void:
 # Dev hotkeys (also used by the headless smoke test)
 # ---------------------------------------------------------------------------
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
+	if (OS.is_debug_build() or G.smoketest) and event is InputEventKey and event.pressed and not event.echo:
 		match (event as InputEventKey).physical_keycode:
 			KEY_F1:
 				debug_grant_all()

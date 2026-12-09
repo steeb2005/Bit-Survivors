@@ -15,6 +15,7 @@ const STRINGS := {
 	"title.name": "BIT SURVIVOR",
 	"title.start": "START RUN",
 	"title.upgrades": "UPGRADES",
+	"title.bestiary": "Bestiary",
 	"title.quit": "Quit",
 	"title.best_fmt": "Best time: %s   ·   Total gold: %d   ·   Runs: %d",
 	"title.time_none": "--:--",
@@ -30,6 +31,18 @@ const STRINGS := {
 	"map.start": "START RUN",
 	"map.back": "BACK",
 	"map.hero_fmt": "Hero: %s",
+	"map.cleared": "★ CLEARED",
+	"map.uncleared": "Not cleared",
+	"map.best_fmt": "Best %s",
+	"map.loop_fmt": "L%d",
+
+	# --- Bestiary ---
+	"bestiary.title": "BESTIARY",
+	"bestiary.enemies_fmt": "Enemies (%d/%d)",
+	"bestiary.bosses_fmt": "Bosses (%d/%d)",
+	"bestiary.slain_fmt": "Slain: %d",
+	"bestiary.undiscovered": "???",
+	"bestiary.close": "Close",
 
 	# --- HUD ---
 	"hud.lv_fmt": "LV %d",

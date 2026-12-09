@@ -10,7 +10,7 @@ A Vampire Survivors–style "bullet heaven" built in **Godot 4.7** using the
 | Assets | Survivors Starter Kit v1.0 (sprites) · 10 8 Bit Music Loops (soundtrack) |
 | Icon | `assets/sprites/Weapons/Icons/Icon_Might.png` |
 | Status | FEATURE COMPLETE — polish & balance ongoing |
-| Last updated | 2026-12-07 — Mobile/touch HUD Cheat Menu button, TouchJoystick button-blocking, touch-friendly Cheat Menu sizing, title screen text cleanup |
+| Last updated | 2026-12-09 — Endless Mode, weapon/passive cap raise (`50`/`25`), Snow boss reworks, Holy Water balance, fullscreen `expand` + camera/spawn fixes, `credits/` folder |
 
 ---
 
@@ -148,6 +148,22 @@ Legend: `[x]` done · `[~]` partially done / needs polish · `[ ]` TODO
 ---
 
 ## Changelog
+
+### 2026-12-09 — Endless Mode, Fullscreen/Camera Fixes, Snow Boss Reworks, Holy Water Tuning & Credits
+
+- **Endless Mode (`scripts/autoload/game.gd`, `scripts/data/db.gd`, `scripts/systems/enemy_spawner.gd`, `scripts/entities/boss.gd`, `scripts/main.gd`, `scripts/ui/end_screen.gd`, `scripts/ui/hud.gd`, `scripts/ui/loc.gd`)**:
+  - Added **Continue (Endless)** to the Victory screen (banks victory gold once with delta-only banking on later defeat, heals 50% HP + 2s i-frames, displays `ENDLESS · LOOP N` chip below the HUD timer, and grants `1.5×` gold).
+  - Added compounding overtime scaling in `DB.difficulty()` past 15:00 (`HP ×1.18^min`, `DMG ×1.08^min`, speed cap `1.45×`), 5-minute Endless loop escalation, looping bosses every `~3:00` (map bosses on Loop 1, all 15 bosses on Loop 2+; scaled `HP ×1.6^loop`, `DMG ×1.2^loop`, faster enrage / pre-enraged at Loop 2+), Triple Endless Chests, and persisted `best_endless_time` / `best_endless_loop`.
+- **Raised weapon & passive caps + Cheat Menu updates (`scripts/data/db.gd`, `scripts/autoload/game.gd`, `scripts/main.gd`, `scripts/ui/cheat_menu.gd`, `scripts/ui/hud.gd`, `scripts/ui/ui_tooltip.gd`)**:
+  - Set `DB.WEAPON_MAX = 50` and `DB.PASSIVE_MAX = 25` with safe post-Lv8 scaling (`+12%` dmg, `-3%` cd floored at `30%`, `+3%` area capped at `1.65×`, `+1` pierce/count every 5 ranks up to `+3`) and safe passive clamps (`cooldown >= 0.25×`, `crit <= 100%`).
+  - Removed `/ 8` and `/ 5` limit labels from tooltips and Cheat Menu, displayed live evolved weapon levels in gold on the HUD bar, kept Cheat Menu `+1 Lv` / `+1 Rank` active up to the new caps, and made the Cheat Menu **Evolve** button directly grant (Lv 8) and evolve unowned weapons.
+- **Fullscreen `expand` aspect, off-screen spawning & camera jitter fix (`project.godot`, `scripts/world/camera.gd`, `scripts/main.gd`, `scripts/systems/enemy_spawner.gd`, `scripts/ui/settings_menu.gd`, `scripts/autoload/game.gd`)**:
+  - Enabled fullscreen default (`window/size/mode=3`) and `window/stretch/aspect="expand"`, added a persisted **Display Mode (Windowed / Fullscreen)** switcher in Settings, added `Main.view_half()` / `Main.view_center()` so all wave/event/boss spawns stay off-screen on wide viewports, synced `PlayerCamera` to `CAMERA2D_PROCESS_PHYSICS`, and disabled `snap_2d_transforms_to_pixel` to eliminate player movement shake.
+- **Snow boss reworks & Holy Water tuning (`scripts/entities/boss.gd`, `scripts/data/db.gd`, `scripts/tools/weapon_mechanic_test.gd`)**:
+  - Reworked **Frost Wyrm** (`ice_breath`: sweeping twin-stream frost breath with lingering frost pools alternating with a glacial lunge + frost ring) and **Ice Queen** (`glacial_barrage`: 3-pattern rotation of Blizzard Ring + Cryo-Spiral, Ice Lance Fans + Glacial Shockwave, and Hailstorm X-Cross + Homing Ice Crystals).
+  - Adjusted **Holy Water** cooldown `2.8s → 3.6s` and reduced slow (`0.72 → 0.82` at Lv 6; `0.62 → 0.75` for **Blessed Font**).
+- **Asset credits (`credits/credits.md`, `credits/LICENSE_*.txt`)**: Added a dedicated `credits/` folder at the project root crediting all 5 asset packs (BoldPixels, Crystal Caves, Dark Ages UI v1.0, PVFX Foundry 1.2, Survivors Starter Kit v1.0) with copies of their license files.
+- **Verification**: `--smoketest` → `SMOKE_OK`, `--weapontest` → `WEAPON_OK (138 checks)`, `--uitest` → `UI_OK (50 checks)`.
 
 ### 2026-12-08 — Crystal Caves Boss Schedule Alignment
 

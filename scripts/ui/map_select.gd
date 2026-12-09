@@ -20,7 +20,7 @@ var _hero_label: Label
 #            + desc 3 lines * 15 + 2 * (frame margin 12 * 2 + pad 10) = 292
 const CARD_SIZE := Vector2(238, 292)
 const DESC_WIDTH := 170.0
-const DESC_LINES := 3
+const DESC_LINES := 2
 const DESC_LINE_HEIGHT := 18.0
 
 
@@ -115,7 +115,7 @@ func _make_card(map_id: String, index: int) -> UiKit.PatchPanel:
 	var thumb := TextureRect.new()
 	thumb.texture = load(str(map["preview"]))
 	thumb.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	thumb.custom_minimum_size = Vector2(118, 118)
+	thumb.custom_minimum_size = Vector2(104, 104)
 	thumb.stretch_mode = TextureRect.STRETCH_SCALE
 	thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -135,6 +135,24 @@ func _make_card(map_id: String, index: int) -> UiKit.PatchPanel:
 	desc.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(desc)
+	# Fixed-height per-map completion / mastery line so all cards stay uniform.
+	var cleared := G.map_is_cleared(map_id)
+	var best_t := G.map_best_run_time(map_id)
+	var best_lp := G.map_best_endless_loop(map_id)
+	var parts: PackedStringArray = []
+	if cleared:
+		parts.append(L.t("map.cleared"))
+	if best_t > 0.0:
+		parts.append(L.f("map.best_fmt", [DB.format_time(best_t)]))
+	if best_lp > 0:
+		parts.append(L.f("map.loop_fmt", [best_lp]))
+	var stat_text := " · ".join(parts) if not parts.is_empty() else L.t("map.uncleared")
+	var stat_lbl := UiText.label(stat_text, 13, UiText.COL_GOLD if cleared else UiText.COL_DIM, 2)
+	stat_lbl.custom_minimum_size = Vector2(DESC_WIDTH, 18)
+	stat_lbl.clip_text = true
+	stat_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	stat_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(stat_lbl)
 	return panel
 
 

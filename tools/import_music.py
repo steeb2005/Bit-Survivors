@@ -66,6 +66,7 @@ def main() -> int:
         cmd = [
             ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
             "-i", src,
+            "-af", "areverse,silenceremove=start_periods=1:start_silence=0.1:start_threshold=-40dB,areverse",
             "-map_metadata", "-1",
             "-c:a", "libvorbis", "-q:a", str(args.quality),
             dst,

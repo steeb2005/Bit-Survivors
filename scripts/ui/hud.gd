@@ -33,6 +33,7 @@ var _chest_icon: TextureRect
 var _chest_label: Label
 var _chest_t := 0.0
 var _tooltip: Control
+var _tapped_tip_key := ""
 var _indicators: IndicatorOverlay
 var _touch_joystick: Control
 
@@ -154,6 +155,7 @@ func _ready() -> void:
 				main.pause_menu.close_menu()
 			main.cheat_menu.open_menu()
 	)
+	cheat_btn.visible = OS.is_debug_build()
 	stats_box.add_child(cheat_btn)
 
 	# --- Loadout icons (top-left, under XP bar) ---
@@ -231,7 +233,7 @@ func _ready() -> void:
 
 	_touch_joystick = TouchJoystickScript.new()
 	_touch_joystick.main = main
-	_touch_joystick.blocked_controls = [pause_btn, cheat_btn]
+	_touch_joystick.blocked_controls = [pause_btn, cheat_btn, loadout]
 	add_child(_touch_joystick)
 
 	G.xp_changed.connect(_on_xp_changed)
@@ -376,12 +378,23 @@ func refresh_loadout() -> void:
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		if G.evolved.has(id):
 			icon.modulate = Color(1.3, 1.15, 0.6)
-		# Hover -> tooltip with the weapon's current level, description and
-		# live stats.
+		# Hover (desktop) or tap (mobile/touch) -> tooltip with current stats.
 		icon.mouse_filter = Control.MOUSE_FILTER_STOP
 		icon.mouse_entered.connect(func() -> void:
+			_tapped_tip_key = ""
 			_tooltip.show_weapon(id, int(G.weapons.get(id, 1)), G.evolved.has(id)))
-		icon.mouse_exited.connect(func() -> void: _tooltip.hide_tip())
+		icon.mouse_exited.connect(func() -> void:
+			if _tapped_tip_key.is_empty():
+				_tooltip.hide_tip())
+		icon.gui_input.connect(func(ev: InputEvent) -> void:
+			if (ev is InputEventScreenTouch and ev.pressed) or (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT):
+				var k := "w:" + str(id)
+				if _tapped_tip_key == k and _tooltip.visible:
+					_tapped_tip_key = ""
+					_tooltip.hide_tip()
+				else:
+					_tapped_tip_key = k
+					_tooltip.show_weapon(id, int(G.weapons.get(id, 1)), G.evolved.has(id)))
 		slot.add_child(icon)
 		var lvl_text := str(G.weapons[id])
 		var l := UiText.label(lvl_text, 15, UiText.COL_GOLD if G.evolved.has(id) else UiText.COL_DIM, 2)
@@ -395,11 +408,23 @@ func refresh_loadout() -> void:
 		icon.custom_minimum_size = Vector2(24, 24)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		# Hover -> tooltip with the passive's current rank and effect.
+		# Hover (desktop) or tap (mobile/touch) -> tooltip with passive rank & effect.
 		icon.mouse_filter = Control.MOUSE_FILTER_STOP
 		icon.mouse_entered.connect(func() -> void:
+			_tapped_tip_key = ""
 			_tooltip.show_passive(id, int(G.passives.get(id, 0))))
-		icon.mouse_exited.connect(func() -> void: _tooltip.hide_tip())
+		icon.mouse_exited.connect(func() -> void:
+			if _tapped_tip_key.is_empty():
+				_tooltip.hide_tip())
+		icon.gui_input.connect(func(ev: InputEvent) -> void:
+			if (ev is InputEventScreenTouch and ev.pressed) or (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT):
+				var k := "p:" + str(id)
+				if _tapped_tip_key == k and _tooltip.visible:
+					_tapped_tip_key = ""
+					_tooltip.hide_tip()
+				else:
+					_tapped_tip_key = k
+					_tooltip.show_passive(id, int(G.passives.get(id, 0))))
 		slot.add_child(icon)
 		slot.add_child(UiText.label(str(G.passives[id]), 14, UiText.COL_DIM, 2))
 		_passives_box.add_child(slot)

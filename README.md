@@ -77,7 +77,7 @@ Bit Survivor/
 
 ## Game at a glance
 
-- **Goal:** survive **15 minutes** and defeat the map's **15:00 final boss** to win. Dying = game over.
+- **Goal:** survive **15 minutes** and defeat the map's **15:00 final boss** to win — then optionally click **Continue (Endless)** to push through escalating Endless loops with `1.5×` gold, looping bosses, and Triple Endless Chests. Dying = game over.
 - **Runtime:** weapons fire automatically; you focus on movement, dodging boss telegraphs, and picking upgrades.
 - **5 Selectable Maps:** Grasslands, Sunken Dungeon, Frozen Wastes, Scorched Sands, and Crystal Caves — each with its own tileset, trails, props, breakables, enemy roster, flyby flock, soundtrack, and 3-boss schedule.
 - **Progression:** collect XP gems → level up → pick 1 of 3 upgrades (weapons / passives / bonuses). Max **6 weapons + 6 passives**. Boss/elite chests prioritize ready evolutions and display rewards with their icon at the top of the HUD.
@@ -114,7 +114,7 @@ The run moves through **spawn eras** (early → mid_a → mid_b → late_a → l
 
 ## Weapons & evolutions
 
-11 weapons, max level 8, max 6 slots. All fire automatically. Per-level scaling: damage +18%/lvl, cooldown −5%/lvl, area +6%/lvl (Aura scales area only on its 3 explicit milestones).
+11 weapons, max 6 slots (evolves at Lv 8 + Linked Passive Rank 3+; scales up to Lv 50 in Endless). Passives scale up to Rank 25. All weapons fire automatically. Per-level scaling (Lv 2–8): damage +18%/lvl, cooldown −5%/lvl, area +6%/lvl (Aura scales area only on its 3 explicit milestones); Lv 9+: damage +12%, cooldown −3% (30% floor), area +3% (1.65× cap).
 
 | # | Weapon | Behavior | Evolution | Linked Passive |
 |---:|---|---|---|---|
@@ -190,6 +190,6 @@ Export presets for **Windows Desktop** (x86_64, embedded PCK) and **Linux** (x86
 - **PROGRESS.md** — development history, feature checklist, changelog, remaining backlog.
 - **AGENTS.md** — agent instructions (mandatory git restrictions; read files directly, no git commands).
 
-## License
+## License & Credits
 
-Sprite pack: Survivors Starter Kit by Sneznyj 3D (see `assets/sprites/LICENSE.txt` and `assets/sprites/README.txt`). Font: BoldPixels (see `assets/fonts/BoldPixels-license.txt`).
+Full third-party asset credits and copies of all licenses are in [`credits/credits.md`](credits/credits.md) (covering **Survivors Starter Kit v1.0** by Sneznyj 3D, **BoldPixels** by YukiPixels, **Crystal Caves** by pastellie, **Dark Ages UI v1.0** by Hypnobius, and **PVFX Foundry 1.2** by Pixel VFX Studio).

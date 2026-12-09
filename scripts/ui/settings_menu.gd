@@ -73,6 +73,7 @@ func _ready() -> void:
 	_fullscreen_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_fullscreen_btn.pressed.connect(func() -> void: _apply_display_mode(true))
 	display_row.add_child(_fullscreen_btn)
+	display_row.visible = not (OS.has_feature("mobile") or OS.has_feature("web"))
 	v.add_child(display_row)
 
 	_dmg_check = UiKit.toggle_button(L.t("settings.dmg_nums"), 18)
