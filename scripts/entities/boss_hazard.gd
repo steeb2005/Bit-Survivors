@@ -187,8 +187,9 @@ func _tick_orb(delta: float, pl: Player) -> void:
 			main.world.add_child(z)
 			z.setup_flame_zone(main, global_position, trail_r, trail_dur, damage * 0.45, trail_sheet)
 	if ricochet_left > 0:
-		var half: Vector2 = main.VIEW_HALF
-		var rel := global_position - pl.global_position
+		var half: Vector2 = main.view_half() if main.has_method("view_half") else main.VIEW_HALF
+		var ctr: Vector2 = main.view_center() if main.has_method("view_center") else pl.global_position
+		var rel := global_position - ctr
 		var bounced := false
 		if rel.x < -half.x and vel.x < 0.0:
 			vel.x = absf(vel.x)

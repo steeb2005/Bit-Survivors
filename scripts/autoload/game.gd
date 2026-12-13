@@ -6,6 +6,7 @@ signal leveled_up(level: int)
 signal gold_changed
 signal kills_changed
 signal stats_changed
+signal cheats_changed(enabled: bool)
 signal run_ended(win: bool)
 signal meta_changed
 
@@ -53,6 +54,7 @@ var music_vol := 1.0
 var sfx_vol := 1.0
 var damage_numbers := true
 var fullscreen := true
+var allow_cheats := false
 var meta := {}               # meta upgrade id -> owned rank (persistent)
 
 var smoketest := false
@@ -472,7 +474,14 @@ func _save() -> void:
 	cfg.set_value("audio", "sfx_vol", sfx_vol)
 	cfg.set_value("settings", "damage_numbers", damage_numbers)
 	cfg.set_value("settings", "fullscreen", fullscreen)
+	cfg.set_value("settings", "allow_cheats", allow_cheats)
 	cfg.save(SAVE_PATH)
+
+
+func set_allow_cheats(on: bool) -> void:
+	allow_cheats = on
+	_save()
+	cheats_changed.emit(on)
 
 
 func is_fullscreen() -> bool:
@@ -523,6 +532,7 @@ func _load_save() -> void:
 	sfx_vol = clampf(float(cfg.get_value("audio", "sfx_vol", 1.0)), 0.0, 1.0)
 	damage_numbers = bool(cfg.get_value("settings", "damage_numbers", true))
 	fullscreen = bool(cfg.get_value("settings", "fullscreen", true))
+	allow_cheats = bool(cfg.get_value("settings", "allow_cheats", false))
 
 
 # ---------------------------------------------------------------------------

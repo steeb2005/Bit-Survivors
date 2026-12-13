@@ -83,6 +83,7 @@ const STRINGS := {
 	"settings.windowed": "Windowed",
 	"settings.fullscreen": "Fullscreen",
 	"settings.dmg_nums": "Damage Numbers",
+	"settings.allow_cheats": "Allow Cheats",
 	"settings.back": "Back",
 
 	# --- Pause menu ---

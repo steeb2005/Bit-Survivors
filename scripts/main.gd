@@ -931,7 +931,7 @@ func quit_to_title() -> void:
 # Dev hotkeys (also used by the headless smoke test)
 # ---------------------------------------------------------------------------
 func _unhandled_input(event: InputEvent) -> void:
-	if (OS.is_debug_build() or G.smoketest) and event is InputEventKey and event.pressed and not event.echo:
+	if (G.allow_cheats or G.smoketest) and event is InputEventKey and event.pressed and not event.echo:
 		match (event as InputEventKey).physical_keycode:
 			KEY_F1:
 				debug_grant_all()

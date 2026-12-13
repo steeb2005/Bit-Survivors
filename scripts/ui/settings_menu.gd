@@ -10,6 +10,7 @@ var _sfx_slider: HSlider
 var _windowed_btn: Button
 var _fullscreen_btn: Button
 var _dmg_check: Button
+var _cheats_check: Button
 var _evo_guide: Control
 
 
@@ -73,7 +74,6 @@ func _ready() -> void:
 	_fullscreen_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_fullscreen_btn.pressed.connect(func() -> void: _apply_display_mode(true))
 	display_row.add_child(_fullscreen_btn)
-	display_row.visible = not (OS.has_feature("mobile") or OS.has_feature("web"))
 	v.add_child(display_row)
 
 	_dmg_check = UiKit.toggle_button(L.t("settings.dmg_nums"), 18)
@@ -82,6 +82,10 @@ func _ready() -> void:
 		G._save()
 	)
 	v.add_child(_dmg_check)
+
+	_cheats_check = UiKit.toggle_button(L.t("settings.allow_cheats"), 18)
+	_cheats_check.toggled.connect(func(on: bool) -> void: G.set_allow_cheats(on))
+	v.add_child(_cheats_check)
 
 	v.add_child(UiKit.divider())
 	var back := UiKit.button(L.t("settings.back"), 19, "dark")
@@ -220,6 +224,7 @@ func open() -> void:
 	_sfx_slider.value_changed.emit(G.sfx_vol)
 	_sync_display_mode(G.is_fullscreen())
 	_dmg_check.set_pressed_no_signal(G.damage_numbers)
+	_cheats_check.set_pressed_no_signal(G.allow_cheats)
 	if _evo_guide != null:
 		_evo_guide.visible = false
 	visible = true

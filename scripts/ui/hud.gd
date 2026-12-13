@@ -155,8 +155,13 @@ func _ready() -> void:
 				main.pause_menu.close_menu()
 			main.cheat_menu.open_menu()
 	)
-	cheat_btn.visible = OS.is_debug_build()
+	cheat_btn.visible = G.allow_cheats
 	stats_box.add_child(cheat_btn)
+	G.cheats_changed.connect(func(enabled: bool) -> void:
+		cheat_btn.visible = enabled
+		if not enabled and main != null and main.cheat_menu != null and main.cheat_menu.visible:
+			main.cheat_menu.close_menu()
+	)
 
 	# --- Loadout icons (top-left, under XP bar) ---
 	var loadout := VBoxContainer.new()

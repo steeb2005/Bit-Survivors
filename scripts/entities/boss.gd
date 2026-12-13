@@ -806,17 +806,82 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 					_end_special(1.25)
 
 		"prism_ricochet":
-			# Crystal Wyrm: fires 4-6 crystal shards that bounce once off the arena edges.
-			if _spec_t <= 0.0:
-				sprite.play("Attack")
-				Sfx.play("bolt", -6.0)
-				var base_a := (pl.global_position - global_position).angle()
-				var n := 6 if _enraged else 4
-				for i in n:
-					var a := base_a + (float(i) - float(n - 1) * 0.5) * 0.32
-					_spawn_orb(global_position, Vector2.from_angle(a) * 195.0, dmg * 0.85,
-						Color(0.85, 0.45, 1.0), 6.0, 3.5, 0.0, 1)
-				_end_special(1.2)
+			# Crystal Wyrm: alternates between (0) 3 rapid criss-crossing prism shard
+			# volleys (double-bouncing off screen edges) + prism burst telegraphs, and
+			# (1) a high-speed prism dash shedding sideways ricochet shards into a
+			# shockwave ring + radial shatter burst.
+			if _spec_cycle % 2 == 0:
+				if _spec_phase == 0:
+					_spec_phase = 1
+					_spec_t = 0.36
+					modulate = Color(1.12, 0.85, 1.35)
+					sprite.play("Hit")
+					Sfx.play("freeze", -6.0, 0.25)
+				else:
+					if _spec_t <= 0.0:
+						sprite.play("Attack")
+						sprite.frame = 0
+						var lead := pl.global_position + pl.aim_dir * 32.0
+						var base_a := (lead - global_position).angle() + (0.14 if _spec_count % 2 == 1 else -0.14)
+						var n := 7 if _enraged else 5
+						var col := Color(0.38, 0.92, 1.0) if (_spec_count % 2 == 0) else Color(0.95, 0.35, 1.0)
+						for i in n:
+							var a := base_a + (float(i) - float(n - 1) * 0.5) * 0.26
+							var spd := 220.0 + float(i % 2) * 28.0
+							_spawn_orb(global_position, Vector2.from_angle(a) * spd, dmg * 0.85,
+								col, 6.2, 3.6, 0.0, 2)
+						Sfx.play("bolt", -6.0, 0.18)
+						_spec_count += 1
+						if _spec_count >= 3:
+							var t_n := 4 if _enraged else 3
+							for j in t_n:
+								var ta := TAU * float(j) / float(t_n) + randf_range(-0.2, 0.2)
+								var tpos := pl.global_position + Vector2.from_angle(ta) * randf_range(42.0, 88.0)
+								var h = _spawn_telegraph(tpos, 26.0, 0.78, dmg * 0.95, Color(0.88, 0.42, 1.0))
+								h.erupt_sfx = (j == 0)
+							_spec_cycle += 1
+							_end_special(1.2)
+						else:
+							_spec_t = 0.24 if _enraged else 0.30
+			else:
+				if _spec_phase == 0:
+					_spec_angle = (pl.global_position - global_position).angle()
+					_spec_phase = 1
+					_spec_t = 0.38
+					modulate = Color(1.25, 0.78, 1.35)
+					sprite.play("Hit")
+					Sfx.play("freeze", -5.0, 0.2)
+				elif _spec_phase == 1:
+					if _spec_t <= 0.0:
+						_spec_phase = 2
+						_spec_t = 0.46
+						_spec_sub_t = 0.0
+						sprite.play("Attack")
+						Sfx.play("dash", -5.0, 0.12)
+				else:
+					var dash_spd := 305.0 if _enraged else 260.0
+					position += Vector2.from_angle(_spec_angle) * dash_spd * delta
+					_spec_sub_t -= delta
+					if _spec_sub_t <= 0.0:
+						_spec_sub_t = 0.11 if _enraged else 0.14
+						var col := Color(0.40, 0.92, 1.0) if (_spec_count % 2 == 0) else Color(0.95, 0.38, 1.0)
+						for side: float in [-1.0, 1.0]:
+							var pa := _spec_angle + side * (PI * 0.5)
+							_spawn_orb(global_position, Vector2.from_angle(pa) * 205.0, dmg * 0.80,
+								col, 6.0, 3.0, 0.0, 1)
+						Sfx.play("bolt", -12.0, 0.22)
+						_spec_count += 1
+					if _spec_t <= 0.0:
+						_spawn_ring(global_position, 155.0, 235.0, dmg * 0.92, Color(0.88, 0.42, 1.0))
+						var burst := 10 if _enraged else 8
+						for i in burst:
+							var ba := TAU * float(i) / float(burst)
+							var bcol := Color(0.40, 0.94, 1.0) if (i % 2 == 0) else Color(0.95, 0.35, 1.0)
+							_spawn_orb(global_position, Vector2.from_angle(ba) * 210.0, dmg * 0.85,
+								bcol, 6.2, 3.2, 0.0, 1)
+						Sfx.play("bomb", -6.0)
+						_spec_cycle += 1
+						_end_special(1.25)
 
 		"shatter_spires":
 			# Crystal Titan: alternates between (0) a screen-spanning cascading crystal spire line
