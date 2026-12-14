@@ -33,12 +33,15 @@ None. If a task appears to require git, stop and ask the user instead.
 
 ## Efficiency & Token-Saving Rules
 
-- **Search before reading**: Never read large files (`db.gd`, `main.gd`, `boss.gd`, `GAMEDATA.md`, `PROGRESS.md`) in full. Use `Select-String` to locate exact lines, then read only the relevant ~40–100 line range.
-- **Batch tool calls**: Combine independent reads/edits in parallel in a single turn.
-- **Keep replies concise**: Report only changed files (with links) and test results. Do not re-quote code.
-- **Docs**: Only update `GAMEDATA.md` and `PROGRESS.md` when explicitly asked.
-- **Tests**: Do not run the full test suite on small visual/tuning edits unless asked. When testing, run only the relevant flag(s) and filter output to the summary line.
-- **No unnecessary subagents**: Handle 1–3 file tasks directly instead of spawning subagents.
+- **Search before reading**: Never read large files (`db.gd`, `main.gd`, `boss.gd`, `GAMEDATA.md`, `CHANGELOG.md`) in full. Use `Select-String` to locate exact lines, then read only the relevant ~30–80 line range.
+- **No re-reading**: Do not re-read files or sections you already read or just edited in the same session unless an edit failed.
+- **Batch tool calls**: Combine independent `read_file`, `edit_file`, and `write_file` calls in parallel in a single turn. Use `edit_file`'s `Edits` array to apply multiple changes to one file in a single call.
+- **Cap shell output**: Pipe noisy `Select-String` / test commands through `Select-Object -First 40` or `-Last 20` (or match only `OK|FAIL|ERROR`) so terminal output never bloats context.
+- **Keep replies concise**: Report only changed files (with clickable links) and test summary lines. Do not re-quote code or repeat plans already in `TODO.md`.
+- **Docs**: Track task progress in `TODO.md` (check off completed items only). Only update `GAMEDATA.md` and `CHANGELOG.md` when explicitly asked.
+- **Tests**: Do not run the full test suite on small visual/tuning edits unless asked. When testing, run only the relevant flag(s) and filter output to pass/fail summary lines.
+- **No unnecessary subagents**: Handle 1–4 file tasks directly instead of spawning subagents.
+- **Check `TODO.md` first**: Read only the active phase section of `TODO.md` before starting a new phase instead of exploring the whole repo.
 
 ## Quick Project Reference
 

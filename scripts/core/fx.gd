@@ -76,3 +76,81 @@ static func shockwave(parent: Node, pos: Vector2, max_radius := 100.0, color := 
 	tw.tween_property(s, "rotation", 0.55, duration)
 	tw.tween_property(s, "modulate:a", 0.0, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.chain().tween_callback(s.queue_free)
+
+
+static var _elem_fx_window := 0
+static var _elem_fx_count := 0
+
+
+## Rate-limited elemental hit spark so every elemental attack reads clearly
+## without flooding the scene tree in dense 300-enemy waves.
+static func elem_hit(parent: Node, pos: Vector2, color: Color, big := false) -> void:
+	if parent == null or not is_instance_valid(parent):
+		return
+	if not big:
+		var bucket := Time.get_ticks_msec() / 100
+		if bucket != _elem_fx_window:
+			_elem_fx_window = bucket
+			_elem_fx_count = 0
+		if _elem_fx_count >= 12:
+			return
+		_elem_fx_count += 1
+	var tint := Color(minf(color.r * 1.35, 1.8), minf(color.g * 1.35, 1.8), minf(color.b * 1.35, 1.8), 0.95)
+	play_strip(parent, pos, DB.FX_SHEETS["sparkle"], 1.15 if big else 0.65, false, randf() * TAU, 0.95, Vector2.ZERO, tint)
+
+
+## Jagged glowing lightning arc between two world points (Lightning chain visual).
+static func chain_arc(parent: Node, from_pos: Vector2, to_pos: Vector2, color := Color(1.0, 0.92, 0.30)) -> void:
+	if parent == null or not is_instance_valid(parent):
+		return
+	var diff := to_pos - from_pos
+	var dist := diff.length()
+	if dist < 2.0:
+		return
+	var perp := Vector2(-diff.y, diff.x) / dist
+	var pts := PackedVector2Array()
+	var segs := 4
+	pts.append(from_pos)
+	for i in range(1, segs):
+		var t := float(i) / float(segs)
+		var jitter := randf_range(-9.0, 9.0)
+		pts.append(from_pos.lerp(to_pos, t) + perp * jitter)
+	pts.append(to_pos)
+
+	var outer := Line2D.new()
+	outer.points = pts
+	outer.width = 3.2
+	outer.default_color = Color(color.r, color.g, color.b, 0.92)
+	outer.z_index = 9
+	var inner := Line2D.new()
+	inner.points = pts
+	inner.width = 1.2
+	inner.default_color = Color(1.0, 1.0, 0.95, 0.98)
+	outer.add_child(inner)
+	parent.add_child(outer)
+
+	var tw := outer.create_tween()
+	tw.tween_property(outer, "modulate:a", 0.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(outer.queue_free)
+
+
+## Imploding violet vortex ring for Void Gravity Well.
+static func gravity_well(parent: Node, pos: Vector2, radius := 85.0, color := Color(0.72, 0.38, 1.0)) -> void:
+	if parent == null or not is_instance_valid(parent):
+		return
+	var meta: Array = DB.FX_SHEETS["level_up_wave"]
+	var s := AnimatedSprite2D.new()
+	s.sprite_frames = SpriteLib.strip_frames("level_up_wave", meta[0], meta[1], meta[2], meta[3], meta[4], true)
+	s.position = pos
+	s.z_index = 7
+	var start_scale := radius * 2.0 / float(meta[1])
+	s.scale = Vector2.ONE * start_scale
+	s.modulate = Color(color.r, color.g, color.b, 0.85)
+	parent.add_child(s)
+	s.play("fx")
+	var tw := s.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(s, "scale", Vector2.ONE * 0.12, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(s, "rotation", -1.4, 0.38)
+	tw.tween_property(s, "modulate:a", 0.0, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(s.queue_free)

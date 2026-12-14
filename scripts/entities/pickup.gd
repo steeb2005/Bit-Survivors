@@ -74,6 +74,11 @@ func _physics_process(delta: float) -> void:
 	var pl: Player = G.player
 	if pl == null or not pl.alive:
 		return
+	if pl.disable_pickups:
+		attracted = false
+		_vel = _vel.move_toward(Vector2.ZERO, 320.0 * delta)
+		global_position += _vel * delta
+		return
 	var d := pl.global_position - global_position
 	var dist := d.length()
 	if stationary:
@@ -108,6 +113,8 @@ func upgrade_gem(add_val: int) -> void:
 
 
 func pull_all() -> void:
+	if G.player != null and G.player.disable_pickups:
+		return
 	attracted = true
 
 

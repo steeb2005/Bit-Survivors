@@ -90,6 +90,23 @@ func show_passive(id: String, rank: int) -> void:
 	_show()
 
 
+## Tooltip for a Global Elemental Core (applies to all weapons).
+func show_element(elem_id: String) -> void:
+	if not DB.ELEMENTS.has(elem_id):
+		return
+	var e: Dictionary = DB.ELEMENTS[elem_id]
+	_title.text = str(e["name"])
+	_level.text = "Global Core  -  All Weapons"
+	_desc.text = str(e["desc"])
+	var rx := G.active_reaction()
+	if not rx.is_empty():
+		_stats.text = "Active Synergy: %s\n%s" % [str(rx["name"]), str(rx["desc"])]
+	else:
+		_stats.text = "Pair with a 2nd Elemental Core to unlock a Synergy."
+	_milestones.text = ""
+	_show()
+
+
 ## Hide the tooltip (the pointer left the icon).
 func hide_tip() -> void:
 	_shown = false

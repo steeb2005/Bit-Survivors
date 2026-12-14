@@ -917,6 +917,80 @@ const LEVEL_BONUS_DESC := {
 }
 
 # ---------------------------------------------------------------------------
+# Global Elemental Cores & Reactions (Phase 1 — 2 dedicated slots, all weapons)
+# ---------------------------------------------------------------------------
+const ELEMENT_CORE_MAX := 2
+const ELEMENT_ORDER := ["fire", "frost", "lightning", "poison", "void"]
+
+const ELEMENTS := {
+	"fire": {
+		"name": "Fire Core", "short": "FIR", "element": true,
+		"color": Color(1.0, 0.45, 0.15),
+		"desc": "Ignites foes; killed burning foes explode in a fiery blast that chains through packs.",
+	},
+	"frost": {
+		"name": "Frost Core", "short": "FRS", "element": true,
+		"color": Color(0.45, 0.85, 1.0),
+		"desc": "Chills & flash-freezes foes; killing frosted foes shatters them into 4 piercing ice shards.",
+	},
+	"lightning": {
+		"name": "Lightning Core", "short": "LTN", "element": true,
+		"color": Color(1.0, 0.92, 0.30),
+		"desc": "Shocks foes and arcs a jagged lightning bolt to +1 nearby enemy for 55% damage.",
+	},
+	"poison": {
+		"name": "Poison Core", "short": "PSN", "element": true,
+		"color": Color(0.42, 0.92, 0.32),
+		"desc": "Poisons foes; killed poisoned foes burst into a lingering toxic plague cloud.",
+	},
+	"void": {
+		"name": "Void Core", "short": "VOD", "element": true,
+		"color": Color(0.72, 0.38, 1.0),
+		"desc": "Marks foes (+15% dmg taken) and periodically spawns a Gravity Well that clumps enemies.",
+	},
+}
+
+const ELEMENT_REACTIONS := {
+	"frost+lightning": {
+		"id": "shatter", "name": "SHATTER", "radius": 75.0, "mult": 1.8,
+		"color": Color(0.55, 0.92, 1.0),
+		"desc": "Frost + Lightning: 75px AoE shatter burst with heavy knockback.",
+	},
+	"fire+poison": {
+		"id": "combust", "name": "COMBUST", "radius": 85.0, "mult": 1.6,
+		"color": Color(1.0, 0.52, 0.18),
+		"desc": "Fire + Poison: fiery blast scaling with Poison stacks that spreads Burn.",
+	},
+	"fire+frost": {
+		"id": "melt", "name": "MELT", "radius": 0.0, "mult": 2.2,
+		"color": Color(1.0, 0.72, 0.45),
+		"desc": "Fire + Frost: 2.2x single-target burst damage.",
+	},
+	"lightning+void": {
+		"id": "singularity", "name": "SINGULARITY", "radius": 90.0, "mult": 1.1,
+		"color": Color(0.78, 0.50, 1.0),
+		"desc": "Void + Lightning: pulls nearby foes inward and zaps them.",
+	},
+	"poison+void": {
+		"id": "blight", "name": "BLIGHT", "radius": 80.0, "mult": 1.0,
+		"color": Color(0.50, 0.95, 0.55),
+		"desc": "Void + Poison: spreads active Poison stacks to nearby enemies.",
+	},
+	"fire+lightning": {
+		"id": "overload", "name": "OVERLOAD", "radius": 65.0, "mult": 1.5,
+		"color": Color(1.0, 0.80, 0.25),
+		"desc": "Fire + Lightning: explosive shock blast with massive knockback.",
+	},
+}
+
+
+static func reaction_for(a: String, b: String) -> Dictionary:
+	if a.is_empty() or b.is_empty() or a == b:
+		return {}
+	var key := (a + "+" + b) if a < b else (b + "+" + a)
+	return ELEMENT_REACTIONS.get(key, {})
+
+# ---------------------------------------------------------------------------
 # Passives — max level 5 each
 # ---------------------------------------------------------------------------
 const WEAPON_MAX := 50

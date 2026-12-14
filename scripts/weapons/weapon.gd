@@ -45,6 +45,8 @@ func setup(p_main: Node, p_player: Player, p_id: String, p_lvl: int, p_evo: bool
 	id = p_id
 	lvl = p_lvl
 	is_evolved = p_evo
+	if G != null and not G.elements_changed.is_connected(refresh):
+		G.elements_changed.connect(refresh)
 	refresh()
 
 
@@ -127,11 +129,23 @@ func _fire() -> void:
 			_fire_fireball()
 
 
+func _mod_tint(strength := 0.70) -> Color:
+	var elems := G.get_elements()
+	if elems.is_empty():
+		return Color.WHITE
+	var c0: Color = DB.ELEMENTS.get(str(elems[0]), {}).get("color", Color.WHITE)
+	if elems.size() >= 2:
+		var c1: Color = DB.ELEMENTS.get(str(elems[1]), {}).get("color", c0)
+		c0 = c0.lerp(c1, 0.5)
+	return Color.WHITE.lerp(c0, strength)
+
+
 func _spawn_proj(sheet_key: String, pos: Vector2) -> Projectile:
 	var p: Projectile = main.acquire_proj()
 	main.projectiles.add_child(p)
 	p.setup_proj(main, sheet_key, pos)
 	p.weapon_id = id
+	p.modulate = _mod_tint(0.70)
 	return p
 
 
@@ -299,8 +313,10 @@ func _whip_lash(side: int, is_back: bool) -> void:
 	# Behind lash flips horizontally (side < 0) and vertically (is_back) so it
 	# visibly whips both sides in sequence.
 	var pivot := Vector2(44.0 * float(side), 0.0)
+	var mt := _mod_tint(0.75)
+	var final_tint := slash_tint * mt
 	Fx.play_strip(main.fx_layer, player.global_position + Vector2(0, -2.0),
-			DB.PROJ_SHEETS["whip"], w / 88.0, flip_h, 0.0, 1.0, pivot, slash_tint, flip_v)
+			DB.PROJ_SHEETS["whip"], w / 88.0, flip_h, 0.0, 1.0, pivot, final_tint, flip_v)
 	Sfx.play("whip", -8.0, 0.08 if is_back else 0.0)
 
 
@@ -420,6 +436,7 @@ func _rebuild_orbs() -> void:
 		s.z_index = 4
 		var sc := 1.25 * float(stats["area"]) * float(G.stats.get("area", 1.0))
 		s.scale = Vector2.ONE * sc
+		s.modulate = _mod_tint(0.72)
 		add_child(s)
 		_orbs.append(s)
 
@@ -540,7 +557,8 @@ func _aura_tick(delta: float) -> void:
 			e.apply_slow(float(stats["slow"]), 0.7)
 	# Gentle pulse so the field reads as active.
 	var pulse := 0.45 + 0.15 * absf(sin(G.run_time * 3.0))
-	_aura_sprite.modulate = Color(1, 1, 1, pulse)
+	var mt := _mod_tint(0.75)
+	_aura_sprite.modulate = Color(mt.r, mt.g, mt.b, pulse)
 
 
 # ---------------------------------------------------------------------------

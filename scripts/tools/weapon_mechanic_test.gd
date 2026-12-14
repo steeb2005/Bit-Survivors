@@ -192,6 +192,7 @@ func _check_gameplay_layer() -> void:
 	await _test_fireball_aoe()
 	await _test_fireball_trail()
 	await _test_javelin()
+	await _test_elemental_mods()
 
 
 ## Whip Lv4 "Two-Way Lash": one shot must slash the aimed side AND the
@@ -606,3 +607,104 @@ func _count_pools() -> int:
 		if c is GroundPool:
 			n += 1
 	return n
+
+
+## Phase 1: Global Elemental Cores (2 slots), 5 spatial payoffs, & all 6 reactions.
+func _test_elemental_mods() -> void:
+	await _clear_field()
+	G.clear_elements()
+	_check(G.add_element("fire"), "core: equip fire core")
+	_check(G.add_element("frost"), "core: equip frost core")
+	_check(not G.add_element("void"), "core: cap at ELEMENT_CORE_MAX (2)")
+	_check(G.get_elements().size() == 2, "core: 2 global cores active")
+	_check(str(G.active_reaction().get("id", "")) == "melt", "core: active_reaction fire+frost -> melt")
+
+	# Direct status application across all 5 elements + DoT tick.
+	var p: Vector2 = main.player.global_position
+	var e1 := await _spawn_at("Skeleton", p + Vector2(60, 0))
+	var e2 := await _spawn_at("Skeleton", p + Vector2(90, 0))
+	for elem in DB.ELEMENT_ORDER:
+		G.clear_elements()
+		G.add_element(elem)
+		for el in DB.ELEMENT_ORDER:
+			e1.clear_status(el)
+		Combat.hit(main, e1, 20.0, p, 0.0, 1.0, "knife", false)
+		_check(e1.has_status(elem), "status: %s applied globally on Combat.hit" % elem)
+
+	# Frost flash-freeze stops non-elite movement briefly.
+	_check(e1._freeze_t > 0.0 or e1._freeze_cd_until > 0.0, "spatial: frost flash-freezes non-elite")
+
+	# Burn/Poison DoT tick reduces HP over time.
+	var hp_before_dot := e1.hp
+	e1.apply_status("fire", 50.0, "knife")
+	e1.apply_status("poison", 50.0, "knife")
+	e1._status_tick_t = 0.01
+	await _physics(4)
+	_check(e1.hp < hp_before_dot, "status: Burn/Poison DoT ticks deal damage")
+
+	# Void multiplier + Gravity Well pull.
+	for el in DB.ELEMENT_ORDER:
+		e1.clear_status(el)
+	StatusSystem.reset_runtime()
+	_check(is_equal_approx(e1.get_void_mult(), 1.0), "status: void mult 1.0 without mark")
+	G.clear_elements()
+	G.add_element("void")
+	var e2_hp_void := e2.hp
+	Combat.hit(main, e1, 20.0, p, 0.0, 1.0, "knife", false)
+	_check(is_equal_approx(e1.get_void_mult(), 1.15), "status: void mult 1.15 with mark")
+	_check(e2.hp < e2_hp_void, "spatial: void Gravity Well pulls & hits neighbor")
+
+	# Lightning always chains to a nearby neighbor.
+	G.clear_elements()
+	G.add_element("lightning")
+	var e2_hp_before := e2.hp
+	Combat.hit(main, e1, 40.0, p, 0.0, 1.0, "knife", false)
+	_check(e2.hp < e2_hp_before, "spatial: lightning chains to nearby neighbor")
+
+	# On-death spatial payoffs: Fire Corpse Explosion, Frost Ice Shards, Poison Plague Cloud.
+	var fodder := await _spawn_at("Skeleton", p + Vector2(70, 0))
+	fodder.hp = 5.0
+	fodder.max_hp = 60.0
+	fodder.apply_status("fire", 20.0, "knife")
+	fodder.apply_status("frost", 20.0, "knife")
+	fodder.apply_status("poison", 20.0, "knife")
+	var projs_before: int = main.projectiles.get_child_count()
+	var e2_hp_pop := e2.hp
+	fodder.take_damage(50.0, false, p, 0.0)
+	_check(e2.hp < e2_hp_pop, "spatial: fire corpse explosion damages neighbor on death")
+	_check(main.projectiles.get_child_count() >= projs_before + 4, "spatial: frost death shatters into 4 ice shards")
+
+	# All 6 elemental reactions.
+	var combos := [
+		["frost", "lightning", "shatter"],
+		["fire", "poison", "combust"],
+		["fire", "frost", "melt"],
+		["void", "lightning", "singularity"],
+		["void", "poison", "blight"],
+		["fire", "lightning", "overload"],
+	]
+	for pair in combos:
+		var a: String = pair[0]
+		var b: String = pair[1]
+		var rx_id: String = pair[2]
+		_check(str(DB.reaction_for(a, b).get("id", "")) == rx_id, "reaction table: %s+%s -> %s" % [a, b, rx_id])
+		for el in DB.ELEMENT_ORDER:
+			e1.clear_status(el)
+			e2.clear_status(el)
+		e1._react_cd_until = 0.0
+		e1.apply_status(a, 30.0, "knife")
+		G.clear_elements()
+		G.add_element(b)
+		var e1_hp := e1.hp
+		var e2_hp := e2.hp
+		Combat.hit(main, e1, 30.0, p, 0.0, 1.0, "knife", false)
+		_check(not e1.can_react(), "reaction %s: triggered and set ICD" % rx_id)
+		if rx_id == "blight":
+			_check(e2.has_status("poison"), "reaction blight: spread poison to neighbor")
+		elif rx_id == "melt":
+			_check(e1.hp < e1_hp - 50.0, "reaction melt: dealt bonus burst to target")
+		else:
+			_check(e2.hp < e2_hp, "reaction %s: damaged nearby neighbor" % rx_id)
+
+	G.clear_elements()
+	await _clear_field()

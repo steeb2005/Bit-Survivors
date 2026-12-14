@@ -125,20 +125,20 @@ Legend: `[x]` done · `[~]` partially done / needs polish · `[ ]` TODO
 
 Planned to give Bit Survivor a distinct mechanical identity beyond a standard Survivors-like. All systems are designed to stay within the **300-enemy / 60 Hz** budget (flat scalar status timers on `Enemy`, staggered 4 Hz DoT ticks, reused spatial query buffers, chunk-bounded arena objects, single-pass CanvasLayer shader overlays).
 
-### Phase 1: Elemental / Behavioral Weapon Modifiers & Synergies
-- [ ] Add `WEAPON_MODS` (`fire`, `frost`, `lightning`, `poison`, `void`, `chain`) and `ELEMENT_REACTIONS` data tables to `scripts/data/db.gd`.
-- [ ] Add `weapon_mods: Dictionary` (`weapon_id -> Array[String]`, max 2 per weapon) to `scripts/autoload/game.gd` (reset in `new_run()`).
-- [ ] Create `scripts/systems/status_system.gd` to apply elemental statuses and resolve all 6 reactions (with 0.6s per-enemy reaction ICD):
-  - [ ] **Frost + Lightning → SHATTER:** 75 px AoE burst (`1.8×` trigger dmg) + heavy knockback + ice-shard FX.
-  - [ ] **Fire + Poison → COMBUST:** 85 px fiery explosion (`1.6×` + `0.5×` per Poison stack) spreading Burn.
-  - [ ] **Fire + Frost → MELT:** `2.2×` single-target crit burst + steam poof.
-  - [ ] **Void + Lightning → SINGULARITY:** 90 px inward pull over 0.35s + zap (`1.1×` dmg).
-  - [ ] **Void + Poison → BLIGHT:** Spreads active Poison stacks to up to 5 enemies within 80 px.
-  - [ ] **Fire + Lightning → OVERLOAD:** 65 px blast (`1.5×` dmg) + strong radial knockback.
-- [ ] Add flat scalar status fields (`_burn_t`, `_poison_t`, `_poison_stacks`, `_frost_t`, `_shock_t`, `_void_t`) and staggered 4 Hz DoT ticks to `scripts/entities/enemy.gd`.
-- [ ] Hook `Combat.hit()` (`scripts/core/combat.gd`), `Weapon` (`scripts/weapons/weapon.gd`), and `Projectile` (`scripts/entities/projectile.gd`) to stamp and trigger modifiers (including `Chain` jumps).
-- [ ] Display colored elemental pips (`5×5 px`) on HUD weapon icons (`scripts/ui/hud.gd`) and modifier/reaction lines in weapon tooltips (`scripts/ui/ui_tooltip.gd`).
-- [ ] Tests: extend `--weapontest` for all 6 modifiers + 6 reactions and run `--smoketest`.
+### Phase 1: Global Elemental Cores & Synergies (2 Dedicated Slots — All Weapons)
+- [x] Add `ELEMENTS` (`fire`, `frost`, `lightning`, `poison`, `void`) and `ELEMENT_REACTIONS` data tables to `scripts/data/db.gd`.
+- [x] Add `elements: Array[String]` (max 2 dedicated global core slots, separate from the 6 evolution passives) + `elements_changed` signal to `scripts/autoload/game.gd`.
+- [x] Create `scripts/systems/status_system.gd` with spatial payoffs for all 5 cores + all 6 reactions:
+  - [x] **Fire Core:** Ignites foes; killed burning foes trigger a **68 px Corpse Explosion** that chains through packs.
+  - [x] **Frost Core:** Chills & **flash-freezes** non-elite foes; killing frosted foes **shatters them into 4 piercing ice shards**.
+  - [x] **Lightning Core:** Shocks foes and **chains a jagged lightning bolt** to +1 nearby enemy (55% dmg).
+  - [x] **Poison Core:** Poisons foes; killed poisoned foes burst into a **lingering Plague Cloud** (3s toxic puddle, capped at 6 active).
+  - [x] **Void Core:** Marks foes (+15% dmg taken) and periodically spawns a **Gravity Well** (85 px) that clumps enemies.
+  - [x] **6 Elemental Reactions:** `SHATTER`, `COMBUST`, `MELT`, `SINGULARITY`, `BLIGHT`, `OVERLOAD` with bold callouts & burst FX.
+- [x] Add flat scalar status fields + flash-freeze + staggered 4 Hz DoT ticks to `scripts/entities/enemy.gd`.
+- [x] Hook `Combat.hit()` (`scripts/core/combat.gd`) and `Weapon` (`scripts/weapons/weapon.gd`) to apply global cores, tint damage numbers, and tint projectiles/whip/orbs/aura.
+- [x] Display 2-slot **Elemental Core badges** + active **Synergy** pill on the HUD (`scripts/ui/hud.gd`) with hover/tap tooltips (`scripts/ui/ui_tooltip.gd`).
+- [x] Tests: extend `--weapontest` for Global Cores, all 5 spatial payoffs, and all 6 reactions.
 
 ### Phase 2: Risk / Reward World Shrines (Hold-to-Capture)
 - [ ] Add `SHRINES` data table to `scripts/data/db.gd` (`blood_altar`, `greed_obelisk`, `forge_anvil`, 5.0s capture, 48 px radius) and `shrine_might_bonus` to `scripts/autoload/game.gd` (`recalc_stats()`).

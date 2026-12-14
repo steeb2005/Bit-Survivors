@@ -6,6 +6,7 @@ signal leveled_up(level: int)
 signal gold_changed
 signal kills_changed
 signal stats_changed
+signal elements_changed
 signal cheats_changed(enabled: bool)
 signal run_ended(win: bool)
 signal meta_changed
@@ -25,6 +26,7 @@ var gold_earned_run := 0
 var weapons := {}          # id -> level
 var passives := {}         # id -> rank
 var evolved := {}          # weapon id -> true
+var elements: Array[String] = [] # up to DB.ELEMENT_CORE_MAX global elemental cores
 var weapon_damage := {}    # weapon id -> total damage dealt this run
 var weapon_start_time := {}# weapon id -> run_time when acquired
 var rerolls := 1
@@ -151,6 +153,7 @@ func new_run(p_hero: String) -> void:
 	weapons.clear()
 	passives.clear()
 	evolved.clear()
+	elements.clear()
 	weapon_damage.clear()
 	weapon_start_time.clear()
 	pending_levels = 0
@@ -314,6 +317,35 @@ func record_damage(weapon_id: String, amount: float) -> void:
 	weapon_damage[weapon_id] = float(weapon_damage.get(weapon_id, 0.0)) + amount
 	if not weapon_start_time.has(weapon_id):
 		weapon_start_time[weapon_id] = run_time
+
+
+func get_elements() -> Array[String]:
+	return elements
+
+
+func has_element(elem_id: String) -> bool:
+	return elements.has(elem_id)
+
+
+func add_element(elem_id: String) -> bool:
+	if not DB.ELEMENTS.has(elem_id):
+		return false
+	if elements.has(elem_id) or elements.size() >= DB.ELEMENT_CORE_MAX:
+		return false
+	elements.append(elem_id)
+	elements_changed.emit()
+	return true
+
+
+func clear_elements() -> void:
+	elements.clear()
+	elements_changed.emit()
+
+
+func active_reaction() -> Dictionary:
+	if elements.size() < 2:
+		return {}
+	return DB.reaction_for(elements[0], elements[1])
 
 
 # ---------------------------------------------------------------------------

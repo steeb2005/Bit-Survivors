@@ -19,6 +19,7 @@ var _gold_label: Label
 var _kills_label: Label
 var _weapons_box: HBoxContainer
 var _passives_box: HBoxContainer
+var _elements_box: HBoxContainer
 var _boss_panel: VBoxContainer
 var _boss_name: Label
 var _boss_bar: UiKit.FillBar
@@ -177,6 +178,9 @@ func _ready() -> void:
 	_passives_box.add_theme_constant_override("separation", 4)
 	_passives_box.modulate = Color(1, 1, 1, 0.8)
 	loadout.add_child(_passives_box)
+	_elements_box = HBoxContainer.new()
+	_elements_box.add_theme_constant_override("separation", 5)
+	loadout.add_child(_elements_box)
 
 	# --- Hover tooltip: name, current level, description and live stats ---
 	_tooltip = UiTooltipScript.new()
@@ -244,6 +248,7 @@ func _ready() -> void:
 	G.xp_changed.connect(_on_xp_changed)
 	G.gold_changed.connect(_on_gold_changed)
 	G.kills_changed.connect(_on_kills_changed)
+	G.elements_changed.connect(refresh_loadout)
 	# Seed labels from current state — signals only fire on change, so chips
 	# would render empty until the first gold pickup / kill otherwise.
 	_on_xp_changed(G.xp, G.xp_needed)
@@ -373,6 +378,9 @@ func refresh_loadout() -> void:
 		c.queue_free()
 	for c in _passives_box.get_children():
 		c.queue_free()
+	if _elements_box != null:
+		for c in _elements_box.get_children():
+			c.queue_free()
 	for id in G.weapons:
 		var slot := VBoxContainer.new()
 		var icon := TextureRect.new()
@@ -433,6 +441,47 @@ func refresh_loadout() -> void:
 		slot.add_child(icon)
 		slot.add_child(UiText.label(str(G.passives[id]), 14, UiText.COL_DIM, 2))
 		_passives_box.add_child(slot)
+	# Global Elemental Core slots (up to 2) + active Synergy pill.
+	if _elements_box != null:
+		for eid in G.get_elements():
+			var edata: Dictionary = DB.ELEMENTS.get(eid, {})
+			var ecol: Color = edata.get("color", Color.WHITE)
+			var badge := PanelContainer.new()
+			badge.custom_minimum_size = Vector2(36, 22)
+			badge.mouse_filter = Control.MOUSE_FILTER_STOP
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0.08, 0.07, 0.12, 0.92)
+			sb.border_color = ecol
+			sb.set_border_width_all(2)
+			sb.set_corner_radius_all(3)
+			sb.set_content_margin_all(2)
+			badge.add_theme_stylebox_override("panel", sb)
+			var lbl := UiText.label(str(edata.get("short", eid.left(3).to_upper())), 11, ecol, 2)
+			lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			badge.add_child(lbl)
+			var cap_id: String = eid
+			badge.mouse_entered.connect(func() -> void:
+				_tapped_tip_key = ""
+				_tooltip.show_element(cap_id))
+			badge.mouse_exited.connect(func() -> void:
+				if _tapped_tip_key.is_empty():
+					_tooltip.hide_tip())
+			badge.gui_input.connect(func(ev: InputEvent) -> void:
+				if (ev is InputEventScreenTouch and ev.pressed) or (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT):
+					var k := "e:" + cap_id
+					if _tapped_tip_key == k and _tooltip.visible:
+						_tapped_tip_key = ""
+						_tooltip.hide_tip()
+					else:
+						_tapped_tip_key = k
+						_tooltip.show_element(cap_id))
+			_elements_box.add_child(badge)
+		var rx := G.active_reaction()
+		if not rx.is_empty():
+			var rx_col: Color = rx.get("color", UiText.COL_GOLD)
+			var syn := UiText.label("* " + str(rx.get("name", "")), 12, rx_col, 2)
+			syn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_elements_box.add_child(syn)
 
 
 func show_boss(boss_title: String, hp: float, max_hp: float) -> void:

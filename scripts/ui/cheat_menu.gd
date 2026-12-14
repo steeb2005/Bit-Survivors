@@ -12,6 +12,7 @@ var _active_tab := "quick"
 
 # Live-refreshed controls
 var _god_btn: Button
+var _no_pickup_btn: Button
 var _weapon_rows: Dictionary = {}   # id -> {status: Label, add_btn: Button, evo_btn: Button}
 var _passive_rows: Dictionary = {}  # id -> {status: Label, add_btn: Button}
 
@@ -66,6 +67,7 @@ func _ready() -> void:
 		{"id": "bosses", "label": "Bosses"},
 		{"id": "enemies", "label": "Enemies"},
 		{"id": "events", "label": "Events"},
+		{"id": "dev_debug", "label": "[DEV] Debug"},
 	]
 	for t in tabs:
 		var tid: String = t["id"]
@@ -89,6 +91,7 @@ func _ready() -> void:
 	_tab_containers["bosses"] = _build_bosses_tab()
 	_tab_containers["enemies"] = _build_enemies_tab()
 	_tab_containers["events"] = _build_events_tab()
+	_tab_containers["dev_debug"] = _build_dev_debug_tab()
 
 	for tid in _tab_containers:
 		var sc: ScrollContainer = _tab_containers[tid]
@@ -219,6 +222,12 @@ func _build_quick_tab() -> ScrollContainer:
 	)
 	_add_action_btn(egrid, "Magnet All Gems", func() -> void:
 		main.pull_all_gems()
+		_refresh_state()
+	)
+	_no_pickup_btn = _add_action_btn(egrid, "No Pickups: OFF", func() -> void:
+		if main != null and main.player != null:
+			main.player.disable_pickups = not main.player.disable_pickups
+			main.hud.toast("No Pickups: " + ("ON" if main.player.disable_pickups else "OFF"))
 		_refresh_state()
 	)
 
@@ -495,6 +504,80 @@ func _build_events_tab() -> ScrollContainer:
 	return sc
 
 
+## Temporary developer-only debug tab (separated from player cheats).
+func _build_dev_debug_tab() -> ScrollContainer:
+	var pair := _make_scroll()
+	var sc: ScrollContainer = pair[0]
+	var v: VBoxContainer = pair[1]
+
+	var note := UiText.label("TEMPORARY DEV DEBUG MENU — separated from player cheats for testing expansion phases.", 13, UiText.COL_GOLD, 2)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(note)
+
+	v.add_child(_section_label("Phase 1 — Global Elemental Cores (Max 2, All Weapons)"))
+	var mgrid := GridContainer.new()
+	mgrid.columns = 3
+	mgrid.add_theme_constant_override("h_separation", 8)
+	mgrid.add_theme_constant_override("v_separation", 8)
+	v.add_child(mgrid)
+	for elem_id in DB.ELEMENT_ORDER:
+		var edata: Dictionary = DB.ELEMENTS[elem_id]
+		var eid: String = elem_id
+		_add_action_btn(mgrid, "+ %s" % str(edata["name"]), func() -> void:
+			if G.add_element(eid):
+				main.hud.toast("DEV: Equipped %s" % str(edata["name"]))
+			else:
+				main.hud.toast("DEV: Core slots full (2/2) or already owned")
+			_refresh_state()
+		)
+
+	v.add_child(_section_label("Phase 1 — Quick Global Synergy Presets"))
+	var rgrid := GridContainer.new()
+	rgrid.columns = 3
+	rgrid.add_theme_constant_override("h_separation", 8)
+	rgrid.add_theme_constant_override("v_separation", 8)
+	v.add_child(rgrid)
+	var presets := [
+		{"label": "Shatter (Frost+Ltn)", "a": "frost", "b": "lightning"},
+		{"label": "Combust (Fire+Psn)", "a": "fire", "b": "poison"},
+		{"label": "Melt (Fire+Frost)", "a": "fire", "b": "frost"},
+		{"label": "Singularity (Void+Ltn)", "a": "void", "b": "lightning"},
+		{"label": "Blight (Void+Psn)", "a": "void", "b": "poison"},
+		{"label": "Overload (Fire+Ltn)", "a": "fire", "b": "lightning"},
+	]
+	for pr in presets:
+		var ma: String = pr["a"]
+		var mb: String = pr["b"]
+		var plbl: String = pr["label"]
+		_add_action_btn(rgrid, plbl, func() -> void:
+			G.clear_elements()
+			G.add_element(ma)
+			G.add_element(mb)
+			main.hud.toast("DEV: Synergy -> %s" % plbl)
+			_refresh_state()
+		)
+
+	var cgrid := GridContainer.new()
+	cgrid.columns = 2
+	cgrid.add_theme_constant_override("h_separation", 8)
+	cgrid.add_theme_constant_override("v_separation", 8)
+	v.add_child(cgrid)
+	_add_action_btn(cgrid, "Clear Elemental Cores", func() -> void:
+		G.clear_elements()
+		main.hud.toast("DEV: Cleared Elemental Cores")
+		_refresh_state()
+	, "red")
+
+	v.add_child(_section_label("Phases 2–4 — Upcoming Dev Hooks"))
+	var soon := UiText.label("Shrines (Phase 2), Boss Souls (Phase 3), and Arena Weather (Phase 4) test controls will be added here as each phase lands.", 13, UiText.COL_DIM, 2)
+	soon.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	soon.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(soon)
+
+	return sc
+
+
 func _refresh_state() -> void:
 	if main == null:
 		return
@@ -512,6 +595,10 @@ func _refresh_state() -> void:
 	if _god_btn != null:
 		_god_btn.text = "[F7] God Mode: ON" if god_on else "[F7] God Mode: OFF"
 		_god_btn.queue_redraw()
+	if _no_pickup_btn != null:
+		var no_pick: bool = main.player != null and main.player.disable_pickups
+		_no_pickup_btn.text = "No Pickups: ON" if no_pick else "No Pickups: OFF"
+		_no_pickup_btn.queue_redraw()
 
 	for wid in _weapon_rows:
 		var r: Dictionary = _weapon_rows[wid]

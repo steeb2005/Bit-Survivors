@@ -10,6 +10,7 @@ var max_hp := 100.0
 var alive := true
 var invuln := 0.0
 var invulnerable_god := false
+var disable_pickups := false
 var aim_dir := Vector2.RIGHT
 var touch_move := Vector2.ZERO
 var magnet_radius := 60.0

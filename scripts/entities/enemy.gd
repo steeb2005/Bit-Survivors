@@ -33,8 +33,26 @@ var _base_alpha := 1.0
 var _base_scale := 1.0
 var _kb_resist := 1.0
 var _goblin_escape := 0.0
+const StatusSystemScript = preload("res://scripts/systems/status_system.gd")
+
 var _flyby_dir := Vector2.RIGHT
 var _flyby_life := 0.0
+
+# Elemental statuses (flat scalars, ticked at 4 Hz to stay within 300-enemy budget).
+var _burn_t := 0.0
+var _burn_dps := 0.0
+var _burn_wid := ""
+var _poison_t := 0.0
+var _poison_dps := 0.0
+var _poison_stacks := 0
+var _poison_wid := ""
+var _frost_t := 0.0
+var _freeze_t := 0.0
+var _freeze_cd_until := 0.0
+var _shock_t := 0.0
+var _void_t := 0.0
+var _react_cd_until := 0.0
+var _status_tick_t := 0.0
 
 ## Separation steering refresh interval. The steering itself is cheap, but
 ## the spatial-grid query behind it is the single most expensive thing an
@@ -78,6 +96,20 @@ func setup(p_main: Node, data: Dictionary, pos: Vector2, hp_mult: float, dmg_mul
 	_contact_cd = randf_range(0.0, 0.3)
 	_slow_mult = 1.0
 	_slow_until = 0.0
+	_burn_t = 0.0
+	_burn_dps = 0.0
+	_burn_wid = ""
+	_poison_t = 0.0
+	_poison_dps = 0.0
+	_poison_stacks = 0
+	_poison_wid = ""
+	_frost_t = 0.0
+	_freeze_t = 0.0
+	_freeze_cd_until = 0.0
+	_shock_t = 0.0
+	_void_t = 0.0
+	_react_cd_until = 0.0
+	_status_tick_t = randf() * 0.25
 	_sep_vec = Vector2.ZERO
 	_sep_t = randf() * SEP_INTERVAL
 	_base_scale = float(data.get("scale", 1.0)) * (1.45 if (is_elite and not dedicated_elite) else 1.0)
@@ -145,6 +177,115 @@ func apply_knockback(from_pos: Vector2, kb: float) -> void:
 		_kb += (global_position - from_pos).normalized() * kb * resist
 
 
+func apply_pull(to_pos: Vector2, strength: float) -> void:
+	if dying or not alive or strength <= 0.0 or to_pos == global_position:
+		return
+	var resist := 0.25 if elite else _kb_resist
+	_kb += (to_pos - global_position).normalized() * strength * resist
+
+
+func apply_status(elem: String, hit_dmg: float, weapon_id := "") -> void:
+	if dying or not alive:
+		return
+	match elem:
+		"fire":
+			_burn_t = 3.0
+			_burn_dps = maxf(_burn_dps, maxf(1.0, hit_dmg * 0.20))
+			if weapon_id != "":
+				_burn_wid = weapon_id
+		"frost":
+			_frost_t = 3.0
+			if not elite and _now() >= _freeze_cd_until:
+				_freeze_t = 0.75
+				_freeze_cd_until = _now() + 3.0
+		"lightning":
+			_shock_t = 2.5
+		"poison":
+			_poison_t = 4.5
+			_poison_stacks = mini(_poison_stacks + 1, 3)
+			_poison_dps = maxf(_poison_dps, maxf(1.0, hit_dmg * 0.12))
+			if weapon_id != "":
+				_poison_wid = weapon_id
+		"void":
+			_void_t = 3.0
+
+
+func has_status(elem: String) -> bool:
+	match elem:
+		"fire": return _burn_t > 0.0
+		"frost": return _frost_t > 0.0
+		"lightning": return _shock_t > 0.0
+		"poison": return _poison_t > 0.0
+		"void": return _void_t > 0.0
+	return false
+
+
+func clear_status(elem: String) -> void:
+	match elem:
+		"fire":
+			_burn_t = 0.0
+			_burn_dps = 0.0
+		"frost":
+			_frost_t = 0.0
+			_freeze_t = 0.0
+		"lightning":
+			_shock_t = 0.0
+		"poison":
+			_poison_t = 0.0
+			_poison_dps = 0.0
+			_poison_stacks = 0
+		"void":
+			_void_t = 0.0
+
+
+func can_react() -> bool:
+	return _now() >= _react_cd_until
+
+
+func mark_reacted() -> void:
+	_react_cd_until = _now() + 0.60
+
+
+func get_void_mult() -> float:
+	return 1.15 if _void_t > 0.0 else 1.0
+
+
+func _tick_statuses(delta: float) -> void:
+	if _burn_t > 0.0:
+		_burn_t = maxf(0.0, _burn_t - delta)
+	if _poison_t > 0.0:
+		_poison_t = maxf(0.0, _poison_t - delta)
+		if _poison_t <= 0.0:
+			_poison_stacks = 0
+	if _frost_t > 0.0:
+		_frost_t = maxf(0.0, _frost_t - delta)
+	if _freeze_t > 0.0:
+		_freeze_t = maxf(0.0, _freeze_t - delta)
+	if _shock_t > 0.0:
+		_shock_t = maxf(0.0, _shock_t - delta)
+	if _void_t > 0.0:
+		_void_t = maxf(0.0, _void_t - delta)
+	if _burn_t <= 0.0 and _poison_t <= 0.0:
+		return
+	_status_tick_t -= delta
+	if _status_tick_t > 0.0:
+		return
+	_status_tick_t = 0.25
+	var dot := 0.0
+	var wid := ""
+	if _burn_t > 0.0:
+		dot += _burn_dps * 0.25
+		wid = _burn_wid
+	if _poison_t > 0.0 and _poison_stacks > 0:
+		dot += _poison_dps * float(_poison_stacks) * 0.25
+		if wid.is_empty():
+			wid = _poison_wid
+	if dot > 0.0:
+		take_damage(dot, false, global_position, 0.0)
+		if wid != "":
+			G.record_damage(wid, dot)
+
+
 func take_damage(amount: float, crit: bool, from_pos: Vector2, kb := 60.0) -> void:
 	if dying or not alive:
 		return
@@ -165,6 +306,7 @@ func _die() -> void:
 	scale = Vector2.ONE * _base_scale
 	G.add_kill(id)
 	if main != null:
+		StatusSystemScript.on_enemy_died(main, self)
 		main.spawn_drops(self)
 	Sfx.play("die", -6.0)
 	sprite.play("Death")
@@ -216,8 +358,25 @@ func _physics_process(delta: float) -> void:
 		return
 	if _now() > _slow_until:
 		_slow_mult = 1.0
-	if modulate != Color(1, 1, 1, _base_alpha) and _slow_mult >= 1.0:
-		modulate = Color(1, 1, 1, _base_alpha)
+	_tick_statuses(delta)
+	if dying or not alive:
+		return
+	var eff_slow := 0.0 if _freeze_t > 0.0 else (minf(_slow_mult, 0.70) if _frost_t > 0.0 else _slow_mult)
+	var target_mod := Color(1, 1, 1, _base_alpha)
+	if _freeze_t > 0.0:
+		target_mod = Color(0.55, 0.95, 1.55, _base_alpha)
+	elif _frost_t > 0.0:
+		target_mod = Color(0.70, 0.92, 1.25, _base_alpha)
+	elif _burn_t > 0.0:
+		target_mod = Color(1.20, 0.78, 0.62, _base_alpha)
+	elif _poison_t > 0.0:
+		target_mod = Color(0.72, 1.15, 0.72, _base_alpha)
+	elif _void_t > 0.0:
+		target_mod = Color(0.95, 0.72, 1.22, _base_alpha)
+	if modulate != target_mod and eff_slow >= 1.0:
+		modulate = target_mod
+	elif eff_slow < 1.0 and modulate != target_mod:
+		modulate = target_mod
 
 	var pl := G.player
 	if pl == null or not pl.alive:
@@ -280,7 +439,7 @@ func _physics_process(delta: float) -> void:
 			return
 		_sep_t = SEP_INTERVAL if dist < SEP_FAR_DIST else SEP_INTERVAL_FAR
 		_update_separation()
-	global_position += (dir * speed * _slow_mult * frenzy_mult + _kb + _sep_vec) * delta
+	global_position += (dir * speed * eff_slow * frenzy_mult + _kb + _sep_vec) * delta
 	_kb = _kb.move_toward(Vector2.ZERO, 580.0 * delta)
 	# Contact damage.
 	_contact_cd -= delta
