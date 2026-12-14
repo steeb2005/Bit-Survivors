@@ -612,6 +612,7 @@ func _count_pools() -> int:
 ## Phase 1: Global Elemental Cores (2 slots), 5 spatial payoffs, & all 6 reactions.
 func _test_elemental_mods() -> void:
 	await _clear_field()
+	StatusSystem.force_proc_for_test = true
 	G.clear_elements()
 	_check(G.add_element("fire"), "core: equip fire core")
 	_check(G.add_element("frost"), "core: equip frost core")
@@ -706,5 +707,6 @@ func _test_elemental_mods() -> void:
 		else:
 			_check(e2.hp < e2_hp, "reaction %s: damaged nearby neighbor" % rx_id)
 
+	StatusSystem.force_proc_for_test = false
 	G.clear_elements()
 	await _clear_field()

@@ -53,6 +53,9 @@ var _shock_t := 0.0
 var _void_t := 0.0
 var _react_cd_until := 0.0
 var _status_tick_t := 0.0
+var _dot_num_toggle := false
+var _status_fx: AnimatedSprite2D = null
+var _status_fx_kind := ""
 
 ## Separation steering refresh interval. The steering itself is cheap, but
 ## the spatial-grid query behind it is the single most expensive thing an
@@ -110,6 +113,10 @@ func setup(p_main: Node, data: Dictionary, pos: Vector2, hp_mult: float, dmg_mul
 	_void_t = 0.0
 	_react_cd_until = 0.0
 	_status_tick_t = randf() * 0.25
+	_dot_num_toggle = false
+	if _status_fx != null:
+		_status_fx.visible = false
+	_status_fx_kind = ""
 	_sep_vec = Vector2.ZERO
 	_sep_t = randf() * SEP_INTERVAL
 	_base_scale = float(data.get("scale", 1.0)) * (1.45 if (is_elite and not dedicated_elite) else 1.0)
@@ -203,7 +210,7 @@ func apply_status(elem: String, hit_dmg: float, weapon_id := "") -> void:
 		"poison":
 			_poison_t = 4.5
 			_poison_stacks = mini(_poison_stacks + 1, 3)
-			_poison_dps = maxf(_poison_dps, maxf(1.0, hit_dmg * 0.12))
+			_poison_dps = maxf(_poison_dps, maxf(3.0, hit_dmg * 0.18))
 			if weapon_id != "":
 				_poison_wid = weapon_id
 		"void":
@@ -284,6 +291,35 @@ func _tick_statuses(delta: float) -> void:
 		take_damage(dot, false, global_position, 0.0)
 		if wid != "":
 			G.record_damage(wid, dot)
+		# Show steady poison/burn tick numbers every 0.5s so DoT damage reads clearly.
+		_dot_num_toggle = not _dot_num_toggle
+		if _dot_num_toggle and main != null and main.get("dmg_layer") != null and alive:
+			var dcol := Color(0.42, 0.98, 0.36) if _poison_t > 0.0 else Color(1.0, 0.52, 0.18)
+			DamageNumber.spawn(main.dmg_layer, global_position + Vector2(randf_range(-4.0, 4.0), -14.0), str(int(maxf(dot, 1.0))), dcol, 8)
+
+
+func _update_status_fx() -> void:
+	var want := ""
+	if _burn_t > 0.0:
+		want = "elem_fire_burn"
+	elif _frost_t > 0.0 or _freeze_t > 0.0:
+		want = "elem_frost_ice"
+	if want.is_empty():
+		if _status_fx != null and _status_fx.visible:
+			_status_fx.visible = false
+		_status_fx_kind = ""
+		return
+	if _status_fx == null:
+		_status_fx = AnimatedSprite2D.new()
+		_status_fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_status_fx.z_index = 2
+		add_child(_status_fx)
+	if _status_fx_kind != want:
+		_status_fx_kind = want
+		var meta: Array = DB.FX_SHEETS[want]
+		_status_fx.sprite_frames = SpriteLib.strip_frames(want, meta[0], meta[1], meta[2], meta[3], meta[4], true)
+		_status_fx.play("fx")
+	_status_fx.visible = true
 
 
 func take_damage(amount: float, crit: bool, from_pos: Vector2, kb := 60.0) -> void:
@@ -303,6 +339,8 @@ func take_damage(amount: float, crit: bool, from_pos: Vector2, kb := 60.0) -> vo
 func _die() -> void:
 	dying = true
 	alive = false
+	if _status_fx != null:
+		_status_fx.visible = false
 	scale = Vector2.ONE * _base_scale
 	G.add_kill(id)
 	if main != null:
@@ -362,17 +400,18 @@ func _physics_process(delta: float) -> void:
 	if dying or not alive:
 		return
 	var eff_slow := 0.0 if _freeze_t > 0.0 else (minf(_slow_mult, 0.70) if _frost_t > 0.0 else _slow_mult)
+	_update_status_fx()
 	var target_mod := Color(1, 1, 1, _base_alpha)
 	if _freeze_t > 0.0:
-		target_mod = Color(0.55, 0.95, 1.55, _base_alpha)
+		target_mod = Color(0.62, 1.15, 1.75, _base_alpha)
 	elif _frost_t > 0.0:
-		target_mod = Color(0.70, 0.92, 1.25, _base_alpha)
-	elif _burn_t > 0.0:
-		target_mod = Color(1.20, 0.78, 0.62, _base_alpha)
+		target_mod = Color(0.55, 0.96, 1.50, _base_alpha)
 	elif _poison_t > 0.0:
-		target_mod = Color(0.72, 1.15, 0.72, _base_alpha)
+		target_mod = Color(0.45, 1.38, 0.42, _base_alpha)
+	elif _burn_t > 0.0:
+		target_mod = Color(1.25, 0.72, 0.45, _base_alpha)
 	elif _void_t > 0.0:
-		target_mod = Color(0.95, 0.72, 1.22, _base_alpha)
+		target_mod = Color(0.72, 0.42, 1.12, _base_alpha)
 	if modulate != target_mod and eff_slow >= 1.0:
 		modulate = target_mod
 	elif eff_slow < 1.0 and modulate != target_mod:

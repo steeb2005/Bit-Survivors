@@ -134,23 +134,57 @@ static func chain_arc(parent: Node, from_pos: Vector2, to_pos: Vector2, color :=
 	tw.tween_callback(outer.queue_free)
 
 
-## Imploding violet vortex ring for Void Gravity Well.
-static func gravity_well(parent: Node, pos: Vector2, radius := 85.0, color := Color(0.72, 0.38, 1.0)) -> void:
+## Compact, snappy black-hole void sprite where Void Core procs (~0.32s total).
+static func gravity_well(parent: Node, pos: Vector2, radius := 64.0, _color := Color(0.72, 0.38, 1.0)) -> void:
 	if parent == null or not is_instance_valid(parent):
 		return
-	var meta: Array = DB.FX_SHEETS["level_up_wave"]
+	var meta: Array = DB.FX_SHEETS["elem_void_well"]
 	var s := AnimatedSprite2D.new()
-	s.sprite_frames = SpriteLib.strip_frames("level_up_wave", meta[0], meta[1], meta[2], meta[3], meta[4], true)
+	s.sprite_frames = SpriteLib.strip_frames("elem_void_well", meta[0], meta[1], meta[2], meta[3], meta[4], false)
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	s.position = pos
 	s.z_index = 7
-	var start_scale := radius * 2.0 / float(meta[1])
-	s.scale = Vector2.ONE * start_scale
-	s.modulate = Color(color.r, color.g, color.b, 0.85)
+	var target_scale := clampf(radius * 0.72 / float(meta[1]), 0.75, 1.55)
+	s.scale = Vector2.ONE * (target_scale * 0.55)
+	s.modulate = Color(1.0, 1.0, 1.0, 0.98)
 	parent.add_child(s)
 	s.play("fx")
 	var tw := s.create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(s, "scale", Vector2.ONE * 0.12, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(s, "rotation", -1.4, 0.38)
-	tw.tween_property(s, "modulate:a", 0.0, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(s, "scale", Vector2.ONE * target_scale, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(s, "rotation", -0.8, 0.32)
+	tw.chain().tween_property(s, "scale", Vector2.ONE * 0.15, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(s, "modulate:a", 0.0, 0.18)
 	tw.chain().tween_callback(s.queue_free)
+
+
+## Expanding hollow ragged fire shockwave ring for Fire Core corpse explosion.
+static func fire_ring(parent: Node, pos: Vector2, radius := 68.0) -> void:
+	if parent == null or not is_instance_valid(parent):
+		return
+	var meta: Array = DB.FX_SHEETS["elem_fire_ring"]
+	var s := AnimatedSprite2D.new()
+	s.sprite_frames = SpriteLib.strip_frames("elem_fire_ring", meta[0], meta[1], meta[2], meta[3], meta[4], false)
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	s.position = pos
+	s.z_index = 7
+	s.rotation = randf() * TAU
+	var target_scale := clampf(radius * 2.1 / float(meta[1]), 1.4, 3.4)
+	s.scale = Vector2.ONE * (target_scale * 0.65)
+	parent.add_child(s)
+	s.play("fx")
+	var tw := s.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(s, "scale", Vector2.ONE * target_scale, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(s, "modulate:a", 0.0, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(s.queue_free)
+
+
+## Unique pixel-art animated burst for each of the 6 Elemental Synergies.
+static func synergy_burst(parent: Node, pos: Vector2, rx_id: String, fx_scale := 1.75) -> void:
+	if parent == null or not is_instance_valid(parent):
+		return
+	var key := "syn_" + rx_id
+	if not DB.FX_SHEETS.has(key):
+		return
+	play_strip(parent, pos, DB.FX_SHEETS[key], fx_scale, false, 0.0, 1.0, Vector2.ZERO, Color.WHITE)

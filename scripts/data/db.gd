@@ -63,6 +63,17 @@ const FX_SHEETS := {
 	"big_explosion": [SPRITES_DIR + "/Effects/pvfx/big_explosion.png", 128, 128, 18, 14.3],
 	"time_stop": [SPRITES_DIR + "/Effects/pvfx/time_stop.png", 144, 144, 28, 16.7],
 	"vacuum_pull": [SPRITES_DIR + "/Effects/pvfx/vacuum_pull.png", 112, 90, 17, 16.7],
+	"elem_fire_burn": [SPRITES_DIR + "/Effects/FX_Elem_Fire_Burn.png", 16, 16, 4, 10],
+	"elem_fire_ring": [SPRITES_DIR + "/Effects/FX_Elem_Fire_Ring.png", 48, 48, 6, 16],
+	"elem_frost_ice": [SPRITES_DIR + "/Effects/FX_Elem_Frost_Ice.png", 16, 16, 4, 8],
+	"elem_poison_cloud": [SPRITES_DIR + "/Effects/FX_Elem_Poison_Cloud.png", 32, 32, 4, 6],
+	"elem_void_well": [SPRITES_DIR + "/Effects/FX_Elem_Void_Well.png", 32, 32, 6, 18],
+	"syn_shatter": [SPRITES_DIR + "/Effects/FX_Syn_Shatter.png", 32, 32, 6, 14],
+	"syn_combust": [SPRITES_DIR + "/Effects/FX_Syn_Combust.png", 32, 32, 6, 14],
+	"syn_melt": [SPRITES_DIR + "/Effects/FX_Syn_Melt.png", 32, 32, 6, 14],
+	"syn_singularity": [SPRITES_DIR + "/Effects/FX_Syn_Singularity.png", 32, 32, 6, 14],
+	"syn_blight": [SPRITES_DIR + "/Effects/FX_Syn_Blight.png", 32, 32, 6, 14],
+	"syn_overload": [SPRITES_DIR + "/Effects/FX_Syn_Overload.png", 32, 32, 6, 14],
 }
 
 const PICKUP_SHEETS := {
