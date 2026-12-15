@@ -1,5 +1,5 @@
 class_name DB
-## Static database for Bit Survivor.
+## Static database for Grimbyte.
 ## Every balance number, sprite-sheet layout, spawn timeline and upgrade lives here,
 ## so the rest of the code stays logic-only. Derived from the Survivors Starter Kit
 ## `animations.json` (cell sizes, frame counts, suggested FPS).
@@ -131,6 +131,28 @@ const PASSIVE_ICON_FILES := {
 	"luck": ICON_DIR + "/Icon_Luck.png",
 	"growth": ICON_DIR + "/Icon_Growth.png",
 }
+
+const ELEMENT_ICON_FILES := {
+	"fire": ICON_DIR + "/Icon_Core_Fire.png",
+	"frost": ICON_DIR + "/Icon_Core_Frost.png",
+	"lightning": ICON_DIR + "/Icon_Core_Lightning.png",
+	"poison": ICON_DIR + "/Icon_Core_Poison.png",
+	"void": ICON_DIR + "/Icon_Core_Void.png",
+}
+
+const SHRINE_SPRITE_FILES := {
+	"blood_altar": SPRITES_DIR + "/Props/Shrine_Blood_Altar.png",
+	"greed_obelisk": SPRITES_DIR + "/Props/Shrine_Greed_Obelisk.png",
+	"forge_anvil": SPRITES_DIR + "/Props/Shrine_Forge_Anvil.png",
+}
+
+
+static func element_icon_path(id: String) -> String:
+	return str(ELEMENT_ICON_FILES.get(id, ""))
+
+
+static func shrine_sprite_path(id: String) -> String:
+	return str(SHRINE_SPRITE_FILES.get(id, ""))
 
 # ---------------------------------------------------------------------------
 # Heroes — start weapon + small stat bonus each
@@ -1000,6 +1022,49 @@ static func reaction_for(a: String, b: String) -> Dictionary:
 		return {}
 	var key := (a + "+" + b) if a < b else (b + "+" + a)
 	return ELEMENT_REACTIONS.get(key, {})
+
+# ---------------------------------------------------------------------------
+# World Shrines (Phase 2 — Touch-to-Activate Risk / Reward Events)
+# ---------------------------------------------------------------------------
+const SHRINE_CAPTURE_TIME := 0.0
+const SHRINE_RADIUS := 36.0
+const SHRINE_DECAY_RATE := 0.0
+const SHRINE_DESPAWN_TIME := 75.0
+const SHRINE_SPAWN_MIN_DIST := 560.0
+const SHRINE_SPAWN_MAX_DIST := 760.0
+const SHRINE_ORDER := ["blood_altar", "greed_obelisk", "forge_anvil"]
+
+const SHRINES := {
+	"blood_altar": {
+		"name": "Blood Altar",
+		"indicator": "ALTAR",
+		"color": Color(0.95, 0.22, 0.28),
+		"capture_time": SHRINE_CAPTURE_TIME,
+		"radius": SHRINE_RADIUS,
+		"hp_cost_ratio": 0.25,
+		"might_bonus": 0.18,
+		"desc": "Sacrifice 25% current HP (min 1) for +18% permanent Might.",
+	},
+	"greed_obelisk": {
+		"name": "Greed Obelisk",
+		"indicator": "OBELISK",
+		"color": Color(1.0, 0.85, 0.22),
+		"capture_time": SHRINE_CAPTURE_TIME,
+		"radius": SHRINE_RADIUS,
+		"elite_count": 3,
+		"gold_mult": 3,
+		"desc": "Summons 3 Elites with 3x Gold drops and a guaranteed Chest on the last.",
+	},
+	"forge_anvil": {
+		"name": "Forge Anvil",
+		"indicator": "FORGE",
+		"color": Color(1.0, 0.58, 0.20),
+		"capture_time": SHRINE_CAPTURE_TIME,
+		"radius": SHRINE_RADIUS,
+		"swarm_count": 10,
+		"desc": "Survive a fast swarm ring to forge a Global Elemental Core (max 2).",
+	},
+}
 
 # ---------------------------------------------------------------------------
 # Passives — max level 5 each

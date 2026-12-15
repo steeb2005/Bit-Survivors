@@ -347,6 +347,10 @@ func _update_indicators() -> void:
 			var bsp: Vector2 = (main.active_boss.global_position - cam_pos) * cam_zoom + half
 			if not bounds.has_point(bsp):
 				_indicators.targets.append({"pos": bsp, "color": UiText.COL_RED, "label": L.t("hud.boss"), "scale": 1.85})
+		if main.active_shrine != null and is_instance_valid(main.active_shrine) and main.active_shrine.active:
+			var ssp: Vector2 = (main.active_shrine.global_position - cam_pos) * cam_zoom + half
+			if not bounds.has_point(ssp):
+				_indicators.targets.append({"pos": ssp, "color": UiText.COL_GOLD, "label": main.active_shrine.indicator_label(), "scale": 1.55})
 		for p in main.gems:
 			if p != null and is_instance_valid(p) and p is PickupEnt and p.visible and p.type == "chest":
 				var psp: Vector2 = (p.global_position - cam_pos) * cam_zoom + half
@@ -447,18 +451,23 @@ func refresh_loadout() -> void:
 			var edata: Dictionary = DB.ELEMENTS.get(eid, {})
 			var ecol: Color = edata.get("color", Color.WHITE)
 			var badge := PanelContainer.new()
-			badge.custom_minimum_size = Vector2(36, 22)
+			badge.custom_minimum_size = Vector2(30, 30)
 			badge.mouse_filter = Control.MOUSE_FILTER_STOP
 			var sb := StyleBoxFlat.new()
-			sb.bg_color = Color(0.08, 0.07, 0.12, 0.92)
+			sb.bg_color = Color(0.06, 0.05, 0.10, 0.92)
 			sb.border_color = ecol
 			sb.set_border_width_all(2)
-			sb.set_corner_radius_all(3)
+			sb.set_corner_radius_all(4)
 			sb.set_content_margin_all(2)
 			badge.add_theme_stylebox_override("panel", sb)
-			var lbl := UiText.label(str(edata.get("short", eid.left(3).to_upper())), 11, ecol, 2)
-			lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			badge.add_child(lbl)
+			var icon := TextureRect.new()
+			icon.texture = SpriteLib.element_icon(eid)
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			icon.custom_minimum_size = Vector2(24, 24)
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			badge.add_child(icon)
 			var cap_id: String = eid
 			badge.mouse_entered.connect(func() -> void:
 				_tapped_tip_key = ""

@@ -1,11 +1,11 @@
-# Bit Survivor — Game Data Reference
+# Grimbyte — Game Data Reference
 
 Complete data handbook: enemies, waves, bosses, weapons, projectiles, passives,
 upgrades, pickups, drops and all the numbers in between.
 
 | Document control | |
 |---|---|
-| Game | Bit Survivor (folder: `Bit Survivor`) |
+| Game | Grimbyte (folder: `Bit Survivor`) |
 | Engine | Godot 4.7.2 (GL Compatibility) |
 | Source of truth | `scripts/data/db.gd` (this doc transcribes it 1:1) |
 | Last updated | 2026-12-07 — Mobile/touch controls, on-screen HUD Pause & Cheat Menu buttons, touch-friendly Cheat Menu |
@@ -336,6 +336,33 @@ show bigger damage numbers.
 
 ---
 
+## 9b. Global Elemental Cores & Synergies (`DB.ELEMENTS`, `StatusSystem`)
+
+Up to **2 Global Elemental Cores** (`DB.ELEMENT_CORE_MAX = 2`) can be equipped
+in dedicated slots separate from the 6 evolution passives. They apply across all
+equipped weapons (**30% per-hit proc chance**, **0.75s** per-enemy reaction ICD).
+
+| Core | On-Hit / Status Effect | Spatial / On-Death Payoff |
+|---|---|---|
+| **Fire Core** | Ignites foes (Burn DoT + flame overlay) | Killed burning foes erupt in a **68 px hollow fire ring** that spreads Burn |
+| **Frost Core** | Chills (-30% speed) & flash-freezes non-elites (0.75s, 3s CD) | Killed frosted foes shatter into **4 piercing ice shards** |
+| **Lightning Core** | Shocks foes (2.5s) | Chains a jagged electric bolt to **+1 nearby foe** (55% dmg) |
+| **Poison Core** | Poisons foes (up to 3× stacks, green tint + steady DoT) | Killed poisoned foes burst into a **3s Plague Cloud** (max 6 active) |
+| **Void Core** | Marks foes (+15% dmg taken) | Spawns a snappy black-hole **Gravity Well** (64 px pull, 2.4s CD) |
+
+### Elemental Synergies (`DB.ELEMENT_REACTIONS`)
+
+| Combo | Reaction | Effect |
+|---|---|---|
+| Frost + Lightning | **SHATTER** | 75 px AoE burst (`1.8×` trigger dmg) + heavy knockback |
+| Fire + Poison | **COMBUST** | 85 px fiery blast (`1.6×` + `0.5×`/Poison stack) spreading Burn |
+| Fire + Frost | **MELT** | `2.2×` single-target burst damage |
+| Void + Lightning | **SINGULARITY** | 90 px inward pull + zap (`1.1×` dmg) |
+| Void + Poison | **BLIGHT** | Spreads active Poison stacks to up to 5 foes within 80 px |
+| Fire + Lightning | **OVERLOAD** | 65 px shock blast (`1.5×` dmg) + strong radial knockback |
+
+---
+
 ## 10. Level-up system
 
 - XP fills a bar; each level queues a choice screen (tree pauses, multiple
@@ -513,6 +540,8 @@ ENEMY_OK), `-- --uitest` (UI regressions, prints UI_OK), `-- --demofight`,
 |---|---:|---|
 | Max weapons | 6 | `DB.MAX_WEAPONS` |
 | Max passives | 6 | `DB.MAX_PASSIVES` |
+| Max elemental cores | 2 | `DB.ELEMENT_CORE_MAX` |
+| Flyby swarm speed | 2.25× | `main.gd`, `enemy.gd` |
 | Passive max rank | 25 (cooldown floored at 0.25×, crit capped at 100%) | `DB.PASSIVE_MAX`, `game.gd` |
 | Weapon max level | 50 (evolves at Lv 8 + passive Rk 3+; Lv 9+ scales +12% dmg, -3% cd [floor 30%], +3% area [cap 1.65×], +1 pierce/count every 5 ranks up to +3) | `DB.WEAPON_MAX`, `weapon_stats()` |
 | Max enemies alive | 300 | `DB.MAX_ENEMIES` |

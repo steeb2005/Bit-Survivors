@@ -50,6 +50,14 @@ func setup(p_main: Node, p_player: Player, p_id: String, p_lvl: int, p_evo: bool
 	refresh()
 
 
+func _exit_tree() -> void:
+	# Kill any active javelin tweens cleanly if this weapon is sacrificed at a Blood Altar.
+	for j in _javelins:
+		var tw: Tween = j.get("tween")
+		if tw != null and is_instance_valid(tw):
+			tw.kill()
+
+
 func refresh() -> void:
 	# The authoritative level lives in the run state (G.weapons). The node can be
 	# created before the player levels the weapon up, so `lvl` has to be

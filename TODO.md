@@ -1,11 +1,11 @@
-# Bit Survivor — TODO & Roadmap
+# Grimbyte — TODO & Roadmap
 
 A Vampire Survivors–style "bullet heaven" built in **Godot 4.7** using the
 **Survivors Starter Kit** sprite pack (by Sneznyj 3D).
 
 | Document control | |
 |---|---|
-| Project | Bit Survivor (folder: `Bit Survivor`) |
+| Project | Grimbyte (folder: `Bit Survivor`) |
 | Engine | Godot 4.7.2 (GL Compatibility) |
 | Assets | Survivors Starter Kit v1.0 (sprites) · 10 8 Bit Music Loops (soundtrack) |
 | Icon | `assets/sprites/Weapons/Icons/Icon_Might.png` |
@@ -123,7 +123,7 @@ Legend: `[x]` done · `[~]` partially done / needs polish · `[ ]` TODO
 
 ## Upcoming Work — Major Identity Expansion (4 Systems)
 
-Planned to give Bit Survivor a distinct mechanical identity beyond a standard Survivors-like. All systems are designed to stay within the **300-enemy / 60 Hz** budget (flat scalar status timers on `Enemy`, staggered 4 Hz DoT ticks, reused spatial query buffers, chunk-bounded arena objects, single-pass CanvasLayer shader overlays).
+Planned to give Grimbyte a distinct mechanical identity beyond a standard Survivors-like. All systems are designed to stay within the **300-enemy / 60 Hz** budget (flat scalar status timers on `Enemy`, staggered 4 Hz DoT ticks, reused spatial query buffers, chunk-bounded arena objects, single-pass CanvasLayer shader overlays).
 
 ### Phase 1: Global Elemental Cores & Synergies (2 Dedicated Slots — All Weapons)
 - [x] Add `ELEMENTS` (`fire`, `frost`, `lightning`, `poison`, `void`) and `ELEMENT_REACTIONS` data tables to `scripts/data/db.gd`.
@@ -140,15 +140,15 @@ Planned to give Bit Survivor a distinct mechanical identity beyond a standard Su
 - [x] Display 2-slot **Elemental Core badges** + active **Synergy** pill on the HUD (`scripts/ui/hud.gd`) with hover/tap tooltips (`scripts/ui/ui_tooltip.gd`).
 - [x] Tests: extend `--weapontest` for Global Cores, all 5 spatial payoffs, and all 6 reactions.
 
-### Phase 2: Risk / Reward World Shrines (Hold-to-Capture)
-- [ ] Add `SHRINES` data table to `scripts/data/db.gd` (`blood_altar`, `greed_obelisk`, `forge_anvil`, 5.0s capture, 48 px radius) and `shrine_might_bonus` to `scripts/autoload/game.gd` (`recalc_stats()`).
-- [ ] Create `scripts/entities/world_shrine.gd` with world-space `draw_arc()` capture progress ring, 0.4× decay when stepping out, 75s untouched despawn, and capture pressure wave on entry:
-  - [ ] **Blood Altar:** Trade 25% current HP (non-lethal, min 1 HP) → permanent **+18% Might**.
-  - [ ] **Greed Obelisk:** Spawn instant 3-elite pack → **3× Gold** drops + guaranteed **Chest** from last elite.
-  - [ ] **Forge Anvil:** Spawn fast swarm ring during capture → open 3-card **Forge Overlay** (reusing `LevelUpMenu` style) to infuse a weapon modifier onto an equipped weapon.
-- [ ] Schedule periodic Shrine spawns every 105–135s in `scripts/systems/enemy_spawner.gd` (max 1 active shrine, skipped while a boss is active).
-- [ ] Add color-coded off-screen directional indicators (`ALTAR` / `OBELISK` / `FORGE`) in `scripts/ui/hud.gd` (`_update_indicators()`).
-- [ ] Tests: extend `--smoketest` & `--uitest` to simulate capture and verify all 3 shrine rewards.
+### Phase 2: Risk / Reward World Shrines (Touch-to-Activate)
+- [x] Add `SHRINES` data table to `scripts/data/db.gd` (`blood_altar`, `greed_obelisk`, `forge_anvil`, touch-to-activate, 36 px radius, far spawn 560–760 px) and `shrine_might_bonus` to `scripts/autoload/game.gd` (`recalc_stats()`).
+- [x] Create `scripts/entities/world_shrine.gd` with pulsing aura ring, instant touch activation, 75s untouched despawn, and pressure wave on touch:
+  - [x] **Blood Altar:** Trade 25% current HP (non-lethal, min 1 HP) → permanent **+18% Might**.
+  - [x] **Greed Obelisk:** Spawn instant 3-elite pack → **3× Gold** drops + guaranteed **Chest** from last elite.
+  - [x] **Forge Anvil:** Spawn fast swarm ring on touch → open 3-card **Forge Overlay** (`scripts/ui/forge_menu.gd`, reusing `LevelUpMenu` style) to pick/equip a Global Elemental Core (`DB.ELEMENTS`, max 2 slots).
+- [x] Schedule periodic Shrine spawns every 105–135s in `scripts/systems/enemy_spawner.gd` (max 1 active shrine, skipped while a boss is active).
+- [x] Add gold/yellow off-screen directional indicator (`ALTAR` / `OBELISK` / `FORGE`) in `scripts/ui/hud.gd` (`_update_indicators()`) and spawn banner announcement.
+- [x] Tests: extend `--smoketest` & `--uitest` to verify far default spawn, instant touch activation, HUD pointer, and all 3 shrine rewards.
 
 ### Phase 3: Boss Soul / Relic Absorption (All 15 Bosses)
 - [ ] Add `BOSS_SOULS` data table (all 15 boss IDs) to `scripts/data/db.gd` and `boss_souls: Array[String]` + `souls_changed` signal to `scripts/autoload/game.gd`.
@@ -183,6 +183,15 @@ Planned to give Bit Survivor a distinct mechanical identity beyond a standard Su
   - [ ] **Scorched Sands (`Sand`):** Shifting **Quicksand Pits** (inward pull + slow on player & enemies) + periodic **Sandstorms** (visibility haze + drift).
   - [ ] **Crystal Caves (`CrystalCaves`):** **Resonant Crystals** that refract player (and on-screen boss) projectiles into 2–3 split beams + periodic **Harmonic Pulse** (+25% split beam damage).
 - [ ] Tests: extend `--enemytest` & `--smoketest` across all 5 maps verifying chunk spawn/cull, weather cycles, and object interactions.
+
+### Phase 5: In-Run Currency (Soul Shards / Essence)
+- [ ] Add `soul_shards` (resets to `0` each run, never banked into `total_gold`) + `shards_changed` signal to `scripts/autoload/game.gd` so meta-Gold stays pure and players never hesitate to spend mid-run.
+- [ ] Drop Soul Shards from Elites, Bosses, World Shrines, and special breakables/pickups (`scripts/entities/pickup.gd`, `scripts/main.gd`).
+- [ ] Add a compact Shard counter pill to `scripts/ui/hud.gd` (top-right, next to Gold/Kills) with hover/tap tooltip explaining it is run-only.
+- [ ] Add mid-run spending sinks tuned independently of meta-Gold / Greed ranks:
+  - [ ] Level-up / Forge / Shrine **rerolls & banish** using Shards.
+  - [ ] Optional **Mid-Run Merchant / Wandering Peddler** event selling weapon infusions, heals, Elemental Core swaps, or temporary buffs.
+- [ ] Add Shard test controls in `scripts/ui/cheat_menu.gd` (`[DEV] Debug`) and verify drop/spend/reset in `--smoketest` & `--uitest`.
 
 ### Cross-Cutting Polish & Dev Tools
 - [ ] Add Cheat Menu (`scripts/ui/cheat_menu.gd`) buttons for testing: Spawn Shrine, Grant Boss Soul, Trigger Map Weather, Infuse Weapon Mod.

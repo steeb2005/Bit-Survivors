@@ -1,10 +1,10 @@
-# Bit Survivor
+# Grimbyte
 
 A Vampire Survivors–style "bullet heaven" built in **Godot 4.7.2 (GL Compatibility)** using the Survivors Starter Kit sprite pack (by Sneznyj 3D). Move, dodge, and let your weapons fire automatically — survive 15 minutes across five distinct arenas and defeat the map's final boss to win.
 
 | Document control | |
 |---|---|
-| Game | Bit Survivor (folder: `Bit Survivor`) |
+| Game | Grimbyte (folder: `Bit Survivor`) |
 | Engine | Godot 4.7.2 (GL Compatibility) |
 | Icon | `assets/sprites/Weapons/Icons/Icon_Might.png` |
 | Audio | Per-map OGG soundtrack (10 8 Bit Music Loops) + procedural SFX |
@@ -13,7 +13,7 @@ A Vampire Survivors–style "bullet heaven" built in **Godot 4.7.2 (GL Compatibi
 
 ## What it is
 
-Bit Survivor is a survivors-like where you pick one of four heroes, choose one of five themed maps, and battle escalating enemy waves, timed & random events, and unique bosses. Weapons fire automatically; your job is movement, positioning, and building synergies as you level up. Gold earned during runs is banked permanently and spent on meta-progression in the title-screen shop.
+Grimbyte is a survivors-like where you pick one of four heroes, choose one of five themed maps, and battle escalating enemy waves, timed & random events, and unique bosses. Weapons fire automatically; your job is movement, positioning, and building synergies as you level up. Gold earned during runs is banked permanently and spent on meta-progression in the title-screen shop.
 
 ## Quick start
 

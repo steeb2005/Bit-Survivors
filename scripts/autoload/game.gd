@@ -34,6 +34,11 @@ var biome := "Grass"
 var map_id := ""             # map picked on the map-select screen ("" = none)
 var stats := {}            # computed final stats
 var bonus_max_hp := 0      # from Vitality level-up bonuses
+var shrine_might_bonus := 0.0 # from Blood Altar shrines
+var curse_might_mult := 1.0   # temporary Greed Obelisk debuff multiplier
+var curse_might_until := 0.0
+var curse_enemy_spd_mult := 1.0
+var curse_enemy_spd_until := 0.0
 var endless := false
 var endless_loop := 0
 var _gold_banked_run := 0
@@ -158,6 +163,11 @@ func new_run(p_hero: String) -> void:
 	weapon_start_time.clear()
 	pending_levels = 0
 	bonus_max_hp = 0
+	shrine_might_bonus = 0.0
+	curse_might_mult = 1.0
+	curse_might_until = 0.0
+	curse_enemy_spd_mult = 1.0
+	curse_enemy_spd_until = 0.0
 	endless = false
 	endless_loop = 0
 	_gold_banked_run = 0
@@ -265,7 +275,7 @@ func recalc_stats() -> void:
 	stats = {
 		"max_hp": float(mods.get("max_hp", 100)) + 25.0 * float(p.get("max_hp", 0)) + 10.0 * float(meta.get("vigor", 0)) + float(bonus_max_hp),
 		"speed": 108.0 * float(mods.get("speed_mult", 1.0)) * (1.0 + 0.08 * float(p.get("move_speed", 0))) * (1.0 + 0.03 * float(meta.get("swiftness", 0))),
-		"might": float(mods.get("might_mult", 1.0)) * (1.0 + 0.12 * float(p.get("might", 0))) * (1.0 + 0.04 * float(meta.get("power", 0))),
+		"might": float(mods.get("might_mult", 1.0)) * (1.0 + 0.12 * float(p.get("might", 0))) * (1.0 + 0.04 * float(meta.get("power", 0))) * (1.0 + shrine_might_bonus) * curse_might_mult,
 		"armor": int(mods.get("armor", 0)) + int(p.get("armor", 0)) + int(meta.get("plating", 0)),
 		"regen": float(mods.get("regen_add", 0.0)) + 0.3 * float(p.get("regen", 0)),
 		"magnet": 60.0 * float(mods.get("magnet_mult", 1.0)) * (1.0 + 0.25 * float(p.get("magnet", 0))),
@@ -332,6 +342,18 @@ func add_element(elem_id: String) -> bool:
 		return false
 	if elements.has(elem_id) or elements.size() >= DB.ELEMENT_CORE_MAX:
 		return false
+	elements.append(elem_id)
+	elements_changed.emit()
+	return true
+
+
+## Equip a Global Elemental Core from the Forge Anvil. If both slots are full,
+## replaces the oldest core so the Forge is always rewarding.
+func equip_element_core(elem_id: String) -> bool:
+	if not DB.ELEMENTS.has(elem_id) or elements.has(elem_id):
+		return false
+	if elements.size() >= DB.ELEMENT_CORE_MAX:
+		elements.pop_front()
 	elements.append(elem_id)
 	elements_changed.emit()
 	return true
@@ -675,6 +697,11 @@ func _run_smoketest() -> void:
 	await _smoke_drain(main)
 	print("[smoke] goblin + secret pickups exercised")
 
+	# World Shrines (Phase 2): far default spawn, off-screen HUD pointer, instant touch activation, and all 3 rewards.
+	var shrine_ok := await _smoke_test_shrines(main)
+	print("[smoke] shrines exercised, ok=", shrine_ok)
+	await _smoke_drain(main)
+
 	# Boss: spawn, verify it is a valid target and that the HUD bar follows
 	# its HP, then kill it.
 	main.debug_spawn_boss("Slime_King")
@@ -790,9 +817,128 @@ func _run_smoketest() -> void:
 		_save()
 	print("[smoke] shop exercised, ok=", shop_ok)
 
-	var ok: bool = (main.game_over or main.won) and shop_ok and boss_ok and weapon_ok
+	var ok: bool = (main.game_over or main.won) and shop_ok and boss_ok and weapon_ok and shrine_ok
 	print("[smoke] SMOKE_OK" if ok else "[smoke] FAIL: game did not end")
 	get_tree().quit(0 if ok else 1)
+
+
+func _smoke_test_shrines(main: Node) -> bool:
+	var ok := true
+	# 1. Default random spawn must be far from player + off-screen pointer check + Blood Altar instant touch activation
+	var altar: Node2D = main.spawn_shrine("blood_altar", Vector2.INF, true)
+	var spawn_dist: float = altar.global_position.distance_to(main.player.global_position)
+	var far_ok := spawn_dist >= DB.SHRINE_SPAWN_MIN_DIST - 1.0 and spawn_dist <= DB.SHRINE_SPAWN_MAX_DIST + 1.0
+	if not far_ok:
+		printerr("[smoke] FAIL: shrine default spawn distance expected ", DB.SHRINE_SPAWN_MIN_DIST, "..", DB.SHRINE_SPAWN_MAX_DIST, ", got ", spawn_dist)
+		ok = false
+	await get_tree().process_frame
+	main.hud.call("_update_indicators")
+	var pointer_ok := false
+	var ind = main.hud.get("_indicators")
+	if ind != null:
+		for t in ind.targets:
+			if str(t.get("label", "")) == L.t("hud.shrine_altar") and t.get("color", Color.BLACK) == UiText.COL_GOLD:
+				pointer_ok = true
+	if not pointer_ok:
+		printerr("[smoke] FAIL: blood_altar off-screen gold pointer missing")
+		ok = false
+
+	# Touch activation on Blood Altar -> opens 3-card Blood Pact menu (gear or big HP trade).
+	main.player.hp = 100.0
+	altar.global_position = main.player.global_position
+	altar._physics_process(0.016)
+	var smenu = main.get("shrine_menu")
+	var blood_open_ok: bool = smenu != null and smenu.visible and int(smenu.call("card_count")) == 3 and get_tree().paused
+	var blood_card: Dictionary = smenu.call("card_data", 0) if blood_open_ok else {}
+	var sac_kind := str(blood_card.get("cost_kind", ""))
+	var sac_id := str(blood_card.get("cost_id", ""))
+	var rew_kind := str(blood_card.get("reward_kind", ""))
+	var rew_id := str(blood_card.get("reward_id", ""))
+	var rew_before := int(weapons.get(rew_id, 0)) if rew_kind == "weapon" else int(passives.get(rew_id, 0))
+	if blood_open_ok:
+		smenu.call("debug_pick", 0)
+	var blood_cost_ok := true
+	if sac_kind == "weapon":
+		blood_cost_ok = not weapons.has(sac_id)
+	elif sac_kind == "passive":
+		blood_cost_ok = not passives.has(sac_id)
+	elif sac_kind == "hp":
+		blood_cost_ok = main.player.hp < 95.0 and main.player.hp >= 1.0
+	var blood_rew_ok := true
+	if rew_kind == "weapon":
+		blood_rew_ok = int(weapons.get(rew_id, 0)) > rew_before
+	elif rew_kind == "passive":
+		blood_rew_ok = int(passives.get(rew_id, 0)) > rew_before
+	var blood_ok: bool = blood_open_ok and blood_cost_ok and blood_rew_ok and smenu != null and not smenu.visible and not get_tree().paused
+	if not blood_ok:
+		printerr("[smoke] FAIL: blood_altar open=", blood_open_ok, " cost_ok=", blood_cost_ok, " rew_ok=", blood_rew_ok)
+		ok = false
+
+	# 2. Greed Obelisk: touch opens 3-card menu with rewards + vague randomized negatives
+	var greed: Node2D = main.spawn_shrine("greed_obelisk", main.player.global_position, true)
+	greed._physics_process(0.016)
+	var greed_open_ok: bool = smenu != null and smenu.visible and int(smenu.call("card_count")) == 3 and get_tree().paused
+	var vague_ok := true
+	if greed_open_ok:
+		for ci in 3:
+			var gc: Dictionary = smenu.call("card_data", ci)
+			var cur: Dictionary = gc.get("curse", {})
+			if str(cur.get("vague", "")).is_empty() or str(cur.get("id", "")).is_empty():
+				vague_ok = false
+		smenu.call("debug_pick", 0)
+	# If the random curse happened to spawn a boss, clean it up so the Boss smoke phase starts clean.
+	if main.active_boss != null and is_instance_valid(main.active_boss):
+		main.release_boss(main.active_boss)
+	# Reset any timed greed debuffs before subsequent smoke phases.
+	curse_might_mult = 1.0
+	curse_might_until = 0.0
+	curse_enemy_spd_mult = 1.0
+	curse_enemy_spd_until = 0.0
+	recalc_stats()
+	var greed_ok: bool = greed_open_ok and vague_ok and smenu != null and not smenu.visible and not get_tree().paused
+	if not greed_ok:
+		printerr("[smoke] FAIL: greed_obelisk open=", greed_open_ok, " vague_ok=", vague_ok)
+		ok = false
+
+	# Regression check: shrine weapon upgrades must refresh existing Weapon nodes (e.g., Javelin count at Lv 5+).
+	if weapons.has("javelin") and main.weapon_nodes.has("javelin"):
+		weapons["javelin"] = 4
+		main.weapon_nodes["javelin"].lvl = 4
+		main.weapon_nodes["javelin"].refresh()
+		var jav_before: int = main.weapon_nodes["javelin"]._javelins.size()
+		main.apply_shrine_card({"mode": "greed", "reward_kind": "weapon", "reward_id": "javelin", "amount": 2, "title": "Javelin", "curse": {"id": "slow_curse", "vague": "..."}})
+		var jav_after: int = main.weapon_nodes["javelin"]._javelins.size()
+		var jav_ok := int(weapons["javelin"]) == 6 and int(main.weapon_nodes["javelin"].lvl) == 6 and jav_after == jav_before + 1
+		if not jav_ok:
+			printerr("[smoke] FAIL: javelin shrine upgrade did not refresh count: ", jav_before, "->", jav_after, " lvl=", main.weapon_nodes["javelin"].lvl)
+			ok = false
+
+	# 3. Forge Anvil: instant touch spawns fast swarm ring + 3-card Forge Overlay -> equips Global Elemental Core (max 2)
+	clear_elements()
+	var enemies_before: int = main.enemies.size()
+	var forge: Node2D = main.spawn_shrine("forge_anvil", main.player.global_position, true)
+	forge._physics_process(0.016)
+	var swarm_ok: bool = main.enemies.size() > enemies_before
+	var fmenu = main.get("forge_menu")
+	var forge_open_ok: bool = fmenu != null and fmenu.visible and int(fmenu.call("card_count")) == 3 and get_tree().paused
+	if forge_open_ok:
+		fmenu.call("debug_pick", 0)
+	var forge_pick_ok: bool = elements.size() == 1 and fmenu != null and not fmenu.visible and not get_tree().paused
+	# Verify max 2 slots cap via a second and third equip
+	var forge2: Node2D = main.spawn_shrine("forge_anvil", main.player.global_position, true)
+	forge2._physics_process(0.016)
+	if fmenu != null and fmenu.visible:
+		fmenu.call("debug_pick", 0)
+	var forge3: Node2D = main.spawn_shrine("forge_anvil", main.player.global_position, true)
+	forge3._physics_process(0.016)
+	if fmenu != null and fmenu.visible:
+		fmenu.call("debug_pick", 0)
+	var cap_ok := elements.size() == DB.ELEMENT_CORE_MAX
+	if not (swarm_ok and forge_open_ok and forge_pick_ok and cap_ok):
+		printerr("[smoke] FAIL: forge_anvil swarm=", swarm_ok, " open=", forge_open_ok, " pick=", forge_pick_ok, " cap=", cap_ok, " elems=", elements)
+		ok = false
+
+	return ok
 
 
 ## Drain any queued level-up menus (picks the first option each time) until

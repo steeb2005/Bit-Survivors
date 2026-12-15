@@ -111,7 +111,7 @@ func open_menu() -> void:
 func close_menu() -> void:
 	visible = false
 	if main != null and not main.game_over and not main.won:
-		if not main.pause_menu.visible and not main.levelup_menu.visible:
+		if not main.pause_menu.visible and not main.levelup_menu.visible and (main.forge_menu == null or not main.forge_menu.visible) and (main.shrine_menu == null or not main.shrine_menu.visible):
 			get_tree().paused = false
 	Sfx.play("click", -6.0)
 
@@ -569,8 +569,40 @@ func _build_dev_debug_tab() -> ScrollContainer:
 		_refresh_state()
 	, "red")
 
-	v.add_child(_section_label("Phases 2–4 — Upcoming Dev Hooks"))
-	var soon := UiText.label("Shrines (Phase 2), Boss Souls (Phase 3), and Arena Weather (Phase 4) test controls will be added here as each phase lands.", 13, UiText.COL_DIM, 2)
+	v.add_child(_section_label("Phase 2 — World Shrines (Touch to Activate)"))
+	var sgrid := GridContainer.new()
+	sgrid.columns = 3
+	sgrid.add_theme_constant_override("h_separation", 8)
+	sgrid.add_theme_constant_override("v_separation", 8)
+	v.add_child(sgrid)
+	for shrine_id in DB.SHRINE_ORDER:
+		var sdata: Dictionary = DB.SHRINES[shrine_id]
+		var sid: String = shrine_id
+		var sname: String = str(sdata.get("name", sid))
+		_add_action_btn(sgrid, "Spawn %s" % sname, func() -> void:
+			var pos: Vector2 = main.player.global_position + Vector2(120.0, 0.0) if main.player != null else Vector2.INF
+			main.spawn_shrine(sid, pos, true)
+			close_menu()
+		)
+	var sgrid2 := GridContainer.new()
+	sgrid2.columns = 2
+	sgrid2.add_theme_constant_override("h_separation", 8)
+	sgrid2.add_theme_constant_override("v_separation", 8)
+	v.add_child(sgrid2)
+	_add_action_btn(sgrid2, "Spawn Random Shrine (Off-Screen)", func() -> void:
+		main.spawn_shrine("", Vector2.INF, true)
+		close_menu()
+	, "blue")
+	_add_action_btn(sgrid2, "Clear Active Shrine", func() -> void:
+		if main.active_shrine != null and is_instance_valid(main.active_shrine):
+			main.active_shrine.queue_free()
+			main.active_shrine = null
+			main.hud.toast("DEV: Cleared Active Shrine")
+		_refresh_state()
+	, "red")
+
+	v.add_child(_section_label("Phases 3–4 — Upcoming Dev Hooks"))
+	var soon := UiText.label("Boss Souls (Phase 3) and Arena Weather (Phase 4) test controls will be added here as each phase lands.", 13, UiText.COL_DIM, 2)
 	soon.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	soon.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(soon)

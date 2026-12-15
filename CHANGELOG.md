@@ -1,4 +1,53 @@
-# Bit Survivor — Changelog
+# Grimbyte — Changelog
+
+
+### 2026-12-15 — Renamed to Grimbyte, Phase 2 World Shrines, Core Icons, Codex & Bug Fixes
+
+- **Rebrand to Grimbyte & Custom Title Emblem (`project.godot`, `export_presets.cfg`, `scripts/ui/loc.gd`, `scripts/ui/title.gd`, `assets/sprites/ui/Title_Grimbyte.png`, docs)**:
+  - Renamed all project references from **Bit Survivor** to **Grimbyte** (`config/name`, export presets/filenames, localization, scripts, `README.md`, `TODO.md`, `GAMEDATA.md`, `CHANGELOG.md`, `AGENTS.md`).
+  - Added a custom `264×78` pixel-art title emblem (`Title_Grimbyte.png`, rendered at `528×156` nearest-filtered) with forged bone-steel **`GRIM`**, blood-crimson **`BYTE`** with flaking pixel shards, a centered Blood Moon, and a barbed iron gothic blade with a ruby centerpiece.
+  - Tested `Lamano.ttf` and reverted back to `BoldPixels.otf`.
+- **Phase 2: Risk / Reward World Shrines (`scripts/data/db.gd`, `scripts/entities/world_shrine.gd`, `scripts/ui/forge_menu.gd`, `scripts/ui/shrine_menu.gd`, `scripts/systems/enemy_spawner.gd`, `scripts/main.gd`, `scripts/entities/enemy.gd`, `scripts/autoload/game.gd`, `scripts/ui/hud.gd`, `scripts/ui/cheat_menu.gd`, `scripts/ui/pause_menu.gd`, `scripts/ui/loc.gd`)**:
+  - Added `SHRINES` data table (`blood_altar`, `greed_obelisk`, `forge_anvil`), periodic spawning every `105–135s` (max 1 active, skipped during bosses), 75s untouched despawn, far default spawn (`560–760 px`), spawn banner announcement, and gold off-screen directional pointer (`ALTAR` / `OBELISK` / `FORGE`) in `hud.gd`.
+  - Updated shrines to **touch-to-activate** (`36 px` radius) instead of hold-to-capture, prewarmed textures via `SpriteLib.prewarm_shrines()`, and throttled/viewport-culled `_draw()` to eliminate spawn lag.
+  - **Forge Anvil:** Spawns a fast swarm ring on touch and opens a 3-card **Forge Overlay** (`forge_menu.gd`) to pick/equip a Global Elemental Core (`DB.ELEMENTS`, max 2 slots, replaces oldest when full) with synergy previews.
+  - **Greed Obelisk:** Opens a 3-card **Shrine Pact Overlay** (`shrine_menu.gd`) offering Gold, Weapon (`+2 Lv` / new `Lv 2`), or Passive (`+2 Ranks` / new `Rank 2`), each paired with a randomized hidden curse shown only as a large vague **Omen** (timed `-25%` Move Speed, timed `-35%` Might, timed `+30%` Enemy Speed, 3-Elite pack, 18-enemy Horde, or ~8% chance to awaken a Boss).
+  - **Blood Altar:** Opens a 3-card **Blood Pact Overlay** (`shrine_menu.gd`) trading an owned Weapon, owned Passive, or `40–50%` current HP (non-lethal, min `1 HP`) for greater-level Weapons/Items or `+22%` permanent Might. Enlarged Omen / Blood Price text (`19 px`, card size `288×356`) for readability.
+  - Added Phase 2 shrine spawn/clear buttons to `[DEV] Debug` in `cheat_menu.gd` and pause guards for `forge_menu` / `shrine_menu`.
+- **Custom Elemental Core Icons & Shrine Sprites (`assets/sprites/Weapons/Icons/Icon_Core_*.png`, `assets/sprites/Props/Shrine_*.png`, `scripts/core/sprite_lib.gd`, `scripts/ui/hud.gd`, `scripts/ui/forge_menu.gd`)**:
+  - Generated and imported 5 custom `48×48` swirling energy vortex icons (`Fire`, `Frost`, `Lightning`, `Poison`, `Void`) and replaced text badges on the HUD and Forge Overlay.
+  - Generated and imported 3 custom `48×48` pixel-art shrine sprites (`Shrine_Blood_Altar.png`, `Shrine_Greed_Obelisk.png`, `Shrine_Forge_Anvil.png`) with dark outlines, rotating dual arcane rune rings, expanding pulse ripples, and rising ambient pixel motes.
+- **Main-Menu Codex (Bestiary + Arsenal) (`scripts/ui/bestiary.gd`, `scripts/ui/loc.gd`)**:
+  - Renamed the title-screen **Bestiary** button/overlay to **Codex** with two separated top-level sections:
+    - **Bestiary:** `Enemies` and `Bosses` (discovery silhouettes, kill counts, stats).
+    - **Arsenal:** `Weapons` (icons, descriptions, Evolutions + required passive, base DMG/CD), `Items` (passive icons, descriptions, rank values), and `Cores` (all 5 Global Elemental Cores + all 6 2-Core Synergies).
+- **Bug Fixes & Regression Tests (`scripts/main.gd`, `scripts/weapons/weapon.gd`, `scripts/ui/bestiary.gd`, `scripts/autoload/game.gd`, `scripts/tools/ui_test.gd`, `TODO.md`)**:
+  - Fixed shrine weapon upgrades not refreshing existing weapon nodes (e.g., Javelin count not increasing on Lv 5+ Greed upgrade) and initialized `weapon_start_time` / `weapon_damage` for shrine-granted weapons.
+  - Added `_refresh_persistent_weapons()` when the `area` passive changes so Orbit orbs, Aura ring, and Javelins immediately resize.
+  - Added `Weapon._exit_tree()` to kill active javelin tweens cleanly when sacrificed at a Blood Altar.
+  - Fixed Codex Arsenal weapon stat keys (`dmg`/`cd` → `damage`/`cooldown`).
+  - Added **Phase 5: In-Run Currency (Soul Shards / Essence)** to `TODO.md`.
+  - Extended `--uitest` (**74 checks, 0 failures**, `UI_OK`) and `--smoketest` (`SMOKE_OK`) with Shrine, Forge Overlay, Javelin upgrade regression, Core/Shrine texture loading, and Codex checks.
+
+
+### 2026-12-14 — Phase 1: Global Elemental Cores & Synergies, Custom Sprites, Dev Debug Tab & Flyby Speed
+
+- **Global Elemental Cores & Synergies (`scripts/data/db.gd`, `scripts/autoload/game.gd`, `scripts/systems/status_system.gd`, `scripts/core/combat.gd`, `scripts/entities/enemy.gd`, `scripts/weapons/weapon.gd`, `scripts/core/fx.gd`)**:
+  - Added **2 dedicated Global Elemental Core slots** (`DB.ELEMENT_CORE_MAX = 2`) separate from the 6 evolution passive slots, applying across all equipped weapons with a **30% per-hit proc chance** (`StatusSystem.PROC_CHANCE = 0.30`).
+  - Implemented spatial payoffs for all 5 cores:
+    - **Fire Core:** Ignites foes (Burn DoT) + burning enemies explode on death in a **68 px hollow ragged fire shockwave ring** (`FX_Elem_Fire_Ring.png`) that spreads Burn.
+    - **Frost Core:** Chills (-30% speed) & flash-freezes non-elite foes (0.75s, 3s CD) with an animated ice-crystal overlay (`FX_Elem_Frost_Ice.png`) + light-blue tint; killing frosted foes shatters them into **4 piercing ice shards**.
+    - **Lightning Core:** Shocks foes and chains a jagged glowing electric bolt (`Fx.chain_arc`) to +1 nearby enemy for 55% damage.
+    - **Poison Core:** Applies stacking Poison (up to 3×, vivid green tint + steady green DoT numbers); killed poisoned foes burst into a **lingering Plague Cloud** (`FX_Elem_Poison_Cloud.png`, 3s, max 6 active).
+    - **Void Core:** Marks foes (+15% damage taken) and spawns a snappy black-hole **Gravity Well** (`FX_Elem_Void_Well.png`, 64 px pull, 2.4s CD).
+  - Implemented all **6 Elemental Synergies** (`SHATTER`, `COMBUST`, `MELT`, `SINGULARITY`, `BLIGHT`, `OVERLOAD`) with 0.75s reaction ICD and unique pixel-art burst sprites (`FX_Syn_*.png`).
+- **HUD, Tooltips & Cheat/Dev Debug Separation (`scripts/ui/hud.gd`, `scripts/ui/ui_tooltip.gd`, `scripts/ui/cheat_menu.gd`, `scripts/entities/player.gd`, `scripts/entities/pickup.gd`)**:
+  - Added the 2-slot **Elemental Core** badge row + active `* SYNERGY` pill under passives on the HUD with hover/tap tooltips.
+  - Added a temporary **`[DEV] Debug`** tab in the Cheat Menu (separated from player cheats) for testing Global Cores & Synergy presets, plus a **No Pickups** toggle under Essential Cheats.
+- **Flyby Swarm Speed (`scripts/main.gd`, `scripts/entities/enemy.gd`)**:
+  - Increased `spawn_flyby_flock` / `make_flyby` swoop speed from `1.45×` to `2.25×` (lifetime `11.0s → 9.0s`).
+- **Docs & Tests (`TODO.md`, `CHANGELOG.md`, `AGENTS.md`, `scripts/tools/weapon_mechanic_test.gd`)**:
+  - Split `PROGRESS.md` into `CHANGELOG.md` + `TODO.md`, tightened `AGENTS.md` token-efficiency rules, and expanded `--weapontest` to **174 checks** (`WEAPON_OK`).
 
 
 ### 2026-12-09 — Endless Mode, Fullscreen/Camera Fixes, Snow Boss Reworks, Holy Water Tuning & Credits

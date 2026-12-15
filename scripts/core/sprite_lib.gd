@@ -105,6 +105,25 @@ static func passive_icon(id: String) -> Texture2D:
 	return icon_texture(DB.passive_icon_path(id))
 
 
+## Dedicated vortex icon for a Global Elemental Core id.
+static func element_icon(id: String) -> Texture2D:
+	return icon_texture(DB.element_icon_path(id))
+
+
+## Dedicated sprite texture for a World Shrine id.
+static func shrine_texture(id: String) -> Texture2D:
+	return icon_texture(DB.shrine_sprite_path(id))
+
+
+## Preload shrine & elemental core textures at run start so spawning a shrine
+## never causes a synchronous disk-load hitch mid-gameplay.
+static func prewarm_shrines() -> void:
+	for sid in DB.SHRINE_ORDER:
+		shrine_texture(sid)
+	for eid in DB.ELEMENT_ORDER:
+		element_icon(eid)
+
+
 static func hero_frames(id: String) -> SpriteFrames:
 	return character_frames("hero_" + id, DB.hero_sheet_path(id), DB.HERO_CELL, DB.HERO_ANIMS)
 

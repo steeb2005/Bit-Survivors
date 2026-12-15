@@ -23,6 +23,7 @@ var _section_start_t := 0.0
 var _final_phase_t := 0.0
 var _rand_event_t := 55.0
 var _last_rand_event := ""
+var _shrine_t := 115.0
 var _endless_boss_t := 0.0
 var _endless_boss_idx := 0
 var _endless_loop_t := 300.0
@@ -42,6 +43,7 @@ func setup(p_main: Node) -> void:
 	_final_phase_t = 0.0
 	_rand_event_t = randf_range(50.0, 68.0)
 	_last_rand_event = ""
+	_shrine_t = randf_range(105.0, 135.0)
 	_endless_boss_t = 0.0
 	_endless_boss_idx = 0
 	_endless_loop_t = 300.0
@@ -96,6 +98,15 @@ func _physics_process(delta: float) -> void:
 		else:
 			_trigger_random_event(section)
 			_rand_event_t = randf_range(38.0, 56.0) if G.endless else randf_range(55.0, 80.0)
+
+	# Periodic World Shrines every 105-135s (max 1 active, skipped while boss is active).
+	_shrine_t -= delta
+	if _shrine_t <= 0.0:
+		if main.active_boss != null or (main.active_shrine != null and is_instance_valid(main.active_shrine)):
+			_shrine_t = 15.0
+		else:
+			main.spawn_shrine()
+			_shrine_t = randf_range(105.0, 135.0)
 
 	# Boss schedule (waits if a boss is still alive).
 	if not G.endless:

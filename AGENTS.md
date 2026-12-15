@@ -1,4 +1,4 @@
-# Bit Survivor — Agent Instructions
+# Grimbyte — Agent Instructions
 
 ## Git restrictions (mandatory)
 

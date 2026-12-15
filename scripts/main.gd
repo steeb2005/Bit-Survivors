@@ -20,7 +20,10 @@ var enemies: Array = []
 var gems: Array = []
 var breakables: Array = []
 var active_boss: Boss = null
+var active_shrine: Node2D = null
 var weapon_nodes: Dictionary = {}   # id -> Weapon
+var _greed_pack_seq := 0
+var _greed_packs: Dictionary = {}   # pack_id -> remaining elites
 
 var _enemy_pool: Array = []
 var _proj_pool: Array = []
@@ -37,8 +40,13 @@ var _grid_buf: Array = []
 var _bomb_buf: Array = []
 
 const CheatMenuScript = preload("res://scripts/ui/cheat_menu.gd")
+const WorldShrineScript = preload("res://scripts/entities/world_shrine.gd")
+const ForgeMenuScript = preload("res://scripts/ui/forge_menu.gd")
+const ShrineMenuScript = preload("res://scripts/ui/shrine_menu.gd")
 
 var levelup_menu: LevelUpMenu
+var forge_menu: Control
+var shrine_menu: Control
 var pause_menu: PauseMenu
 var cheat_menu: Control
 var end_screen: EndScreen
@@ -113,6 +121,14 @@ func _ready() -> void:
 	levelup_menu.main = self
 	menu_layer.add_child(levelup_menu)
 
+	forge_menu = ForgeMenuScript.new()
+	forge_menu.main = self
+	menu_layer.add_child(forge_menu)
+
+	shrine_menu = ShrineMenuScript.new()
+	shrine_menu.main = self
+	menu_layer.add_child(shrine_menu)
+
 	pause_menu = PauseMenu.new()
 	pause_menu.main = self
 	menu_layer.add_child(pause_menu)
@@ -132,6 +148,7 @@ func _ready() -> void:
 	G.leveled_up.connect(_on_leveled_up)
 	player.died.connect(_on_player_died)
 	spawner.setup(self)
+	SpriteLib.prewarm_shrines()
 	hud.refresh_loadout()
 	Sfx.music_for_map(G.current_map_id())
 
@@ -163,6 +180,16 @@ func _physics_process(delta: float) -> void:
 	var target_tint := Color(1.14, 0.84, 0.84) if is_blood_moon() else Color(1, 1, 1)
 	if world.modulate != target_tint:
 		world.modulate = world.modulate.lerp(target_tint, minf(1.0, delta * 3.0))
+	# Expire timed Greed Obelisk curses.
+	if G.curse_might_mult < 1.0 and G.run_time > G.curse_might_until:
+		G.curse_might_mult = 1.0
+		G.recalc_stats()
+		if hud != null:
+			hud.toast("Your strength returns.")
+	if G.curse_enemy_spd_mult > 1.0 and G.run_time > G.curse_enemy_spd_until:
+		G.curse_enemy_spd_mult = 1.0
+		if hud != null:
+			hud.toast("The enemy frenzy subsides.")
 
 
 # ---------------------------------------------------------------------------
@@ -303,7 +330,7 @@ func spawn_event_fountain() -> void:
 ## across the arena from one edge and despawning cleanly on the far side.
 ## Called directly by bosses (e.g. Vampire Lord) for silent swarms, or via
 ## `spawn_event_flyby()` for periodic map events with a HUD banner.
-func spawn_flyby_flock(id: String, count: int, spd_mult := 1.45, life := 11.0) -> void:
+func spawn_flyby_flock(id: String, count: int, spd_mult := 2.25, life := 9.0) -> void:
 	if player == null:
 		return
 	var angle := randf() * TAU
@@ -457,9 +484,21 @@ func spawn_drops(e: Enemy) -> void:
 	if e.xp_value > 0:
 		_spawn_clustered_gems(e.xp_value * (2 if blood_moon else 1), pos)
 	var luck := float(G.stats.get("luck", 0.0))
-	if randf() < 0.08 + luck * 0.02:
+	if e.gold_drop_mult > 1:
+		for _i in e.gold_drop_mult:
+			spawn_pickup("coin", 0, pos + Vector2(randf_range(-16, 16), randf_range(-16, 16)))
+		spawn_pickup("coin_bag", 0, pos + Vector2(randf_range(-10, 10), randf_range(-10, 10)))
+	elif randf() < 0.08 + luck * 0.02:
 		spawn_pickup("coin", 0, pos)
 	if e.elite:
+		if e.greed_pack_id > 0:
+			var rem: int = int(_greed_packs.get(e.greed_pack_id, 1)) - 1
+			if rem <= 0:
+				_greed_packs.erase(e.greed_pack_id)
+				spawn_pickup("chest", 0, pos + Vector2(randf_range(-8, 8), randf_range(-8, 8)))
+			else:
+				_greed_packs[e.greed_pack_id] = rem
+			return
 		spawn_pickup("chest", 0, pos + Vector2(randf_range(-8, 8), randf_range(-8, 8)))
 		return
 	if randf() < 0.004 + luck * 0.0012:
@@ -751,6 +790,8 @@ func apply_choice(c: Dictionary) -> String:
 			var id: String = c["id"]
 			G.passives[id] = int(G.passives.get(id, 0)) + 1
 			G.recalc_stats()
+			if id == "area":
+				_refresh_persistent_weapons()
 			text = L.f("toast.passive_rank_fmt", [DB.PASSIVES[id]["name"], G.passives[id]])
 		"bonus":
 			match c["id"]:
@@ -837,9 +878,243 @@ func _on_choice_made() -> void:
 		levelup_menu.open(G.build_choices())
 	else:
 		levelup_menu.close()
-		if not pause_menu.visible and (cheat_menu == null or not cheat_menu.visible):
+		if not pause_menu.visible and (forge_menu == null or not forge_menu.visible) and (shrine_menu == null or not shrine_menu.visible) and (cheat_menu == null or not cheat_menu.visible):
 			get_tree().paused = false
 			_levelup_shockwave()
+
+
+# ---------------------------------------------------------------------------
+# World Shrines (Phase 2)
+# ---------------------------------------------------------------------------
+func spawn_shrine(shrine_id := "", pos := Vector2.INF, replace_existing := false) -> Node2D:
+	if active_shrine != null and is_instance_valid(active_shrine):
+		if not replace_existing:
+			return active_shrine
+		active_shrine.queue_free()
+		active_shrine = null
+	var sid := shrine_id
+	if sid.is_empty() or not DB.SHRINES.has(sid):
+		sid = str(DB.SHRINE_ORDER[randi() % DB.SHRINE_ORDER.size()])
+	var spawn_pos := pos
+	if not spawn_pos.is_finite():
+		var origin := player.global_position if player != null else Vector2.ZERO
+		spawn_pos = origin + Vector2.from_angle(randf() * TAU) * randf_range(DB.SHRINE_SPAWN_MIN_DIST, DB.SHRINE_SPAWN_MAX_DIST)
+	var shrine: Node2D = WorldShrineScript.new()
+	shrine.name = "WorldShrine"
+	world.add_child(shrine)
+	shrine.setup(self, sid, spawn_pos)
+	active_shrine = shrine
+	if hud != null:
+		var sname := str(DB.SHRINES[sid].get("name", "Shrine"))
+		hud.banner(L.f("banner.shrine_fmt", [sname.to_upper()]), UiText.COL_GOLD)
+	Sfx.play("chest", -5.0)
+	return shrine
+
+
+func clear_shrine(shrine: Node2D) -> void:
+	if active_shrine == shrine:
+		active_shrine = null
+
+
+func spawn_shrine_pressure_wave(center: Vector2, count: int, fast_swarm := false) -> void:
+	var section: Dictionary = DB.section_for_minute(G.run_time / 60.0, G.current_map_id())
+	var pool: Array = DB.section_pool(section, 60.0)
+	if pool.is_empty():
+		pool = ["Slime"]
+	var scale: Dictionary = DB.section_scale(section).duplicate()
+	if fast_swarm:
+		scale["spd"] = float(scale.get("spd", 1.0)) * 1.35
+		scale["hp"] = float(scale.get("hp", 1.0)) * 0.75
+	var room := DB.MAX_ENEMIES - enemies.size()
+	var n := mini(count, maxi(0, room))
+	for i in n:
+		var ang := TAU * float(i) / float(maxi(1, n)) + randf_range(-0.15, 0.15)
+		var pos := center + Vector2.from_angle(ang) * randf_range(140.0, 185.0)
+		var eid := str(pool[randi() % pool.size()])
+		spawn_enemy(eid, pos, false, 0.25, scale)
+
+
+func spawn_greed_elite_pack(center: Vector2, count := 3, gold_mult := 3) -> Array:
+	var section: Dictionary = DB.section_for_minute(G.run_time / 60.0, G.current_map_id())
+	var dedicated: Array = section.get("dedicated_elites", [])
+	var roster: Array = DB.section_roster(section)
+	var scale: Dictionary = DB.section_scale(section)
+	var elite_scale: Dictionary = DB.section_elite_scale(section)
+	_greed_pack_seq += 1
+	var pid := _greed_pack_seq
+	var spawned: Array = []
+	for i in count:
+		var eid := ""
+		if not dedicated.is_empty() and (roster.is_empty() or randf() < 0.6):
+			eid = str(dedicated[randi() % dedicated.size()])
+		elif not roster.is_empty():
+			eid = str(roster[randi() % roster.size()])
+		else:
+			eid = "Skeleton"
+		var ang := TAU * float(i) / float(maxi(1, count))
+		var pos := center + Vector2.from_angle(ang) * 115.0
+		var e := spawn_enemy(eid, pos, true, 0.35, scale, elite_scale)
+		if e != null:
+			e.greed_pack_id = pid
+			e.gold_drop_mult = gold_mult
+			if e.sprite != null:
+				e.sprite.modulate = Color(1.18, 0.96, 0.45)
+			spawned.append(e)
+	if not spawned.is_empty():
+		_greed_packs[pid] = spawned.size()
+	return spawned
+
+
+func open_forge_menu() -> void:
+	if forge_menu == null or game_over or won:
+		return
+	get_tree().paused = true
+	forge_menu.open()
+
+
+func _on_forge_closed() -> void:
+	if forge_menu != null:
+		forge_menu.close()
+	if not levelup_menu.visible and not pause_menu.visible and (shrine_menu == null or not shrine_menu.visible) and (cheat_menu == null or not cheat_menu.visible):
+		get_tree().paused = false
+		_levelup_shockwave()
+
+
+func open_shrine_menu(mode: String) -> void:
+	if shrine_menu == null or game_over or won:
+		return
+	get_tree().paused = true
+	shrine_menu.open(mode)
+
+
+func _on_shrine_menu_closed() -> void:
+	if shrine_menu != null:
+		shrine_menu.close()
+	if not levelup_menu.visible and not pause_menu.visible and (forge_menu == null or not forge_menu.visible) and (cheat_menu == null or not cheat_menu.visible):
+		get_tree().paused = false
+		_levelup_shockwave()
+
+
+func remove_weapon(wid: String) -> void:
+	G.weapons.erase(wid)
+	G.evolved.erase(wid)
+	if weapon_nodes.has(wid):
+		var wn: Node = weapon_nodes[wid]
+		weapon_nodes.erase(wid)
+		if is_instance_valid(wn):
+			wn.queue_free()
+
+
+func _refresh_persistent_weapons() -> void:
+	for wid in weapon_nodes:
+		var wn = weapon_nodes[wid]
+		if wn != null and is_instance_valid(wn):
+			var beh := str(DB.WEAPONS.get(wid, {}).get("behavior", ""))
+			if beh in ["orbit", "aura", "javelin"]:
+				wn.refresh()
+
+
+func _grant_shrine_reward(kind: String, rid: String, amt: int) -> void:
+	match kind:
+		"gold":
+			G.add_gold(amt)
+		"weapon":
+			if DB.WEAPONS.has(rid):
+				var cur := int(G.weapons.get(rid, 0))
+				G.weapons[rid] = mini(DB.WEAPON_MAX, cur + amt)
+				if not G.weapon_start_time.has(rid):
+					G.weapon_start_time[rid] = G.run_time
+					G.weapon_damage[rid] = 0.0
+				if not weapon_nodes.has(rid):
+					_add_weapon_node(rid)
+				else:
+					weapon_nodes[rid].lvl = int(G.weapons[rid])
+					weapon_nodes[rid].refresh()
+		"passive":
+			if DB.PASSIVES.has(rid):
+				var cur_p := int(G.passives.get(rid, 0))
+				G.passives[rid] = mini(DB.PASSIVE_MAX, cur_p + amt)
+				G.recalc_stats()
+				if rid == "area":
+					_refresh_persistent_weapons()
+		"might":
+			G.shrine_might_bonus += float(amt) / 100.0
+			G.recalc_stats()
+
+
+func apply_shrine_card(c: Dictionary) -> void:
+	var mode := str(c.get("mode", ""))
+	if mode == "blood":
+		var ckind := str(c.get("cost_kind", "hp"))
+		var cid := str(c.get("cost_id", ""))
+		match ckind:
+			"weapon":
+				if not cid.is_empty() and G.weapons.has(cid):
+					remove_weapon(cid)
+			"passive":
+				if not cid.is_empty() and G.passives.has(cid):
+					G.passives.erase(cid)
+					G.recalc_stats()
+					if cid == "area":
+						_refresh_persistent_weapons()
+			"hp":
+				if player != null and is_instance_valid(player):
+					var ratio := float(c.get("cost_ratio", 0.45))
+					var cost := floorf(player.hp * ratio)
+					player.hp = maxf(1.0, player.hp - cost)
+		_grant_shrine_reward(str(c.get("reward_kind", "")), str(c.get("reward_id", "")), int(c.get("amount", 1)))
+		if hud != null:
+			hud.refresh_loadout()
+			hud.toast("BLOOD PACT: %s!" % str(c.get("title", "Power")))
+	elif mode == "greed":
+		_grant_shrine_reward(str(c.get("reward_kind", "")), str(c.get("reward_id", "")), int(c.get("amount", 1)))
+		if hud != null:
+			hud.refresh_loadout()
+		var curse: Dictionary = c.get("curse", {})
+		_trigger_greed_curse(str(curse.get("id", "elite_pack")))
+
+
+func _trigger_greed_curse(curse_id: String) -> void:
+	var center := player.global_position if player != null else Vector2.ZERO
+	match curse_id:
+		"slow_curse":
+			if player != null and is_instance_valid(player):
+				player.apply_slow(0.75, 20.0)
+			if hud != null:
+				hud.toast("GREED CURSE: -25% Move Speed for 20s!")
+		"weak_curse":
+			G.curse_might_mult = 0.65
+			G.curse_might_until = G.run_time + 20.0
+			G.recalc_stats()
+			if hud != null:
+				hud.toast("GREED CURSE: -35% Might for 20s!")
+		"frenzy_curse":
+			G.curse_enemy_spd_mult = 1.30
+			G.curse_enemy_spd_until = G.run_time + 20.0
+			if hud != null:
+				hud.toast("GREED CURSE: Foes frenzied (+30% speed) for 20s!")
+		"horde":
+			spawn_shrine_pressure_wave(center, 18, true)
+			if hud != null:
+				hud.banner("GREED CURSE: A HORDE SURGES IN!", UiText.COL_RED)
+		"boss":
+			if active_boss == null:
+				var pool: Array = []
+				for bid in DB.BOSSES:
+					if not bool(DB.BOSSES[bid].get("final", false)):
+						pool.append(bid)
+				var pick_id := str(pool[randi() % pool.size()]) if not pool.is_empty() else "Slime_King"
+				spawn_boss(pick_id)
+				if hud != null:
+					hud.banner("GREED CURSE: A BOSS AWAKENS!", UiText.COL_RED)
+			else:
+				spawn_greed_elite_pack(center, 3, 3)
+				if hud != null:
+					hud.banner("GREED CURSE: 3 ELITES HUNT YOU!", UiText.COL_GOLD)
+		_:
+			spawn_greed_elite_pack(center, 3, 3)
+			if hud != null:
+				hud.banner("GREED CURSE: 3 ELITES HUNT YOU!", UiText.COL_GOLD)
 
 
 ## Visible shockwave on level-up that pushes nearby enemies back for breathing room.
@@ -940,7 +1215,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_F3:
 				debug_spawn_next_map_boss()
 			KEY_F4:
-				if not game_over and not won and not levelup_menu.visible and cheat_menu != null:
+				if not game_over and not won and not levelup_menu.visible and (forge_menu == null or not forge_menu.visible) and (shrine_menu == null or not shrine_menu.visible) and cheat_menu != null:
 					if cheat_menu.visible:
 						cheat_menu.close_menu()
 					else:
@@ -963,7 +1238,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			cheat_menu.close_menu()
 			get_viewport().set_input_as_handled()
 			return
-		if levelup_menu.visible:
+		if levelup_menu.visible or (forge_menu != null and forge_menu.visible) or (shrine_menu != null and shrine_menu.visible):
 			return
 		if pause_menu.visible:
 			pause_menu.close_menu()

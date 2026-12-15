@@ -15,6 +15,8 @@ var dying := false
 var elite := false
 var goblin := false             # treasure goblin: flees, harmless, gold on kill
 var flyby := false              # bunched-up stampede: flies straight across and despawns
+var greed_pack_id := 0          # >0 for Greed Obelisk elite pack (chest on last kill)
+var gold_drop_mult := 1         # >1 for boosted gold drops (Greed Obelisk 3x gold)
 var _pooled := false
 var sprite: AnimatedSprite2D
 var main: Node = null
@@ -87,6 +89,8 @@ func setup(p_main: Node, data: Dictionary, pos: Vector2, hp_mult: float, dmg_mul
 	dying = false
 	goblin = false
 	flyby = false
+	greed_pack_id = 0
+	gold_drop_mult = 1
 	_pooled = false
 	set_physics_process(true)
 	show()
@@ -155,7 +159,7 @@ func make_goblin() -> void:
 
 ## Turn this enemy into a flyby flock member: charges straight across the arena
 ## in a tight bunch without separation or wrapping, then despawns off-screen.
-func make_flyby(dir: Vector2, spd_mult := 1.45, life := 11.0) -> void:
+func make_flyby(dir: Vector2, spd_mult := 2.25, life := 9.0) -> void:
 	flyby = true
 	_flyby_dir = dir.normalized() if dir.length_squared() > 0.001 else Vector2.RIGHT
 	speed *= spd_mult
@@ -478,7 +482,7 @@ func _physics_process(delta: float) -> void:
 			return
 		_sep_t = SEP_INTERVAL if dist < SEP_FAR_DIST else SEP_INTERVAL_FAR
 		_update_separation()
-	global_position += (dir * speed * eff_slow * frenzy_mult + _kb + _sep_vec) * delta
+	global_position += (dir * speed * eff_slow * frenzy_mult * G.curse_enemy_spd_mult + _kb + _sep_vec) * delta
 	_kb = _kb.move_toward(Vector2.ZERO, 580.0 * delta)
 	# Contact damage.
 	_contact_cd -= delta

@@ -31,12 +31,17 @@ func _ready() -> void:
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 12)
 	add_child(v)
-	# Title, with an ornamental crest above and a divider below.
-	v.add_child(UiKit.flourish("flourish_light"))
-	var title := UiText.label(L.t("title.name"), 58, Color(0.9, 0.2, 0.25), 8)
-	v.add_child(title)
-	v.add_child(UiKit.divider())
-	v.add_child(_spacer(4))
+	# Shovel Knight-inspired chiseled gold pixel-art title emblem.
+	var logo_wrap := CenterContainer.new()
+	v.add_child(logo_wrap)
+	var logo := TextureRect.new()
+	logo.texture = load("res://assets/sprites/ui/Title_Grimbyte.png")
+	logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	logo.custom_minimum_size = Vector2(528, 156)
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo_wrap.add_child(logo)
+	v.add_child(_spacer(2))
 	# Hero cards.
 	var cards := HBoxContainer.new()
 	cards.alignment = BoxContainer.ALIGNMENT_CENTER

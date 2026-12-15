@@ -12,10 +12,10 @@ class_name L
 
 const STRINGS := {
 	# --- Title screen ---
-	"title.name": "BIT SURVIVOR",
+	"title.name": "GRIMBYTE",
 	"title.start": "START RUN",
 	"title.upgrades": "UPGRADES",
-	"title.bestiary": "Bestiary",
+	"title.bestiary": "Codex",
 	"title.quit": "Quit",
 	"title.best_fmt": "Best time: %s   ·   Total gold: %d   ·   Runs: %d",
 	"title.time_none": "--:--",
@@ -37,9 +37,14 @@ const STRINGS := {
 	"map.loop_fmt": "L%d",
 
 	# --- Bestiary ---
-	"bestiary.title": "BESTIARY",
+	"bestiary.title": "CODEX",
+	"bestiary.sec_bestiary": "Bestiary",
+	"bestiary.sec_arsenal": "Arsenal",
 	"bestiary.enemies_fmt": "Enemies (%d/%d)",
 	"bestiary.bosses_fmt": "Bosses (%d/%d)",
+	"bestiary.weapons_fmt": "Weapons (%d)",
+	"bestiary.items_fmt": "Items (%d)",
+	"bestiary.cores_fmt": "Cores (%d)",
 	"bestiary.slain_fmt": "Slain: %d",
 	"bestiary.undiscovered": "???",
 	"bestiary.close": "Close",
@@ -51,6 +56,9 @@ const STRINGS := {
 	"hud.evo": "EVO",
 	"hud.boss": "BOSS",
 	"hud.chest": "CHEST",
+	"hud.shrine_altar": "ALTAR",
+	"hud.shrine_obelisk": "OBELISK",
+	"hud.shrine_forge": "FORGE",
 	"hud.endless_fmt": "ENDLESS · LOOP %d",
 
 	# --- Level-up menu ---
@@ -63,6 +71,15 @@ const STRINGS := {
 	"levelup.lv_fmt": "Lv %d",
 	"levelup.rank_fmt": "Rank %d",
 	"levelup.bonus": "Bonus",
+
+	# --- Forge Anvil overlay ---
+	"forge.title": "FORGE ANVIL",
+	"forge.subtitle": "Choose a Global Elemental Core (max 2 slots, applies to all weapons)",
+	"forge.equip": "EQUIP CORE",
+	"forge.replace_fmt": "REPLACE %s",
+	"forge.synergy_fmt": "SYNERGY: %s",
+	"forge.skip": "Skip",
+	"forge.equipped_fmt": "FORGED: %s!",
 
 	# --- Level-up bonus choices ---
 	"choice.feast": "Feast",
@@ -147,6 +164,13 @@ const STRINGS := {
 	"banner.win_fmt": "%s IS SLAIN!",
 	"banner.endless_start": "ENDLESS MODE — LOOP 1! (1.5× GOLD)",
 	"banner.endless_loop_fmt": "ENDLESS LOOP %d — FOES GROW STRONGER!",
+	"banner.shrine_fmt": "A %s HAS APPEARED!",
+	"banner.shrine_blood": "BLOOD ALTAR: +18% MIGHT!",
+	"banner.shrine_greed": "GREED OBELISK: 3 ELITES SUMMONED!",
+	"toast.shrine_blood_fmt": "Sacrificed %d HP for +18%% permanent Might!",
+	"toast.shrine_greed": "Defeat the 3 Greed Elites for 3x Gold + guaranteed Chest!",
+	"toast.shrine_forge": "FORGE ANVIL CAPTURED! Pick an Elemental Core.",
+	"toast.shrine_despawn": "The untouched shrine faded away...",
 	"toast.magnet": "MAGNET! All XP pulled to you",
 	"toast.bomb": "KA-BOOM! Screen cleared",
 	"toast.clock_fmt": "TIME STOPPED for %ds",

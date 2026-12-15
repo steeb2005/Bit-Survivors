@@ -84,8 +84,91 @@ func run(tree: SceneTree) -> bool:
 	tooltip.call("hide_tip")
 	_ok(not tooltip.visible, "tooltip did not hide")
 
+	# --- Codex (Bestiary + Arsenal: Weapons / Items / Cores) ---
+	var codex: Control = back.get("_bestiary")
+	if _ok(codex != null, "title screen missing Codex overlay"):
+		codex.call("open")
+		await _wait(tree, 2)
+		_ok(codex.visible, "codex did not open")
+		codex.call("_set_section", "arsenal")
+		await _wait(tree, 2)
+		var lb: VBoxContainer = codex.get("_list_box")
+		_ok(lb != null and lb.get_child_count() == DB.WEAPONS.size(), "codex weapons count mismatch")
+		codex.call("_set_arsenal_tab", "items")
+		await _wait(tree, 2)
+		_ok(lb != null and lb.get_child_count() == DB.PASSIVES.size(), "codex items count mismatch")
+		codex.call("_set_arsenal_tab", "cores")
+		await _wait(tree, 2)
+		_ok(lb != null and lb.get_child_count() > DB.ELEMENTS.size(), "codex cores + synergies missing")
+		codex.call("close")
+		await _wait(tree, 2)
+		_ok(not codex.visible, "codex did not close")
+
+	# --- In-run Shrine UI: off-screen gold pointer + 3-card Forge Overlay ---
+	back.call("debug_start_run", "Knight")
+	var main := await _await_main(tree)
+	if _ok(main != null, "main scene did not open for shrine UI test"):
+		await _wait(tree, 6)
+		var far_pos: Vector2 = main.get("player").global_position + Vector2(900.0, 0.0)
+		main.call("spawn_shrine", "forge_anvil", far_pos, true)
+		await _wait(tree, 2)
+		var hud: Node = main.get("hud")
+		hud.call("_update_indicators")
+		var ind = hud.get("_indicators")
+		var found_ptr := false
+		if ind != null:
+			for t in ind.get("targets"):
+				if str(t.get("label", "")) == L.t("hud.shrine_forge") and t.get("color", Color.BLACK) == UiText.COL_GOLD:
+					found_ptr = true
+		_ok(found_ptr, "off-screen gold shrine pointer missing in HUD")
+
+		# Verify all 5 Elemental Core icons and 3 World Shrine sprites load cleanly.
+		for eid in DB.ELEMENT_ORDER:
+			_ok(SpriteLib.element_icon(eid) != null, "missing elemental core icon for %s" % eid)
+		for sid in DB.SHRINE_ORDER:
+			_ok(SpriteLib.shrine_texture(sid) != null, "missing shrine sprite texture for %s" % sid)
+
+		# Open Forge Overlay and verify 3 cards + pick equips Elemental Core.
+		G.clear_elements()
+		main.call("open_forge_menu")
+		await _wait(tree, 2)
+		var fmenu: Control = main.get("forge_menu")
+		_ok(fmenu != null and fmenu.visible, "forge menu did not open")
+		_ok(fmenu != null and int(fmenu.call("card_count")) == 3, "forge menu expected 3 cards")
+		if fmenu != null and fmenu.visible:
+			fmenu.call("debug_pick", 0)
+		await _wait(tree, 2)
+		_ok(fmenu != null and not fmenu.visible, "forge menu did not close after pick")
+		_ok(G.get_elements().size() == 1, "forge pick did not equip Global Elemental Core")
+
+		# Open Greed Obelisk & Blood Altar 3-card ShrineMenu overlays.
+		var smenu: Control = main.get("shrine_menu")
+		main.call("open_shrine_menu", "greed_obelisk")
+		await _wait(tree, 2)
+		_ok(smenu != null and smenu.visible and int(smenu.call("card_count")) == 3, "greed shrine menu expected 3 cards")
+		if smenu != null and smenu.visible:
+			smenu.call("_on_skip")
+		await _wait(tree, 2)
+		_ok(smenu != null and not smenu.visible, "greed shrine menu did not close")
+		main.call("open_shrine_menu", "blood_altar")
+		await _wait(tree, 2)
+		_ok(smenu != null and smenu.visible and int(smenu.call("card_count")) == 3, "blood shrine menu expected 3 cards")
+		if smenu != null and smenu.visible:
+			smenu.call("_on_skip")
+		await _wait(tree, 2)
+		_ok(smenu != null and not smenu.visible, "blood shrine menu did not close")
+
 	print("[uitest] %d checks, %d failures" % [_checks, _fails])
 	return _fails == 0
+
+
+func _await_main(tree: SceneTree) -> Node:
+	for i in 120:
+		await tree.process_frame
+		var s := tree.current_scene
+		if s != null and s.has_method("spawn_shrine"):
+			return s
+	return null
 
 
 ## Wait until the current scene has the given name (max ~2 s).

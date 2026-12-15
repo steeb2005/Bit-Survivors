@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Bit Survivor"
+config/name="Grimbyte"
 config/description="A Vampire Survivors-style bullet heaven built with the Survivors Starter Kit."
 run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
