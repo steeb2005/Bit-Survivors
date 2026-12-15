@@ -150,26 +150,7 @@ Planned to give Grimbyte a distinct mechanical identity beyond a standard Surviv
 - [x] Add gold/yellow off-screen directional indicator (`ALTAR` / `OBELISK` / `FORGE`) in `scripts/ui/hud.gd` (`_update_indicators()`) and spawn banner announcement.
 - [x] Tests: extend `--smoketest` & `--uitest` to verify far default spawn, instant touch activation, HUD pointer, and all 3 shrine rewards.
 
-### Phase 3: Boss Soul / Relic Absorption (All 15 Bosses)
-- [ ] Add `BOSS_SOULS` data table (all 15 boss IDs) to `scripts/data/db.gd` and `boss_souls: Array[String]` + `souls_changed` signal to `scripts/autoload/game.gd`.
-- [ ] Create `scripts/systems/soul_system.gd` and wire into `Main.on_boss_died()` so defeating any boss absorbs its Soul for the rest of the run (persisting into Endless mode):
-  - [ ] **Slime King → Ooze Core:** Every 6s, Slime Slam ring (55 px, knockback + 40% slow).
-  - [ ] **Treant → Heartwood Root:** Every 7s, snares up to 4 nearby foes (immobilized 2s, +20% dmg taken).
-  - [ ] **Sylvan Hydra → Hydra Fang:** 25% Poison proc on hits; every 10th kill fires 3-bolt venom volley.
-  - [ ] **Reaper → Reaper's Shroud:** On hurt (12s CD), Blink Slash (0.6s i-frames + 120 px cleave executing non-bosses <15% HP).
-  - [ ] **Vampire Lord → Crimson Mist:** On hurt (15s CD) or every 30 kills, 1.0s i-frames + +35% speed, heal 5% max HP on exit.
-  - [ ] **Demon Lord → Infernal Sigil:** Every 8s, rotating 4-beam Hellfire Cross applying Fire.
-  - [ ] **Wendigo → Wendigo Hunger:** Every 8s, 1.8s Feral Surge (+45% speed + slash damage on graze with 0.3s contact grace).
-  - [ ] **Frost Wyrm → Wyrm's Breath:** Every 6s, Frost Cone in `aim_dir` applying Frost.
-  - [ ] **Ice Queen → Glacial Crown:** Every 7s, rain 5 Icicle Shards applying Frost (+25% Shatter radius).
-  - [ ] **Giant Scorpion → Scorpion Stinger:** Crits lob a Venom Glob leaving a 3s Poison puddle.
-  - [ ] **Stone Golem → Titan Heart:** +3 Armor; every 8s release 95 px Seismic Shockwave knocking back foes & breaking props.
-  - [ ] **Pharaoh Lich → Pharaoh's Seal:** Every 9s, curse 3 enemies with Tomb Mark (Void); marked foes explode on death and chain once.
-  - [ ] **Crystal Wyrm → Prism Scale:** All player projectiles gain +1 Ricochet (+15% dmg on bounce).
-  - [ ] **Crystal Titan → Shatter Core:** 15% on kill (0.4s CD) to erupt 3 radial Crystal Spires.
-  - [ ] **Crystal Crab → Carapace Spin:** Every 10s, 3s Crystal Shell (-40% damage taken + contact deflection damage).
-- [ ] Add `_souls_box` relic icon row to `scripts/ui/hud.gd` and `show_soul(boss_id)` hover/tap tooltip to `scripts/ui/ui_tooltip.gd`.
-- [ ] Tests: add Boss Soul proc verification to `--weapontest` / `--smoketest` and relic HUD/tooltip checks to `--uitest`.
+### Phase 3: (Removed — Boss Soul / Relic Absorption scrapped; see new design direction)
 
 ### Phase 4: Interactive Arena Mechanics (1 Live Mechanic per Map)
 - [ ] Add `ARENA_MECHANICS` config to `scripts/data/db.gd`.

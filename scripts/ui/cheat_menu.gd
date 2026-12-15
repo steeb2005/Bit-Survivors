@@ -601,8 +601,8 @@ func _build_dev_debug_tab() -> ScrollContainer:
 		_refresh_state()
 	, "red")
 
-	v.add_child(_section_label("Phases 3–4 — Upcoming Dev Hooks"))
-	var soon := UiText.label("Boss Souls (Phase 3) and Arena Weather (Phase 4) test controls will be added here as each phase lands.", 13, UiText.COL_DIM, 2)
+	v.add_child(_section_label("Phase 4 — Upcoming Dev Hooks"))
+	var soon := UiText.label("Arena Weather (Phase 4) test controls will be added here as Phase 4 lands.", 13, UiText.COL_DIM, 2)
 	soon.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	soon.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(soon)
