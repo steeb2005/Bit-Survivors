@@ -1040,6 +1040,10 @@ func _grant_shrine_reward(kind: String, rid: String, amt: int) -> void:
 		"might":
 			G.shrine_might_bonus += float(amt) / 100.0
 			G.recalc_stats()
+		"might_crit":
+			G.shrine_might_bonus += float(amt) / 100.0
+			G.blood_crit_bonus += 0.12
+			G.recalc_stats()
 
 
 func apply_shrine_card(c: Dictionary) -> void:
@@ -1060,8 +1064,27 @@ func apply_shrine_card(c: Dictionary) -> void:
 			"hp":
 				if player != null and is_instance_valid(player):
 					var ratio := float(c.get("cost_ratio", 0.45))
-					var cost := floorf(player.hp * ratio)
-					player.hp = maxf(1.0, player.hp - cost)
+					player.sacrifice_hp(ratio)
+			"scar_max_hp":
+				var val := float(c.get("cost_val", 0.18))
+				G.blood_max_hp_mult = maxf(0.40, G.blood_max_hp_mult * (1.0 - val))
+				G.recalc_stats()
+				if player != null and is_instance_valid(player):
+					player.queue_redraw()
+			"scar_speed":
+				var val := float(c.get("cost_val", 0.08))
+				G.blood_speed_mult = maxf(0.85, G.blood_speed_mult - val)
+				G.recalc_stats()
+			"scar_magnet":
+				var val := float(c.get("cost_val", 0.20))
+				G.blood_magnet_mult = maxf(0.50, G.blood_magnet_mult * (1.0 - val))
+				G.recalc_stats()
+			"scar_dmg_taken":
+				var val := float(c.get("cost_val", 0.15))
+				G.blood_dmg_taken_mult = minf(1.60, G.blood_dmg_taken_mult + val)
+			"scar_enemy_spd":
+				var val := float(c.get("cost_val", 0.12))
+				G.blood_enemy_spd_mult = minf(1.36, G.blood_enemy_spd_mult + val)
 		_grant_shrine_reward(str(c.get("reward_kind", "")), str(c.get("reward_id", "")), int(c.get("amount", 1)))
 		if hud != null:
 			hud.refresh_loadout()

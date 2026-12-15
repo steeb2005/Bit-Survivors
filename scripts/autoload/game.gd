@@ -35,6 +35,12 @@ var map_id := ""             # map picked on the map-select screen ("" = none)
 var stats := {}            # computed final stats
 var bonus_max_hp := 0      # from Vitality level-up bonuses
 var shrine_might_bonus := 0.0 # from Blood Altar shrines
+var blood_crit_bonus := 0.0   # permanent Blood Altar crit bonus
+var blood_max_hp_mult := 1.0  # permanent Blood Altar max HP scar
+var blood_speed_mult := 1.0   # permanent Blood Altar speed scar (floor 0.85)
+var blood_magnet_mult := 1.0  # permanent Blood Altar magnet scar (floor 0.50)
+var blood_dmg_taken_mult := 1.0 # permanent Blood Altar fragility scar (cap 1.60)
+var blood_enemy_spd_mult := 1.0 # permanent Blood Altar enemy haste scar (cap 1.36)
 var curse_might_mult := 1.0   # temporary Greed Obelisk debuff multiplier
 var curse_might_until := 0.0
 var curse_enemy_spd_mult := 1.0
@@ -164,6 +170,12 @@ func new_run(p_hero: String) -> void:
 	pending_levels = 0
 	bonus_max_hp = 0
 	shrine_might_bonus = 0.0
+	blood_crit_bonus = 0.0
+	blood_max_hp_mult = 1.0
+	blood_speed_mult = 1.0
+	blood_magnet_mult = 1.0
+	blood_dmg_taken_mult = 1.0
+	blood_enemy_spd_mult = 1.0
 	curse_might_mult = 1.0
 	curse_might_until = 0.0
 	curse_enemy_spd_mult = 1.0
@@ -273,17 +285,17 @@ func recalc_stats() -> void:
 	var mods: Dictionary = hero["mods"]
 	var p := passives
 	stats = {
-		"max_hp": float(mods.get("max_hp", 100)) + 25.0 * float(p.get("max_hp", 0)) + 10.0 * float(meta.get("vigor", 0)) + float(bonus_max_hp),
-		"speed": 108.0 * float(mods.get("speed_mult", 1.0)) * (1.0 + 0.08 * float(p.get("move_speed", 0))) * (1.0 + 0.03 * float(meta.get("swiftness", 0))),
+		"max_hp": maxf(40.0, (float(mods.get("max_hp", 100)) + 25.0 * float(p.get("max_hp", 0)) + 10.0 * float(meta.get("vigor", 0)) + float(bonus_max_hp)) * blood_max_hp_mult),
+		"speed": 108.0 * float(mods.get("speed_mult", 1.0)) * (1.0 + 0.08 * float(p.get("move_speed", 0))) * (1.0 + 0.03 * float(meta.get("swiftness", 0))) * maxf(0.85, blood_speed_mult),
 		"might": float(mods.get("might_mult", 1.0)) * (1.0 + 0.12 * float(p.get("might", 0))) * (1.0 + 0.04 * float(meta.get("power", 0))) * (1.0 + shrine_might_bonus) * curse_might_mult,
 		"armor": int(mods.get("armor", 0)) + int(p.get("armor", 0)) + int(meta.get("plating", 0)),
 		"regen": float(mods.get("regen_add", 0.0)) + 0.3 * float(p.get("regen", 0)),
-		"magnet": 60.0 * float(mods.get("magnet_mult", 1.0)) * (1.0 + 0.25 * float(p.get("magnet", 0))),
+		"magnet": 60.0 * float(mods.get("magnet_mult", 1.0)) * (1.0 + 0.25 * float(p.get("magnet", 0))) * maxf(0.50, blood_magnet_mult),
 		"cooldown": maxf(0.25, 1.0 - 0.06 * float(p.get("cooldown", 0))),
 		"area": 1.0 * float(mods.get("area_mult", 1.0)) * (1.0 + 0.10 * float(p.get("area", 0))),
 		"luck": float(mods.get("luck_add", 0.0)) + float(p.get("luck", 0)),
 		"growth": float(mods.get("growth_mult", 1.0)) * (1.0 + 0.08 * float(p.get("growth", 0))),
-		"crit": minf(1.0, 0.05 + 0.03 * float(p.get("luck", 0))),
+		"crit": minf(1.0, 0.05 + 0.03 * float(p.get("luck", 0)) + blood_crit_bonus),
 	}
 	stats_changed.emit()
 
@@ -864,11 +876,23 @@ func _smoke_test_shrines(main: Node) -> bool:
 		blood_cost_ok = not passives.has(sac_id)
 	elif sac_kind == "hp":
 		blood_cost_ok = main.player.hp < 95.0 and main.player.hp >= 1.0
+	elif sac_kind == "scar_max_hp":
+		blood_cost_ok = blood_max_hp_mult < 1.0
+	elif sac_kind == "scar_speed":
+		blood_cost_ok = blood_speed_mult < 1.0
+	elif sac_kind == "scar_magnet":
+		blood_cost_ok = blood_magnet_mult < 1.0
+	elif sac_kind == "scar_dmg_taken":
+		blood_cost_ok = blood_dmg_taken_mult > 1.0
+	elif sac_kind == "scar_enemy_spd":
+		blood_cost_ok = blood_enemy_spd_mult > 1.0
 	var blood_rew_ok := true
 	if rew_kind == "weapon":
 		blood_rew_ok = int(weapons.get(rew_id, 0)) > rew_before
 	elif rew_kind == "passive":
 		blood_rew_ok = int(passives.get(rew_id, 0)) > rew_before
+	elif rew_kind == "might" or rew_kind == "might_crit":
+		blood_rew_ok = shrine_might_bonus > 0.0
 	var blood_ok: bool = blood_open_ok and blood_cost_ok and blood_rew_ok and smenu != null and not smenu.visible and not get_tree().paused
 	if not blood_ok:
 		printerr("[smoke] FAIL: blood_altar open=", blood_open_ok, " cost_ok=", blood_cost_ok, " rew_ok=", blood_rew_ok)

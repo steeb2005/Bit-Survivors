@@ -563,4 +563,32 @@ ENEMY_OK), `-- --uitest` (UI regressions, prints UI_OK), `-- --demofight`,
 ---
 
 *Generated from the codebase on 2026-11-29. For the development history see
-[PROGRESS.md](PROGRESS.md); for agent rules see [AGENTS.md](AGENTS.md).*
+---
+
+## Global Elemental Cores & Synergies (`DB.ELEMENTS`, `DB.ELEMENT_REACTIONS`)
+
+2 dedicated global slots (`ELEMENT_CORE_MAX = 2`) applying across all equipped weapons (`30%` proc chance per hit, `0.75s` reaction ICD):
+
+| Core | Short | Effect |
+| :--- | :---: | :--- |
+| **Fire Core** | `FIR` | Ignites foes (Burn DoT); killed burning foes explode in a `68 px` fire ring that spreads Burn |
+| **Frost Core** | `FRS` | Chills (`-30%` speed) & flash-freezes non-elites (`0.75s`); killing frosted foes shatters into 4 piercing ice shards |
+| **Lightning Core** | `LTN` | Shocks foes and chains a jagged lightning bolt to +1 nearby enemy (`55%` damage) |
+| **Poison Core** | `PSN` | Stacking Poison (up to `3×`); killed poisoned foes burst into a `3s` lingering Plague Cloud |
+| **Void Core** | `VOD` | Marks foes (`+15%` damage taken) and spawns a `64 px` Gravity Well pull (`2.4s` CD) |
+
+**2-Core Reactions:** `SHATTER` (`frost+lightning`, `75 px`, `1.8×`), `COMBUST` (`fire+poison`, `85 px`, `1.6×`), `MELT` (`fire+frost`, single-target `2.2×`), `SINGULARITY` (`lightning+void`, `90 px` pull, `1.1×`), `BLIGHT` (`poison+void`, `80 px` spread, `1.0×`), `OVERLOAD` (`fire+lightning`, `65 px` knockback, `1.5×`).
+
+---
+
+## World Shrines (`DB.SHRINES`, `ShrineMenu`, `ForgeMenu`)
+
+Spawn periodically every `105–135s` (max `1` active, skipped during bosses) at `560–760 px` from the player, with a `36 px` touch-activation radius, `75s` untouched despawn, spawn banner, and gold off-screen HUD pointer.
+
+- **Forge Anvil (`FORGE`):** Spawns a fast swarm ring on touch and opens the 3-card **Forge Overlay** (`forge_menu.gd`) to equip a Global Elemental Core (replaces oldest when `2/2` full).
+- **Greed Obelisk (`OBELISK`):** Opens a 3-card **Shrine Pact Overlay** (`shrine_menu.gd`) offering Gold, Weapon (`+2 Lv`), or Passive (`+2 Ranks`), each paired with a randomized hidden curse shown as a vague **Omen** (`-25%` Move Speed `20s`, `-35%` Might `20s`, `+30%` Enemy Speed `20s`, 3-Elite pack, 18-enemy Horde, or ~8% Boss spawn).
+- **Blood Altar (`ALTAR`):** Opens a 3-card **Blood Pact Overlay** (`shrine_menu.gd`) with **Permanent In-Run Blood Scars** (severity-matched, exact costs, hard safety floors/caps: `-8%` Move Speed [floor `85%`], `-20%` Magnet [floor `50%`], `-18%` Max HP [floor `40 HP`], `Enemies +12% Speed` [cap `1.36×`], `+15%` Damage Taken [cap `1.60×`], or weapon sacrifice when ≥ 2 weapons) for `+3–4 Lv` Weapons, `+3 Ranks` Items, `+25%` Might, or `+28% Might & +12% Crit`.
+
+---
+
+*For session-by-session history see [CHANGELOG.md](CHANGELOG.md); for agent rules see [AGENTS.md](AGENTS.md).*

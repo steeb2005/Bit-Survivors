@@ -78,7 +78,7 @@ func open(mode: String) -> void:
 	if mode == "blood_altar":
 		_title_lbl.text = "BLOOD ALTAR"
 		_title_lbl.label_settings.font_color = UiText.COL_RED
-		_sub_lbl.text = "Trade your gear or lifeblood for greater-level power."
+		_sub_lbl.text = "Accept a permanent Blood Scar or sacrifice gear for greater power."
 		_cards = _build_blood_cards()
 	else:
 		_title_lbl.text = "GREED OBELISK"
@@ -226,16 +226,14 @@ func _roll_greed_curse() -> Dictionary:
 
 
 # ---------------------------------------------------------------------------
-# Blood Altar card builder: Greater Weapon/Item for Gear Trade or Big HP Cost
+# Blood Altar card builder: Greater Weapon/Item for Permanent Scars or Gear Trade
 # ---------------------------------------------------------------------------
 func _build_blood_cards() -> Array:
 	var out: Array = []
 	var owned_weapons: Array = G.weapons.keys()
-	var owned_passives: Array = G.passives.keys()
 
-	# Card 1: Trade an owned Weapon (if >= 2 weapons) for a Greater-Level Weapon (+4 Lv or New Lv 4)
-	# Falls back to 50% HP tribute if player only has 1 weapon.
-	if owned_weapons.size() >= 2:
+	# Card 1 (Minor Permanent Scar or Weapon Trade): +3 Lv Weapon or +3 Ranks Item
+	if owned_weapons.size() >= 2 and randf() < 0.45:
 		var sac_w: String = str(owned_weapons[randi() % owned_weapons.size()])
 		var sac_lv := int(G.weapons[sac_w])
 		var target_w := _pick_other_weapon(sac_w)
@@ -256,46 +254,42 @@ func _build_blood_cards() -> Array:
 			"cost_text": "SACRIFICE: Lose %s (Lv %d)" % [sname, sac_lv],
 		})
 	else:
-		out.append(_make_blood_hp_card(0.50, "weapon", 4))
+		# Minor permanent scar: -20% Magnet or -8% Move Speed (respects 85% speed floor)
+		var use_spd := G.blood_speed_mult > 0.86 and randf() < 0.5
+		if use_spd:
+			out.append(_make_blood_scar_card("scar_speed", 0.08, "PERMANENT: -8% Move Speed", "weapon", 3))
+		else:
+			out.append(_make_blood_scar_card("scar_magnet", 0.20, "PERMANENT: -20% Pickup Magnet", "passive", 3))
 
-	# Card 2: Trade an owned Passive (if >= 1 passive) for a Greater-Level Item (+3 Ranks) or Weapon (+3 Lv)
-	# Falls back to 40% HP tribute if player has no passives yet.
-	if not owned_passives.is_empty():
-		var sac_p: String = str(owned_passives[randi() % owned_passives.size()])
-		var sac_rk := int(G.passives[sac_p])
-		var target_p := _pick_other_passive(sac_p)
-		var is_new := not G.passives.has(target_p)
-		var gain_amt := maxi(3, sac_rk + 2) if is_new else 3
-		var tname := str(DB.PASSIVES[target_p]["name"])
-		var sname := str(DB.PASSIVES[sac_p]["name"])
-		out.append({
-			"mode": "blood",
-			"reward_kind": "passive",
-			"reward_id": target_p,
-			"amount": gain_amt,
-			"title": tname,
-			"gain_tag": ("GREATER ITEM (RANK %d)" % gain_amt) if is_new else ("GREATER ITEM (+%d RANKS)" % gain_amt),
-			"gain_desc": ("Claim a Rank %d %s." % [gain_amt, tname]) if is_new else ("Surge %s by +%d Ranks." % [tname, gain_amt]),
-			"cost_kind": "passive",
-			"cost_id": sac_p,
-			"cost_text": "SACRIFICE: Lose %s (Rank %d)" % [sname, sac_rk],
-		})
+	# Card 2 (Major Permanent Scar): -18% Max HP or +12% Enemy Speed -> +4 Lv Weapon or +25% Might
+	if randf() < 0.55:
+		out.append(_make_blood_scar_card("scar_max_hp", 0.18, "PERMANENT: -18% Max HP", "weapon", 4))
 	else:
-		out.append(_make_blood_hp_card(0.40, "passive", 3))
+		out.append(_make_blood_scar_card("scar_enemy_spd", 0.12, "PERMANENT: Enemies +12% Speed", "might", 25))
 
-	# Card 3: Big Health Tribute (45% current HP) for Greater Power (+3 Lv Weapon or +22% Permanent Might)
-	if randf() < 0.5:
-		out.append(_make_blood_hp_card(0.45, "weapon", 3))
+	# Card 3 (Glass-Cannon Pact): +15% Damage Taken -> +28% Might & +12% Crit
+	if G.blood_dmg_taken_mult < 1.50:
+		out.append(_make_blood_scar_card("scar_dmg_taken", 0.15, "PERMANENT: +15% Damage Taken", "might_crit", 28))
 	else:
-		out.append(_make_blood_hp_card(0.45, "might", 22))
+		out.append(_make_blood_scar_card("scar_max_hp", 0.22, "PERMANENT: -22% Max HP", "might_crit", 28))
 
 	return out
 
 
-func _make_blood_hp_card(hp_ratio: float, reward_kind: String, amt: int) -> Dictionary:
-	var cur_hp: float = main.player.hp if (main != null and main.player != null) else 100.0
-	var hp_loss := int(floorf(cur_hp * hp_ratio))
-	var pct := int(round(hp_ratio * 100.0))
+func _make_blood_scar_card(cost_kind: String, cost_val: float, cost_text: String, reward_kind: String, amt: int) -> Dictionary:
+	if reward_kind == "might_crit":
+		return {
+			"mode": "blood",
+			"reward_kind": "might_crit",
+			"reward_id": "might",
+			"amount": amt,
+			"title": "Glass Cannon",
+			"gain_tag": "+%d%% MIGHT & +12%% CRIT" % amt,
+			"gain_desc": "Permanently gain +%d%% Might and +12%% Crit chance." % amt,
+			"cost_kind": cost_kind,
+			"cost_val": cost_val,
+			"cost_text": cost_text,
+		}
 	if reward_kind == "might":
 		return {
 			"mode": "blood",
@@ -305,9 +299,9 @@ func _make_blood_hp_card(hp_ratio: float, reward_kind: String, amt: int) -> Dict
 			"title": "Blood Might",
 			"gain_tag": "+%d%% PERMANENT MIGHT" % amt,
 			"gain_desc": "Permanently empower all damage by +%d%%." % amt,
-			"cost_kind": "hp",
-			"cost_ratio": hp_ratio,
-			"cost_text": "BLOOD PRICE: -%d%% Current HP (-%d HP)" % [pct, hp_loss],
+			"cost_kind": cost_kind,
+			"cost_val": cost_val,
+			"cost_text": cost_text,
 		}
 	if reward_kind == "passive":
 		var pid := _pick_other_passive("")
@@ -321,9 +315,9 @@ func _make_blood_hp_card(hp_ratio: float, reward_kind: String, amt: int) -> Dict
 			"title": pname,
 			"gain_tag": ("GREATER ITEM (RANK %d)" % amt) if is_new else ("GREATER ITEM (+%d RANKS)" % amt),
 			"gain_desc": ("Claim a Rank %d %s." % [amt, pname]) if is_new else ("Surge %s by +%d Ranks." % [pname, amt]),
-			"cost_kind": "hp",
-			"cost_ratio": hp_ratio,
-			"cost_text": "BLOOD PRICE: -%d%% Current HP (-%d HP)" % [pct, hp_loss],
+			"cost_kind": cost_kind,
+			"cost_val": cost_val,
+			"cost_text": cost_text,
 		}
 	var wid := _pick_other_weapon("")
 	var wname := str(DB.WEAPONS[wid]["name"])
@@ -336,9 +330,9 @@ func _make_blood_hp_card(hp_ratio: float, reward_kind: String, amt: int) -> Dict
 		"title": wname,
 		"gain_tag": ("GREATER WEAPON (LV %d)" % amt) if is_new_w else ("GREATER WEAPON (+%d LV)" % amt),
 		"gain_desc": ("Forge a Lv %d %s." % [amt, wname]) if is_new_w else ("Surge %s by +%d Levels." % [wname, amt]),
-		"cost_kind": "hp",
-		"cost_ratio": hp_ratio,
-		"cost_text": "BLOOD PRICE: -%d%% Current HP (-%d HP)" % [pct, hp_loss],
+		"cost_kind": cost_kind,
+		"cost_val": cost_val,
+		"cost_text": cost_text,
 	}
 
 
@@ -411,7 +405,7 @@ func _make_card(c: Dictionary, index: int) -> PanelContainer:
 	var rid := str(c.get("reward_id", ""))
 	if rkind == "weapon":
 		icon.texture = SpriteLib.weapon_icon(rid)
-	elif rkind == "passive" or rkind == "might":
+	elif rkind == "passive" or rkind == "might" or rkind == "might_crit":
 		icon.texture = SpriteLib.passive_icon(rid)
 	else:
 		icon.texture = SpriteLib.shrine_texture("greed_obelisk")

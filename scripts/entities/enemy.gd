@@ -482,7 +482,7 @@ func _physics_process(delta: float) -> void:
 			return
 		_sep_t = SEP_INTERVAL if dist < SEP_FAR_DIST else SEP_INTERVAL_FAR
 		_update_separation()
-	global_position += (dir * speed * eff_slow * frenzy_mult * G.curse_enemy_spd_mult + _kb + _sep_vec) * delta
+	global_position += (dir * speed * eff_slow * frenzy_mult * G.curse_enemy_spd_mult * G.blood_enemy_spd_mult + _kb + _sep_vec) * delta
 	_kb = _kb.move_toward(Vector2.ZERO, 580.0 * delta)
 	# Contact damage.
 	_contact_cd -= delta

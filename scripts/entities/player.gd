@@ -100,7 +100,7 @@ func apply_slow(mult: float, dur: float) -> void:
 func take_damage(amount: float, _from_pos: Vector2) -> void:
 	if not alive or invuln > 0.0 or invulnerable_god:
 		return
-	var dmg := maxf(1.0, amount - float(G.stats.get("armor", 0)))
+	var dmg := maxf(1.0, (amount - float(G.stats.get("armor", 0))) * G.blood_dmg_taken_mult)
 	hp -= dmg
 	invuln = 0.18
 	DamageNumber.spawn(main.dmg_layer if main != null else null, global_position + Vector2(0, -16), "-" + str(int(dmg)), DamageNumber.COLOR_PLAYER, 10)
@@ -111,6 +111,25 @@ func take_damage(amount: float, _from_pos: Vector2) -> void:
 	tw.tween_property(self, "modulate", Color(1, 1, 1), 0.25)
 	if hp <= 0.0:
 		die()
+
+
+## Non-lethal HP sacrifice (e.g., Blood Altar). Updates the HP bar, spawns a
+## red damage number, plays hurt SFX, and flashes crimson.
+func sacrifice_hp(ratio: float) -> int:
+	if not alive:
+		return 0
+	var cost := floorf(hp * clampf(ratio, 0.0, 0.99))
+	var new_hp := maxf(1.0, hp - cost)
+	var paid := int(round(hp - new_hp))
+	hp = new_hp
+	queue_redraw()
+	if paid > 0:
+		DamageNumber.spawn(main.dmg_layer if main != null else null, global_position + Vector2(0, -16), "-" + str(paid), DamageNumber.COLOR_PLAYER, 11)
+		Sfx.play("hurt", -4.0)
+		var tw := create_tween()
+		modulate = Color(1.6, 0.45, 0.45)
+		tw.tween_property(self, "modulate", Color(1, 1, 1), 0.28)
+	return paid
 
 
 func heal(amount: float, show_fx := true) -> void:
