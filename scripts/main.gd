@@ -21,6 +21,10 @@ var gems: Array = []
 var breakables: Array = []
 var active_boss: Boss = null
 var active_shrine: Node2D = null
+var active_monoliths: Array = []
+var active_portal: Node2D = null
+var _gauntlet_boss_idx := 0
+var _transitioning_stage := false
 var weapon_nodes: Dictionary = {}   # id -> Weapon
 var _greed_pack_seq := 0
 var _greed_packs: Dictionary = {}   # pack_id -> remaining elites
@@ -41,6 +45,7 @@ var _bomb_buf: Array = []
 
 const CheatMenuScript = preload("res://scripts/ui/cheat_menu.gd")
 const WorldShrineScript = preload("res://scripts/entities/world_shrine.gd")
+const MonolithScript = preload("res://scripts/entities/monolith.gd")
 const ForgeMenuScript = preload("res://scripts/ui/forge_menu.gd")
 const ShrineMenuScript = preload("res://scripts/ui/shrine_menu.gd")
 
@@ -151,6 +156,8 @@ func _ready() -> void:
 	SpriteLib.prewarm_shrines()
 	hud.refresh_loadout()
 	Sfx.music_for_map(G.current_map_id())
+	if G.is_gauntlet():
+		_start_gauntlet_stage(true)
 
 
 func _physics_process(delta: float) -> void:
@@ -260,7 +267,7 @@ func spawn_enemy(id: String, pos: Vector2, is_elite := false, warmup := 0.0, sca
 ## too, so a ring of Mummies in the late game is as tough as the Mummies
 ## that walk in from the edge.
 func current_section_scale() -> Dictionary:
-	return DB.section_scale(DB.section_for_minute(float(G.run_time) / 60.0, G.current_map_id()))
+	return DB.section_scale(DB.section_for_minute(G.effective_run_minute(), G.current_map_id()))
 
 
 func spawn_event_ring(id: String, count: int) -> void:
@@ -395,7 +402,7 @@ func is_blood_moon() -> bool:
 
 func spawn_event_elite_wave(count: int) -> void:
 	hud.banner(L.t("banner.elite_wave"), UiText.COL_RED)
-	var section: Dictionary = DB.section_for_minute(float(G.run_time) / 60.0, G.current_map_id())
+	var section: Dictionary = DB.section_for_minute(G.effective_run_minute(), G.current_map_id())
 	var dedicated: Array = section.get("dedicated_elites", [])
 	var pool: Array = DB.section_roster(section)
 	var scale: Dictionary = DB.section_scale(section)
@@ -455,6 +462,15 @@ func on_boss_died(b: Boss) -> void:
 	spawn_pickup("coin_bag", 0, pos + Vector2(-10, 6))
 	if G.endless:
 		spawn_pickup("coin_bag", 0, pos + Vector2(0, -10))
+	if G.is_gauntlet() and not G.endless:
+		G.gauntlet_monoliths_cleared += 1
+		if hud != null:
+			hud.update_gauntlet_status()
+		if G.gauntlet_monoliths_cleared >= DB.MONOLITH_COUNT and G.has_next_gauntlet_map():
+			spawn_gauntlet_portal(pos)
+			return
+		elif G.gauntlet_monoliths_cleared < DB.MONOLITH_COUNT:
+			_spawn_next_gauntlet_monolith()
 	hud.banner(L.t("banner.boss_slain"), UiText.COL_GOLD)
 
 
@@ -914,6 +930,125 @@ func spawn_shrine(shrine_id := "", pos := Vector2.INF, replace_existing := false
 func clear_shrine(shrine: Node2D) -> void:
 	if active_shrine == shrine:
 		active_shrine = null
+
+
+# ---------------------------------------------------------------------------
+# Gauntlet Mode — Monoliths, Rift Portal & Sectioned Map Transitions
+# ---------------------------------------------------------------------------
+func _start_gauntlet_stage(is_initial := false) -> void:
+	_gauntlet_boss_idx = 0
+	_spawn_next_gauntlet_monolith()
+	if hud != null:
+		hud.update_gauntlet_status()
+		var map_name := str(DB.MAPS.get(G.current_map_id(), {}).get("name", G.current_map_id())).to_upper()
+		hud.banner(map_name, UiText.COL_GOLD)
+	if not is_initial and player != null and is_instance_valid(player):
+		Fx.shockwave(fx_layer, player.global_position, 90.0, Color(0.30, 0.92, 1.0), 0.45)
+		Fx.sparkle(fx_layer, player.global_position, 1.5)
+
+
+func _spawn_next_gauntlet_monolith() -> void:
+	for m in active_monoliths:
+		if is_instance_valid(m):
+			m.queue_free()
+	active_monoliths.clear()
+	var origin := player.global_position if player != null else Vector2.ZERO
+	var ang := randf() * TAU
+	var dist := randf_range(DB.MONOLITH_SPAWN_MIN_DIST, DB.MONOLITH_SPAWN_MAX_DIST)
+	var pos := origin + Vector2.from_angle(ang) * dist
+	var m: Node2D = MonolithScript.new()
+	m.name = "Monolith_%d" % (G.gauntlet_monoliths_cleared + 1)
+	world.add_child(m)
+	m.setup(self, "monolith", pos)
+	active_monoliths.append(m)
+
+
+func on_monolith_activated(m: Node2D) -> void:
+	active_monoliths.erase(m)
+	var sched := DB.boss_schedule_for_map(G.current_map_id())
+	if sched.is_empty():
+		return
+	var idx := mini(_gauntlet_boss_idx, sched.size() - 1)
+	var boss_id := str(sched[idx]["id"])
+	_gauntlet_boss_idx += 1
+	spawn_boss(boss_id, 260.0)
+
+
+func spawn_gauntlet_portal(pos: Vector2) -> void:
+	if active_portal != null and is_instance_valid(active_portal):
+		active_portal.queue_free()
+	var portal: Node2D = MonolithScript.new()
+	portal.name = "RiftPortal"
+	world.add_child(portal)
+	portal.setup(self, "portal", pos)
+	active_portal = portal
+	var next_id := G.gauntlet_sequence[G.gauntlet_stage + 1] if G.has_next_gauntlet_map() else ""
+	var next_name := str(DB.MAPS.get(next_id, {}).get("name", next_id)).to_upper()
+	if hud != null:
+		hud.update_gauntlet_status()
+		hud.banner(L.f("banner.portal_open_fmt", [next_name]), Color(0.35, 0.92, 1.0))
+	Sfx.play("levelup", -2.0)
+
+
+func on_portal_entered(p: Node2D) -> void:
+	if p == active_portal:
+		active_portal = null
+	advance_gauntlet_stage()
+
+
+func advance_gauntlet_stage() -> void:
+	if _transitioning_stage or not G.has_next_gauntlet_map():
+		return
+	_transitioning_stage = true
+	_clear_arena_for_transition()
+	G.advance_gauntlet_map()
+	if player != null and is_instance_valid(player):
+		player.global_position = Vector2.ZERO
+		player.heal(player.max_hp * 0.40)
+		player.invuln = maxf(player.invuln, 2.5)
+	if camera != null and is_instance_valid(camera):
+		camera.global_position = Vector2.ZERO
+		camera.reset_smoothing()
+	ground.setup(G.current_map_id(), player)
+	spawner.reset_for_map(G.current_map_id())
+	Sfx.music_for_map(G.current_map_id())
+	_start_gauntlet_stage(false)
+	_transitioning_stage = false
+
+
+func _clear_arena_for_transition() -> void:
+	while not enemies.is_empty():
+		release_enemy(enemies[enemies.size() - 1])
+	if active_boss != null and is_instance_valid(active_boss):
+		active_boss.queue_free()
+		active_boss = null
+		if hud != null:
+			hud.hide_boss()
+	if active_shrine != null and is_instance_valid(active_shrine):
+		active_shrine.queue_free()
+		active_shrine = null
+	for m in active_monoliths:
+		if is_instance_valid(m):
+			m.queue_free()
+	active_monoliths.clear()
+	if active_portal != null and is_instance_valid(active_portal):
+		active_portal.queue_free()
+		active_portal = null
+	for c in projectiles.get_children().duplicate():
+		if c is Projectile:
+			release_proj(c)
+		elif is_instance_valid(c):
+			c.queue_free()
+	for c in world.get_children().duplicate():
+		if c is PickupEnt:
+			if not c._pooled:
+				release_pickup(c)
+		elif c is BossHazard or c is GroundPool:
+			c.queue_free()
+	_greed_packs.clear()
+	grid.clear()
+	frozen_until = 0.0
+	blood_moon_until = 0.0
 
 
 func spawn_shrine_pressure_wave(center: Vector2, count: int, fast_swarm := false) -> void:

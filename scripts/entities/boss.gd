@@ -58,8 +58,13 @@ func setup(p_main: Node, boss_id: String, pos: Vector2) -> void:
 	dmg = float(data["dmg"])
 	radius = float(data.get("r", 12.0))
 	scale = Vector2.ONE * float(data.get("scale", 1.0))
-	is_final = bool(data.get("final", false)) and not G.endless
+	is_final = bool(data.get("final", false)) and not G.endless and (not G.is_gauntlet() or G.is_gauntlet_final_stage())
 	_enrage_at = float(data.get("enrage", 120.0))
+	if G.is_gauntlet() and G.gauntlet_stage > 0 and not G.endless:
+		var st := float(G.gauntlet_stage)
+		hp *= (1.0 + 0.55 * st)
+		max_hp = hp
+		dmg *= (1.0 + 0.18 * st)
 	if G.endless and G.endless_loop > 0:
 		var lp := float(G.endless_loop)
 		hp *= pow(1.6, lp)

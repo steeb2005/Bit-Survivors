@@ -229,6 +229,29 @@ const MAPS := {
 ## Display order of the map-select screen.
 const MAP_ORDER := ["Grass", "Dungeon", "Snow", "Sand", "CrystalCaves"]
 
+## Sectioned progression for Gauntlet (Objective-Driven) mode:
+## Section 1: Grasslands <-> Sunken Dungeon (strictly random start between these two, clear both)
+## Section 2: Frozen Wastes <-> Scorched Sands (random start between these two, clear both)
+## Section 3 (Finale): Crystal Caves
+const GAUNTLET_SECTIONS := [
+	["Grass", "Dungeon"],
+	["Snow", "Sand"],
+	["CrystalCaves"],
+]
+
+const MONOLITH_COUNT := 3
+const MONOLITH_RADIUS := 42.0
+const MONOLITH_SPAWN_MIN_DIST := 1150.0
+const MONOLITH_SPAWN_MAX_DIST := 1500.0
+const PORTAL_RADIUS := 44.0
+
+
+static func gauntlet_section_of_map(map_id: String) -> int:
+	for i in GAUNTLET_SECTIONS.size():
+		if map_id in GAUNTLET_SECTIONS[i]:
+			return i + 1
+	return 1
+
 
 # ---------------------------------------------------------------------------
 # Enemies — 34 existing + 21 map-specific types, absolute stats.

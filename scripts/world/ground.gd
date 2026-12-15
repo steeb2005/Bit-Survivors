@@ -115,6 +115,7 @@ func setup(map_id: String, p_player: Node2D) -> void:
 		_decor_z = p_player.z_index
 	_filled.clear()
 	_has_last_chunk = false
+	clear()
 	_clear_all_decor()
 	_noise = FastNoiseLite.new()
 	_noise.seed = randi()

@@ -32,6 +32,10 @@ var weapon_start_time := {}# weapon id -> run_time when acquired
 var rerolls := 1
 var biome := "Grass"
 var map_id := ""             # map picked on the map-select screen ("" = none)
+var run_mode := "classic"    # "classic" or "gauntlet"
+var gauntlet_sequence: Array[String] = []
+var gauntlet_stage := 0
+var gauntlet_monoliths_cleared := 0
 var stats := {}            # computed final stats
 var bonus_max_hp := 0      # from Vitality level-up bonuses
 var shrine_might_bonus := 0.0 # from Blood Altar shrines
@@ -57,6 +61,9 @@ var best_endless_loop := 0
 var map_cleared := {}          # map_id -> true
 var map_best_time := {}        # map_id -> float
 var map_best_loop := {}        # map_id -> int
+var gauntlet_cleared := false
+var gauntlet_best_stage := 0
+var gauntlet_best_time := 0.0
 var bestiary := {}             # enemy_or_boss_id -> int kills
 var best_kills := 0
 var total_gold := 0
@@ -182,9 +189,15 @@ func new_run(p_hero: String) -> void:
 	curse_enemy_spd_until = 0.0
 	endless = false
 	endless_loop = 0
+	gauntlet_stage = 0
+	gauntlet_monoliths_cleared = 0
 	_gold_banked_run = 0
 	runs_played += 1
-	if map_id != "" and DB.MAPS.has(map_id):
+	if is_gauntlet():
+		gauntlet_sequence = build_gauntlet_sequence()
+		map_id = gauntlet_sequence[0]
+		biome = map_id
+	elif map_id != "" and DB.MAPS.has(map_id):
 		# A map was picked on the map-select screen: honour it.
 		biome = map_id
 	else:
@@ -224,6 +237,57 @@ func select_map(id: String) -> void:
 		biome = id
 
 
+func set_run_mode(mode: String) -> void:
+	run_mode = "gauntlet" if mode == "gauntlet" else "classic"
+
+
+func is_gauntlet() -> bool:
+	return run_mode == "gauntlet"
+
+
+func build_gauntlet_sequence() -> Array[String]:
+	var seq: Array[String] = []
+	for section in DB.GAUNTLET_SECTIONS:
+		var group: Array[String] = []
+		for m in section:
+			group.append(str(m))
+		group.shuffle()
+		for m in group:
+			seq.append(m)
+	return seq
+
+
+func gauntlet_section_number() -> int:
+	return DB.gauntlet_section_of_map(current_map_id())
+
+
+func is_gauntlet_final_stage() -> bool:
+	if not is_gauntlet():
+		return false
+	return gauntlet_sequence.is_empty() or gauntlet_stage >= gauntlet_sequence.size() - 1
+
+
+func has_next_gauntlet_map() -> bool:
+	return is_gauntlet() and gauntlet_stage + 1 < gauntlet_sequence.size()
+
+
+func advance_gauntlet_map() -> String:
+	if not has_next_gauntlet_map():
+		return current_map_id()
+	gauntlet_stage += 1
+	gauntlet_monoliths_cleared = 0
+	map_id = gauntlet_sequence[gauntlet_stage]
+	biome = map_id
+	return map_id
+
+
+func effective_run_minute() -> float:
+	var base := float(run_time) / 60.0
+	if is_gauntlet():
+		return maxf(base, float(gauntlet_stage) * 3.0)
+	return base
+
+
 func _recalc_rerolls() -> void:
 	rerolls = 1 + int(passives.get("luck", 0) / 2.0)
 
@@ -239,11 +303,18 @@ func end_run(win: bool) -> void:
 		return
 	run_active = false
 	var mid := current_map_id()
-	if win and not mid.is_empty():
+	if is_gauntlet():
+		var reached := gauntlet_stage + 1
+		gauntlet_best_stage = maxi(gauntlet_best_stage, reached)
+		if win:
+			gauntlet_cleared = true
+			if gauntlet_best_time <= 0.0 or run_time < gauntlet_best_time:
+				gauntlet_best_time = run_time
+	elif win and not mid.is_empty():
 		map_cleared[mid] = true
 	if run_time > best_time:
 		best_time = run_time
-	if not mid.is_empty() and run_time > float(map_best_time.get(mid, 0.0)):
+	if not is_gauntlet() and not mid.is_empty() and run_time > float(map_best_time.get(mid, 0.0)):
 		map_best_time[mid] = run_time
 	if endless:
 		if run_time > best_endless_time:
@@ -529,6 +600,9 @@ func _save() -> void:
 	cfg.set_value("meta", "map_cleared", map_cleared)
 	cfg.set_value("meta", "map_best_time", map_best_time)
 	cfg.set_value("meta", "map_best_loop", map_best_loop)
+	cfg.set_value("meta", "gauntlet_cleared", gauntlet_cleared)
+	cfg.set_value("meta", "gauntlet_best_stage", gauntlet_best_stage)
+	cfg.set_value("meta", "gauntlet_best_time", gauntlet_best_time)
 	cfg.set_value("meta", "bestiary", bestiary)
 	cfg.set_value("meta", "best_kills", best_kills)
 	cfg.set_value("meta", "total_gold", total_gold)
@@ -583,6 +657,9 @@ func _load_save() -> void:
 	var loaded_ml = cfg.get_value("meta", "map_best_loop", {})
 	if loaded_ml is Dictionary:
 		map_best_loop = loaded_ml
+	gauntlet_cleared = bool(cfg.get_value("meta", "gauntlet_cleared", false))
+	gauntlet_best_stage = int(cfg.get_value("meta", "gauntlet_best_stage", 0))
+	gauntlet_best_time = float(cfg.get_value("meta", "gauntlet_best_time", 0.0))
 	var loaded_b = cfg.get_value("meta", "bestiary", {})
 	if loaded_b is Dictionary:
 		bestiary = loaded_b

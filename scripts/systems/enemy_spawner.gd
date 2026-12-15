@@ -58,11 +58,29 @@ func start_endless() -> void:
 	_final_phase_t = 10.0
 
 
+## Called on Gauntlet stage transitions to adopt the new map's roster & events
+## while keeping the run clock and player build intact.
+func reset_for_map(new_map_id: String) -> void:
+	_map_id = new_map_id
+	_events = DB.events_for_map(_map_id)
+	_sorted_bosses = DB.boss_schedule_for_map(_map_id).duplicate(true)
+	_event_idx = 0
+	var t := G.run_time
+	while _event_idx < _events.size() and float(_events[_event_idx]["t"]) < t:
+		_event_idx += 1
+	_boss_idx = 0
+	_section_id = ""
+	_wave_t = 1.2
+	_elite_t = 28.0
+	_rand_event_t = randf_range(40.0, 60.0)
+	_shrine_t = randf_range(55.0, 80.0)
+
+
 func _physics_process(delta: float) -> void:
 	if main == null or main.game_over or main.won:
 		return
 	var t := G.run_time
-	var minute := t / 60.0
+	var minute := G.effective_run_minute()
 	var section: Dictionary = DB.section_for_minute(minute, _map_id)
 
 	# Era change: adopt the new roster, give the player a short breather and
@@ -109,8 +127,9 @@ func _physics_process(delta: float) -> void:
 			_shrine_t = randf_range(105.0, 135.0)
 
 	# Boss schedule (waits if a boss is still alive).
+	# In Gauntlet mode, bosses are awakened exclusively by touching Monoliths.
 	if not G.endless:
-		if _boss_idx < _sorted_bosses.size() and t >= float(_sorted_bosses[_boss_idx]["t"]) and main.active_boss == null:
+		if not G.is_gauntlet() and _boss_idx < _sorted_bosses.size() and t >= float(_sorted_bosses[_boss_idx]["t"]) and main.active_boss == null:
 			main.spawn_boss(str(_sorted_bosses[_boss_idx]["id"]))
 			_boss_idx += 1
 	else:

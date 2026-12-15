@@ -35,6 +35,16 @@ const STRINGS := {
 	"map.uncleared": "Not cleared",
 	"map.best_fmt": "Best %s",
 	"map.loop_fmt": "L%d",
+	"map.mode_classic": "CLASSIC SURVIVAL",
+	"map.mode_gauntlet": "GAUNTLET HUNT",
+	"map.gauntlet_subtitle": "Sec I: Grass / Dungeon → Sec II: Snow / Sand → Finale: Crystal Caves (3 Monoliths each)",
+	"map.gauntlet_sec1": "SECTION I · START",
+	"map.gauntlet_sec2": "SECTION II",
+	"map.gauntlet_sec3": "FINALE",
+	"map.gauntlet_cleared_fmt": "★ GAUNTLET CLEARED · Best %s",
+	"map.gauntlet_best_stage_fmt": "Gauntlet Best: Map %d/5",
+	"gauntlet.section_fmt": "SECTION %d",
+	"gauntlet.finale": "FINALE",
 
 	# --- Bestiary ---
 	"bestiary.title": "CODEX",
@@ -59,6 +69,10 @@ const STRINGS := {
 	"hud.shrine_altar": "ALTAR",
 	"hud.shrine_obelisk": "OBELISK",
 	"hud.shrine_forge": "FORGE",
+	"hud.monolith": "MONOLITH",
+	"hud.portal": "PORTAL",
+	"hud.gauntlet_fmt": "%s · MONOLITHS %d/%d",
+	"hud.gauntlet_portal_fmt": "%s · ENTER PORTAL",
 	"hud.endless_fmt": "ENDLESS · LOOP %d",
 
 	# --- Level-up menu ---
@@ -160,6 +174,8 @@ const STRINGS := {
 	"banner.blood_moon": "THE BLOOD MOON RISES!",
 	"banner.boss_approaches_fmt": "%s APPROACHES!",
 	"banner.boss_slain": "BOSS SLAIN!",
+	"banner.gauntlet_stage_fmt": "%s · %s — AWAKEN 3 MONOLITHS!",
+	"banner.portal_open_fmt": "RIFT PORTAL OPENED! ENTER FOR %s!",
 	"banner.boss_enraged_fmt": "%s IS ENRAGED!",
 	"banner.win_fmt": "%s IS SLAIN!",
 	"banner.endless_start": "ENDLESS MODE — LOOP 1! (1.5× GOLD)",

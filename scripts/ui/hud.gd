@@ -15,6 +15,8 @@ var _xp_label: Label
 var _timer_label: Label
 var _endless_chip: Control
 var _endless_label: Label
+var _gauntlet_chip: Control
+var _gauntlet_label: Label
 var _gold_label: Label
 var _kills_label: Label
 var _weapons_box: HBoxContainer
@@ -107,6 +109,16 @@ func _ready() -> void:
 	_endless_chip.visible = false
 	add_child(_endless_chip)
 	_endless_label = _endless_chip.get_node("Text") as Label
+
+	_gauntlet_chip = UiKit.chip("", 13, Color(0.96, 0.55, 0.72))
+	_gauntlet_chip.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_gauntlet_chip.offset_top = 56
+	_gauntlet_chip.offset_left = -180
+	_gauntlet_chip.offset_right = 180
+	_gauntlet_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gauntlet_chip.visible = false
+	add_child(_gauntlet_chip)
+	_gauntlet_label = _gauntlet_chip.get_node("Text") as Label
 
 	# --- Top-right stat chips (dark pill panels) ---
 	var stats_box := VBoxContainer.new()
@@ -254,6 +266,7 @@ func _ready() -> void:
 	_on_xp_changed(G.xp, G.xp_needed)
 	_on_gold_changed()
 	_on_kills_changed()
+	update_gauntlet_status()
 
 
 ## Centered announcement: dark ornament panel that hugs the label's size.
@@ -347,6 +360,16 @@ func _update_indicators() -> void:
 			var bsp: Vector2 = (main.active_boss.global_position - cam_pos) * cam_zoom + half
 			if not bounds.has_point(bsp):
 				_indicators.targets.append({"pos": bsp, "color": UiText.COL_RED, "label": L.t("hud.boss"), "scale": 1.85})
+		if main.active_portal != null and is_instance_valid(main.active_portal) and main.active_portal.active:
+			var rps: Vector2 = (main.active_portal.global_position - cam_pos) * cam_zoom + half
+			if not bounds.has_point(rps):
+				_indicators.targets.append({"pos": rps, "color": main.active_portal.indicator_color(), "label": main.active_portal.indicator_label(), "scale": 1.85})
+		elif main.active_boss == null:
+			for m in main.active_monoliths:
+				if m != null and is_instance_valid(m) and m.active:
+					var msp: Vector2 = (m.global_position - cam_pos) * cam_zoom + half
+					if not bounds.has_point(msp):
+						_indicators.targets.append({"pos": msp, "color": m.indicator_color(), "label": m.indicator_label(), "scale": 1.50})
 		if main.active_shrine != null and is_instance_valid(main.active_shrine) and main.active_shrine.active:
 			var ssp: Vector2 = (main.active_shrine.global_position - cam_pos) * cam_zoom + half
 			if not bounds.has_point(ssp):
@@ -371,6 +394,22 @@ func _on_gold_changed() -> void:
 
 func _on_kills_changed() -> void:
 	_kills_label.text = L.f("hud.kills_fmt", [G.kills])
+
+
+func update_gauntlet_status() -> void:
+	if _gauntlet_chip == null or _gauntlet_label == null:
+		return
+	if not G.is_gauntlet() or G.endless:
+		_gauntlet_chip.visible = false
+		return
+	_gauntlet_chip.visible = true
+	var map_name := str(DB.MAPS.get(G.current_map_id(), {}).get("name", G.current_map_id())).to_upper()
+	if main != null and main.active_portal != null and is_instance_valid(main.active_portal):
+		_gauntlet_label.text = L.f("hud.gauntlet_portal_fmt", [map_name])
+		_gauntlet_label.add_theme_color_override("font_color", Color(0.35, 0.92, 1.0))
+	else:
+		_gauntlet_label.text = L.f("hud.gauntlet_fmt", [map_name, G.gauntlet_monoliths_cleared, DB.MONOLITH_COUNT])
+		_gauntlet_label.add_theme_color_override("font_color", Color(0.96, 0.55, 0.72))
 
 
 func refresh_loadout() -> void:
@@ -534,5 +573,7 @@ func set_endless_loop(loop: int) -> void:
 	if _endless_chip == null:
 		return
 	_endless_chip.visible = loop > 0
+	if loop > 0 and _gauntlet_chip != null:
+		_gauntlet_chip.visible = false
 	if loop > 0 and _endless_label != null:
 		_endless_label.text = L.f("hud.endless_fmt", [loop])

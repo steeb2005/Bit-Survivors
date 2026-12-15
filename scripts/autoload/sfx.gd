@@ -99,7 +99,7 @@ func play(sfx_name: String, volume_db := 0.0, pitch_jitter := 0.06) -> void:
 	var p: AudioStreamPlayer = _players[_next]
 	_next = (_next + 1) % POOL_SIZE
 	p.stream = _streams[sfx_name]
-	p.volume_db = volume_db + linear_to_db(G.sfx_vol)
+	p.volume_db = -8.0 + volume_db + linear_to_db(G.sfx_vol)
 	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
 	p.play()
 
