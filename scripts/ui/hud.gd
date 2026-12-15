@@ -403,12 +403,11 @@ func update_gauntlet_status() -> void:
 		_gauntlet_chip.visible = false
 		return
 	_gauntlet_chip.visible = true
-	var map_name := str(DB.MAPS.get(G.current_map_id(), {}).get("name", G.current_map_id())).to_upper()
 	if main != null and main.active_portal != null and is_instance_valid(main.active_portal):
-		_gauntlet_label.text = L.f("hud.gauntlet_portal_fmt", [map_name])
+		_gauntlet_label.text = L.t("hud.gauntlet_portal")
 		_gauntlet_label.add_theme_color_override("font_color", Color(0.35, 0.92, 1.0))
 	else:
-		_gauntlet_label.text = L.f("hud.gauntlet_fmt", [map_name, G.gauntlet_monoliths_cleared, DB.MONOLITH_COUNT])
+		_gauntlet_label.text = L.f("hud.gauntlet_fmt", [G.gauntlet_monoliths_cleared, DB.MONOLITH_COUNT])
 		_gauntlet_label.add_theme_color_override("font_color", Color(0.96, 0.55, 0.72))
 
 

@@ -71,8 +71,8 @@ const STRINGS := {
 	"hud.shrine_forge": "FORGE",
 	"hud.monolith": "MONOLITH",
 	"hud.portal": "PORTAL",
-	"hud.gauntlet_fmt": "%s · MONOLITHS %d/%d",
-	"hud.gauntlet_portal_fmt": "%s · ENTER PORTAL",
+	"hud.gauntlet_fmt": "MONOLITHS %d/%d",
+	"hud.gauntlet_portal": "ENTER PORTAL",
 	"hud.endless_fmt": "ENDLESS · LOOP %d",
 
 	# --- Level-up menu ---
