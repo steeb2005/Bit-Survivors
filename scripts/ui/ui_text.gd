@@ -1,14 +1,14 @@
 class_name UiText
 ## Small helpers for a consistent dark pixel-ish UI built in code.
 
-const COL_TEXT := Color(0.92, 0.92, 0.95)
-const COL_DIM := Color(0.76, 0.76, 0.84)
-const COL_GOLD := Color(1.0, 0.82, 0.3)
-const COL_XP := Color(0.45, 0.68, 1.0)
-const COL_RED := Color(1.0, 0.35, 0.35)
-const COL_GREEN := Color(0.45, 0.95, 0.55)
-const COL_PANEL := Color(0.09, 0.08, 0.13, 0.96)
-const COL_PANEL_LIGHT := Color(0.16, 0.15, 0.22, 0.96)
+const COL_TEXT := Color(0.91, 0.93, 0.96)
+const COL_DIM := Color(0.64, 0.69, 0.78)
+const COL_GOLD := Color(0.89, 0.74, 0.42)
+const COL_XP := Color(0.42, 0.68, 0.96)
+const COL_RED := Color(0.92, 0.28, 0.34)
+const COL_GREEN := Color(0.45, 0.88, 0.56)
+const COL_PANEL := Color(0.06, 0.07, 0.11, 0.96)
+const COL_PANEL_LIGHT := Color(0.11, 0.13, 0.19, 0.96)
 
 
 static func label(text: String, size: int, col := COL_TEXT, outline := 0) -> Label:

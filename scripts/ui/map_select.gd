@@ -6,10 +6,18 @@ extends Control
 ## Sits between the title screen (hero select) and the run itself, so the
 ## flow reads: Title -> Hero -> Map -> Run.
 
+const HERO_ORDER := ["Knight", "Wizard", "Ranger", "Cleric"]
+const UiTooltipScript = preload("res://scripts/ui/ui_tooltip.gd")
+const LiveTitleBackdropScript = preload("res://scripts/ui/live_title_backdrop.gd")
+
 var _selected := 0
+var _hero_idx := 0
 var _mode := "classic"          # "classic" or "gauntlet"
 var _cards: Dictionary = {}     # map id -> UiKit.PatchPanel
+var _hero_cards: Dictionary = {} # hero_id -> UiKit.PatchPanel
 var _hero_label: Label
+var _tooltip: Control
+var _live_bg: Control
 var _classic_btn: Button
 var _gauntlet_btn: Button
 
@@ -37,7 +45,7 @@ func _ready() -> void:
 	add_child(v)
 	# Header.
 	v.add_child(UiKit.flourish("flourish_light"))
-	v.add_child(UiText.label(L.t("map.title"), 50, UiText.COL_GOLD, 7))
+	v.add_child(UiText.label(L.t("map.title"), 48, Color(0.90, 0.94, 0.98), 7))
 	# Mode toggle: Classic Survival vs Gauntlet Hunt.
 	var mode_row := HBoxContainer.new()
 	mode_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -62,8 +70,17 @@ func _ready() -> void:
 		var card := _make_card(map_id, i)
 		cards.add_child(card)
 		_cards[map_id] = card
-	# Hero carried over from the title screen.
-	_hero_label = UiText.label(L.f("map.hero_fmt", [G.hero_id]), 17, UiText.COL_DIM, 0)
+	# Compact Hero Selector cards with visible pixel-art sprites & weapon icons.
+	var hero_row := HBoxContainer.new()
+	hero_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	hero_row.add_theme_constant_override("separation", 10)
+	v.add_child(hero_row)
+	for i in HERO_ORDER.size():
+		var hid: String = HERO_ORDER[i]
+		var hcard := _make_hero_card(hid, i)
+		hero_row.add_child(hcard)
+		_hero_cards[hid] = hcard
+	_hero_label = UiText.label("", 15, UiText.COL_DIM, 2)
 	v.add_child(_hero_label)
 	# Back / start.
 	var row := HBoxContainer.new()
@@ -78,28 +95,30 @@ func _ready() -> void:
 	start.custom_minimum_size = Vector2(240, 0)
 	start.pressed.connect(_start)
 	row.add_child(start)
+	_tooltip = UiTooltipScript.new()
+	add_child(_tooltip)
 	_mode = G.run_mode
+	_hero_idx = maxi(0, HERO_ORDER.find(G.hero_id))
+	_select_hero(_hero_idx, true)
 	_select(_initial_index(), true)
 	_refresh_mode()
 	# Still no music here: the chosen map's track starts with the run itself.
 	Sfx.stop_music()
 
 
-## Matches the title screen's moonlit citadel backdrop so both screens feel
-## like one cohesive menu.
+## Live in-engine pixel-art backdrop that pans across the selected map's real
+## biome tiles, props, and monsters (and cycles across biomes in Gauntlet mode).
 func _build_background() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color(0.05, 0.06, 0.08)
+	bg.color = Color(0.04, 0.05, 0.07)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.z_index = -20
+	bg.z_as_relative = false
 	add_child(bg)
-	var backdrop := TextureRect.new()
-	backdrop.texture = load("res://assets/sprites/ui/Title_Backdrop.png")
-	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(backdrop)
+	_live_bg = LiveTitleBackdropScript.new()
+	add_child(_live_bg)
 	var vignette := ColorRect.new()
-	vignette.color = Color(0.03, 0.04, 0.06, 0.32)
+	vignette.color = Color(0.03, 0.04, 0.07, 0.42)
 	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(vignette)
@@ -189,9 +208,87 @@ func _initial_index() -> int:
 	return i if i >= 0 else 0
 
 
+func _make_hero_card(hero_id: String, index: int) -> UiKit.PatchPanel:
+	var hdata: Dictionary = DB.HEROES[hero_id]
+	var w_id := str(hdata["weapon"])
+	var panel := UiKit.panel("frame_large", 1.25, 6)
+	panel.custom_minimum_size = Vector2(210, 62)
+	var btn := UiKit.overlay_button()
+	btn.pressed.connect(func() -> void: _select_hero(index))
+	btn.mouse_entered.connect(func() -> void:
+		panel.tint = Color(1.12, 1.12, 1.18)
+		if _tooltip != null:
+			_tooltip.show_weapon(w_id, 1, false)
+	)
+	btn.mouse_exited.connect(func() -> void:
+		_refresh_hero_cards()
+		if _tooltip != null:
+			_tooltip.hide_tip()
+	)
+	panel.add_child(btn)
+	var hbox := HBoxContainer.new()
+	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	hbox.add_theme_constant_override("separation", 8)
+	hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(hbox)
+	var sprite := TextureRect.new()
+	sprite.texture = SpriteLib.strip_first_frame(hdata["file"], DB.HERO_CELL, DB.HERO_CELL)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.custom_minimum_size = Vector2(36, 36)
+	sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hbox.add_child(sprite)
+	var info := VBoxContainer.new()
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.add_theme_constant_override("separation", 1)
+	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hbox.add_child(info)
+	var name_lbl := UiText.label(hero_id, 16, hdata["color"], 3)
+	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_child(name_lbl)
+	var w_row := HBoxContainer.new()
+	w_row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	w_row.add_theme_constant_override("separation", 4)
+	w_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_child(w_row)
+	var w_icon := TextureRect.new()
+	w_icon.texture = SpriteLib.weapon_icon(w_id)
+	w_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	w_icon.custom_minimum_size = Vector2(15, 15)
+	w_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	w_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	w_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	w_row.add_child(w_icon)
+	var w_lbl := UiText.label(str(DB.WEAPONS[w_id]["name"]), 13, UiText.COL_DIM, 2)
+	w_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	w_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	w_row.add_child(w_lbl)
+	return panel
+
+
+func _refresh_hero_cards() -> void:
+	for id in _hero_cards:
+		var hc: UiKit.PatchPanel = _hero_cards[id]
+		var is_sel: bool = (id == G.hero_id)
+		hc.tint = Color(1.16, 1.12, 1.16) if is_sel else Color(0.68, 0.70, 0.76)
+
+
+func _select_hero(index: int, silent := false) -> void:
+	_hero_idx = clampi(index, 0, HERO_ORDER.size() - 1)
+	G.hero_id = HERO_ORDER[_hero_idx]
+	_refresh_hero_cards()
+	_refresh_mode()
+	if not silent:
+		Sfx.play("click", -10.0)
+
+
 func _select(index: int, silent := false) -> void:
 	_selected = clampi(index, 0, DB.MAP_ORDER.size() - 1)
 	_refresh_cards()
+	if _live_bg != null and _mode == "classic" and not silent:
+		_live_bg.set_biome(DB.MAP_ORDER[_selected], true)
 	if not silent:
 		Sfx.play("click", -10.0)
 
@@ -205,12 +302,16 @@ func _set_mode(mode: String) -> void:
 
 func _refresh_mode() -> void:
 	var is_g := _mode == "gauntlet"
+	if _live_bg != null:
+		_live_bg.auto_cycle = is_g
+		if not is_g:
+			_live_bg.set_biome(DB.MAP_ORDER[_selected], true)
 	if _classic_btn != null:
 		_classic_btn.modulate = Color(0.68, 0.68, 0.74) if is_g else Color.WHITE
 	if _gauntlet_btn != null:
 		_gauntlet_btn.modulate = Color.WHITE if is_g else Color(0.68, 0.68, 0.74)
 	if _hero_label != null:
-		var hero_txt := L.f("map.hero_fmt", [G.hero_id])
+		var hero_txt := L.f("map.hero_fmt", [G.hero_id]) + "  ·  " + L.t("hero.bonus." + G.hero_id)
 		if is_g:
 			if G.gauntlet_cleared:
 				hero_txt += "  |  " + L.f("map.gauntlet_cleared_fmt", [DB.format_time(G.gauntlet_best_time)])
