@@ -10,7 +10,6 @@ var _selected := 0
 var _mode := "classic"          # "classic" or "gauntlet"
 var _cards: Dictionary = {}     # map id -> UiKit.PatchPanel
 var _hero_label: Label
-var _subtitle_label: Label
 var _classic_btn: Button
 var _gauntlet_btn: Button
 
@@ -39,8 +38,6 @@ func _ready() -> void:
 	# Header.
 	v.add_child(UiKit.flourish("flourish_light"))
 	v.add_child(UiText.label(L.t("map.title"), 50, UiText.COL_GOLD, 7))
-	_subtitle_label = UiText.label(L.t("map.subtitle"), 18, UiText.COL_DIM, 0)
-	v.add_child(_subtitle_label)
 	# Mode toggle: Classic Survival vs Gauntlet Hunt.
 	var mode_row := HBoxContainer.new()
 	mode_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -88,22 +85,23 @@ func _ready() -> void:
 	Sfx.stop_music()
 
 
-## Dark vignette + the dungeon floor tiled behind the cards, matching the
-## title screen so the two screens feel like one menu.
+## Matches the title screen's moonlit citadel backdrop so both screens feel
+## like one cohesive menu.
 func _build_background() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color(0.07, 0.06, 0.1)
+	bg.color = Color(0.05, 0.06, 0.08)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	var tiles := TextureRect.new()
-	tiles.texture = load(DB.SPRITES_DIR + "/Tiles/Tiles_Dungeon_16px.png")
-	tiles.stretch_mode = TextureRect.STRETCH_TILE
-	tiles.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	tiles.modulate = Color(0.5, 0.5, 0.62, 0.25)
-	add_child(tiles)
+	var backdrop := TextureRect.new()
+	backdrop.texture = load("res://assets/sprites/ui/Title_Backdrop.png")
+	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(backdrop)
 	var vignette := ColorRect.new()
-	vignette.color = Color(0.02, 0.01, 0.04, 0.45)
+	vignette.color = Color(0.03, 0.04, 0.06, 0.32)
 	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(vignette)
 
 
@@ -207,8 +205,6 @@ func _set_mode(mode: String) -> void:
 
 func _refresh_mode() -> void:
 	var is_g := _mode == "gauntlet"
-	if _subtitle_label != null:
-		_subtitle_label.text = L.t("map.gauntlet_subtitle") if is_g else L.t("map.subtitle")
 	if _classic_btn != null:
 		_classic_btn.modulate = Color(0.68, 0.68, 0.74) if is_g else Color.WHITE
 	if _gauntlet_btn != null:
