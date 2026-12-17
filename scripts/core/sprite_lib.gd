@@ -82,8 +82,9 @@ static func icon(index: int) -> AtlasTexture:
 	return at
 
 
-## Single 16x16 icon PNG (nearest-filtered by the project's canvas default).
-## Cached by path; returns null for an unknown/empty path.
+## Single texture PNG (nearest-filtered by the project's canvas default).
+## Cached by path (including missing paths as null so Web exports never re-probe
+## the virtual filesystem for absent emission/glow textures).
 static func icon_texture(path: String) -> Texture2D:
 	if path.is_empty():
 		return null
@@ -96,9 +97,17 @@ static func icon_texture(path: String) -> Texture2D:
 			var img := Image.load_from_file(abs_path)
 			if img != null and not img.is_empty():
 				tex = ImageTexture.create_from_image(img)
-	if tex != null:
-		_tex_cache[path] = tex
+	_tex_cache[path] = tex
 	return tex
+
+
+## Semantic alias for general cached textures (tiles, props, cave decals/glows).
+static func texture(path: String) -> Texture2D:
+	return icon_texture(path)
+
+
+static func is_texture_cached(path: String) -> bool:
+	return _tex_cache.has(path)
 
 
 ## Dedicated icon for a weapon id.

@@ -6,6 +6,7 @@ extends Node2D
 ##   "telegraph" — pulsing ground warning circle that bursts after `delay` (optional zone after)
 ##   "zone"      — short-lived damaging/slowing ground patch
 ##   "ring"      — expanding shockwave ring
+##   "bone_hand" — ground fissure telegraph that erupts a skeletal hand from below
 
 var main: Node = null
 var kind := "orb"
@@ -39,6 +40,7 @@ var _tick_t := 0.25
 var _trail_t := 0.14
 var _redraw_t := 0.0
 var _hit_player := false
+var _erupted := false
 var _sprite: AnimatedSprite2D = null
 
 
@@ -138,6 +140,21 @@ func setup_ring(p_main: Node, pos: Vector2, p_max_r: float, p_speed: float, p_dm
 	queue_redraw()
 
 
+func setup_bone_hand(p_main: Node, pos: Vector2, p_delay: float, p_dmg: float, p_r := 22.0) -> void:
+	main = p_main
+	kind = "bone_hand"
+	position = pos
+	delay = p_delay
+	damage = p_dmg
+	radius = p_r
+	color = Color(1.0, 0.48, 0.18)
+	slow_mult = 0.55
+	slow_dur = 0.65
+	lifetime = p_delay + 0.68
+	z_index = 2
+	queue_redraw()
+
+
 func _physics_process(delta: float) -> void:
 	if main == null or main.game_over or main.won:
 		queue_free()
@@ -158,6 +175,8 @@ func _physics_process(delta: float) -> void:
 			_tick_zone(delta, pl)
 		"ring":
 			_tick_ring(delta, pl)
+		"bone_hand":
+			_tick_bone_hand(delta, pl)
 
 
 func _tick_orb(delta: float, pl: Player) -> void:
@@ -286,6 +305,45 @@ func _tick_ring(delta: float, pl: Player) -> void:
 		queue_free()
 
 
+func _tick_bone_hand(delta: float, pl: Player) -> void:
+	if not _erupted:
+		_redraw_t -= delta
+		if _redraw_t <= 0.0:
+			_redraw_t = 0.05
+			queue_redraw()
+		if _age < delay:
+			return
+		# Erupt skeletal hand straight up from the bottom!
+		_erupted = true
+		var meta: Array = DB.PROJ_SHEETS["bone_hand"]
+		_sprite = AnimatedSprite2D.new()
+		_sprite.sprite_frames = SpriteLib.strip_frames("bone_hand", meta[0], meta[1], meta[2], meta[3], meta[4], false)
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_sprite.offset = Vector2(0.0, -13.0)
+		_sprite.scale = Vector2.ONE * 1.4
+		_sprite.flip_h = randf() < 0.5
+		add_child(_sprite)
+		_sprite.play("fx")
+		queue_redraw()
+		if erupt_fx:
+			Fx.poof(main.fx_layer, global_position, 0.85)
+		if erupt_sfx:
+			Sfx.play("hit", -6.0, 0.14)
+		if global_position.distance_to(pl.global_position) <= radius + 5.0 and pl.invuln <= 0.0:
+			_hit_player = true
+			pl.take_damage(damage, global_position)
+			pl.apply_slow(slow_mult, slow_dur)
+		return
+	# Active grab window while the hand is fully raised (~0.24s after eruption).
+	if not _hit_player and _age <= delay + 0.28:
+		if global_position.distance_to(pl.global_position) <= radius + 4.0 and pl.invuln <= 0.0:
+			_hit_player = true
+			pl.take_damage(damage, global_position)
+			pl.apply_slow(slow_mult, slow_dur)
+	if _age >= lifetime:
+		queue_free()
+
+
 func _draw() -> void:
 	match kind:
 		"orb":
@@ -314,3 +372,15 @@ func _draw() -> void:
 			var fade := clampf(1.0 - radius / maxf(1.0, max_radius), 0.15, 1.0)
 			draw_arc(Vector2.ZERO, radius, 0.0, TAU, 36, Color(color.r, color.g, color.b, 0.85 * fade), 4.0)
 			draw_arc(Vector2.ZERO, radius, 0.0, TAU, 36, Color(1.0, 0.95, 0.85, 0.6 * fade), 1.5)
+		"bone_hand":
+			if _erupted:
+				return
+			var p := clampf(_age / maxf(0.05, delay), 0.0, 1.0)
+			draw_circle(Vector2.ZERO, radius, Color(0.18, 0.06, 0.10, 0.25 + 0.25 * p))
+			draw_arc(Vector2.ZERO, radius, 0.0, TAU, 18, Color(color.r, color.g, color.b, 0.85), 1.8)
+			draw_arc(Vector2.ZERO, radius * p, 0.0, TAU, 16, Color(0.95, 0.90, 0.78, 0.80), 1.5)
+			# Jagged floor crack line across the center before hand bursts out
+			var w := radius * 0.62 * (0.4 + 0.6 * p)
+			draw_line(Vector2(-w, 1.0), Vector2(-w * 0.3, -2.0), Color(0.95, 0.45, 0.16, 0.9), 1.6)
+			draw_line(Vector2(-w * 0.3, -2.0), Vector2(w * 0.35, 2.0), Color(1.0, 0.78, 0.30, 0.95), 1.6)
+			draw_line(Vector2(w * 0.35, 2.0), Vector2(w, -1.0), Color(0.95, 0.45, 0.16, 0.9), 1.6)

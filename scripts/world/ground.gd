@@ -13,6 +13,8 @@ extends TileMapLayer
 const CHUNK := 24          # tiles per chunk side
 const FILL_RADIUS := 2     # chunks filled around the player's chunk
 const CULL_RADIUS := FILL_RADIUS + 1  # chunks beyond this distance are unloaded
+const CHUNKS_PER_FRAME := 2           # max off-screen chunks generated per physics tick
+const CHUNK_FRAME_BUDGET_MSEC := 4    # time budget for incremental chunk streaming
 const DECOR_CHANCE := 0.032
 const PROPS_DIR := "res://assets/sprites/Props/"
 const BreakablePropScript = preload("res://scripts/entities/breakable_prop.gd")
@@ -81,10 +83,16 @@ const CAVE_ROCK_YAWS := {
 
 const CAVE_DECALS := ["speckles_established_00", "speckles_sparse_00"]
 
+static var _biome_tileset_cache: Dictionary = {}
+static var _trail_tileset_cache: Dictionary = {}
+static var _add_mat: CanvasItemMaterial = null
+
 var main: Node = null
 var _biome := "Grass"
 var _cave := false
 var _filled: Dictionary = {}
+var _pending_chunks: Array[Vector2i] = []
+var _pending_set: Dictionary = {}
 var _chunk_decor: Dictionary = {}   # Vector2i -> Array of decoration nodes
 var _chunk_breakables: Dictionary = {}  # Vector2i -> Array of BreakableProp
 var _last_chunk := Vector2i.ZERO
@@ -106,7 +114,7 @@ var decor_layer: Node2D = null
 var _decor_z := 2
 
 
-func setup(map_id: String, p_player: Node2D) -> void:
+func setup(map_id: String, p_player: Node2D, immediate := false) -> void:
 	_biome = map_id if DB.MAPS.has(map_id) else "Grass"
 	_cave = _biome == "CrystalCaves"
 	_player = p_player
@@ -114,6 +122,8 @@ func setup(map_id: String, p_player: Node2D) -> void:
 	if p_player != null:
 		_decor_z = p_player.z_index
 	_filled.clear()
+	_pending_chunks.clear()
+	_pending_set.clear()
 	_has_last_chunk = false
 	clear()
 	_clear_all_decor()
@@ -141,13 +151,18 @@ func setup(map_id: String, p_player: Node2D) -> void:
 	_build_trail_tileset()
 	# z -2 sits below the Aura overlay (-1) and World entities (0+).
 	z_index = -2
-	_update_chunks(true)
+	_update_chunks(true, immediate or _is_headless_fast())
+
+
+func _is_headless_fast() -> bool:
+	return G.smoketest or DisplayServer.get_name() == "headless"
 
 
 func _physics_process(_delta: float) -> void:
 	if _player == null:
 		return
-	_update_chunks(false)
+	_update_chunks(false, false)
+	_drain_pending_chunks()
 
 
 func _player_chunk() -> Vector2i:
@@ -155,61 +170,158 @@ func _player_chunk() -> Vector2i:
 	return Vector2i(int(floor(float(t.x) / CHUNK)), int(floor(float(t.y) / CHUNK)))
 
 
-func _update_chunks(force: bool) -> void:
+func _update_chunks(force: bool, immediate := false) -> void:
 	var pc := _player_chunk()
 	if not force and _has_last_chunk and pc == _last_chunk:
 		return
 	_last_chunk = pc
 	_has_last_chunk = true
-	for cy in range(pc.y - FILL_RADIUS, pc.y + FILL_RADIUS + 1):
-		for cx in range(pc.x - FILL_RADIUS, pc.x + FILL_RADIUS + 1):
-			var c := Vector2i(cx, cy)
-			if not _filled.has(c):
-				_fill_chunk(c)
+	if immediate:
+		for cy in range(pc.y - FILL_RADIUS, pc.y + FILL_RADIUS + 1):
+			for cx in range(pc.x - FILL_RADIUS, pc.x + FILL_RADIUS + 1):
+				var c := Vector2i(cx, cy)
+				if not _filled.has(c):
+					_fill_chunk(c)
+	else:
+		# On map setup/teleport (force), fill only the 4 chunks covering the
+		# visible viewport immediately and stream the outer ring across the
+		# following frames so Web exports never stall on 14,400 tiles at once.
+		var immediate_set: Dictionary = {}
+		if force:
+			var p_tile := local_to_map(to_local(_player.global_position))
+			var ox := -1 if posmod(p_tile.x, CHUNK) < int(CHUNK / 2) else 1
+			var oy := -1 if posmod(p_tile.y, CHUNK) < int(CHUNK / 2) else 1
+			for c in [pc, pc + Vector2i(ox, 0), pc + Vector2i(0, oy), pc + Vector2i(ox, oy)]:
+				immediate_set[c] = true
+				if not _filled.has(c):
+					_fill_chunk(c)
+		var to_queue: Array[Vector2i] = []
+		for cy in range(pc.y - FILL_RADIUS, pc.y + FILL_RADIUS + 1):
+			for cx in range(pc.x - FILL_RADIUS, pc.x + FILL_RADIUS + 1):
+				var c := Vector2i(cx, cy)
+				if not _filled.has(c) and not _pending_set.has(c) and not immediate_set.has(c):
+					to_queue.append(c)
+		if not to_queue.is_empty():
+			to_queue.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+				return a.distance_squared_to(pc) < b.distance_squared_to(pc)
+			)
+			for c in to_queue:
+				_pending_chunks.append(c)
+				_pending_set[c] = true
 	# Cull far chunks so roaming for a long time stays bounded.
 	for c in _filled.keys():
 		if absi(c.x - pc.x) > CULL_RADIUS or absi(c.y - pc.y) > CULL_RADIUS:
 			_clear_chunk(c)
+	if not _pending_chunks.is_empty():
+		var kept: Array[Vector2i] = []
+		for c in _pending_chunks:
+			if absi(c.x - pc.x) <= CULL_RADIUS and absi(c.y - pc.y) <= CULL_RADIUS and not _filled.has(c):
+				kept.append(c)
+			else:
+				_pending_set.erase(c)
+		_pending_chunks = kept
+
+
+func _drain_pending_chunks() -> void:
+	if _pending_chunks.is_empty():
+		return
+	var t0 := Time.get_ticks_msec()
+	var filled_n := 0
+	while not _pending_chunks.is_empty() and filled_n < CHUNKS_PER_FRAME:
+		var c: Vector2i = _pending_chunks.pop_front()
+		_pending_set.erase(c)
+		if not _filled.has(c):
+			_fill_chunk(c)
+			filled_n += 1
+		if filled_n >= 1 and (Time.get_ticks_msec() - t0) >= CHUNK_FRAME_BUDGET_MSEC:
+			break
 
 
 # ---------------------------------------------------------------------------
-# Tilesets
+# Tilesets & Asset Prewarming
 # ---------------------------------------------------------------------------
-## Classic biome sheet: 4x2 tiles (row 0 = ground variants, row 1 = decor).
-func _build_biome_tileset() -> void:
-	var tex_path := DB.SPRITES_DIR + "/Tiles/Tiles_%s_16px.png" % _biome
+static func _additive_material() -> CanvasItemMaterial:
+	if _add_mat == null:
+		_add_mat = CanvasItemMaterial.new()
+		_add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return _add_mat
+
+
+## Returns all sprite/tile texture paths needed by `map_id` so Main can
+## prewarm them incrementally across frames before teleporting.
+static func biome_texture_paths(map_id: String) -> Array[String]:
+	var biome := map_id if DB.MAPS.has(map_id) else "Grass"
+	var paths: Array[String] = []
+	if biome == "CrystalCaves":
+		paths.append(CAVE_TILESHEET)
+		for base in CAVE_CRYSTAL_YAWS.keys():
+			for yaw in CAVE_CRYSTAL_YAWS[base]:
+				paths.append(CAVE_CRYSTAL_DIR + "%s_%s.png" % [base, yaw])
+				paths.append(CAVE_CRYSTAL_GLOW_DIR + "%s_%s.png" % [base, yaw])
+		for base in CAVE_ROCK_YAWS.keys():
+			for yaw in CAVE_ROCK_YAWS[base]:
+				paths.append(CAVE_ROCK_DIR + "%s_%s.png" % [base, yaw])
+				paths.append(CAVE_ROCK_GLOW_DIR + "%s_%s.png" % [base, yaw])
+		for decal in CAVE_DECALS:
+			paths.append(CAVE_DECAL_DIR + decal + ".png")
+	else:
+		paths.append(DB.SPRITES_DIR + "/Tiles/Tiles_%s_16px.png" % biome)
+		if BIOME_PROPS.has(biome):
+			for p in BIOME_PROPS[biome]:
+				var sp := str(p)
+				if not paths.has(sp):
+					paths.append(sp)
+	if BIOME_BREAKABLE.has(biome):
+		paths.append(str(BIOME_BREAKABLE[biome]))
+	return paths
+
+
+## Builds and caches the ground and trail TileSets for `map_id`.
+static func prewarm_biome_tilesets(map_id: String) -> void:
+	var biome := map_id if DB.MAPS.has(map_id) else "Grass"
+	_get_biome_tileset(biome)
+	_get_trail_tileset(biome)
+
+
+static func _get_biome_tileset(biome: String) -> TileSet:
+	if _biome_tileset_cache.has(biome):
+		return _biome_tileset_cache[biome]
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(16, 16)
 	var src := TileSetAtlasSource.new()
-	src.texture = load(tex_path)
 	src.texture_region_size = Vector2i(16, 16)
-	for y in 2:
-		for x in 4:
-			src.create_tile(Vector2i(x, y))
+	if biome == "CrystalCaves":
+		src.texture = SpriteLib.texture(CAVE_TILESHEET)
+		for x in CAVE_VARIANTS:
+			src.create_tile(Vector2i(x, 0))
+	else:
+		var tex_path := DB.SPRITES_DIR + "/Tiles/Tiles_%s_16px.png" % biome
+		src.texture = SpriteLib.texture(tex_path)
+		for y in 2:
+			for x in 4:
+				src.create_tile(Vector2i(x, y))
 	ts.add_source(src, 0)
-	tile_set = ts
+	_biome_tileset_cache[biome] = ts
+	return ts
+
+
+## Classic biome sheet: 4x2 tiles (row 0 = ground variants, row 1 = decor).
+func _build_biome_tileset() -> void:
+	tile_set = _get_biome_tileset(_biome)
 
 
 ## Cave floor: one row of 8 slate variants, no decoration row.
 func _build_cave_tileset() -> void:
-	var ts := TileSet.new()
-	ts.tile_size = Vector2i(16, 16)
-	var src := TileSetAtlasSource.new()
-	src.texture = load(CAVE_TILESHEET)
-	src.texture_region_size = Vector2i(16, 16)
-	for x in CAVE_VARIANTS:
-		src.create_tile(Vector2i(x, 0))
-	ts.add_source(src, 0)
-	tile_set = ts
+	tile_set = _get_biome_tileset("CrystalCaves")
 
 
-## Builds a 16-tile rounded-edge autotile (row 0 = trails, masks 0..15) plus
-## 2 soft ground-patch tiles (row 1, x=0..1) on `_trail_layer` so trails blend
-## smoothly over the underlying textured ground without sharp square corners.
-func _build_trail_tileset() -> void:
-	if _trail_layer == null:
-		return
-	var pal := _trail_palette()
+## Builds and caches a 16-tile rounded-edge autotile (row 0 = trails, masks 0..15)
+## plus 2 soft ground-patch tiles (row 1, x=0..1) per biome so map switches never
+## repeat the 4,608-pixel GDScript image generation loop on Web.
+static func _get_trail_tileset(biome: String) -> TileSet:
+	if _trail_tileset_cache.has(biome):
+		return _trail_tileset_cache[biome]
+	var pal := _trail_palette_for(biome)
 	var img := Image.create(16 * 16, 32, false, Image.FORMAT_RGBA8)
 	# Row 0: 16 autotile masks (bit 1=N, 2=E, 4=S, 8=W)
 	for mask in 16:
@@ -269,11 +381,18 @@ func _build_trail_tileset() -> void:
 	for x in 2:
 		src.create_tile(Vector2i(x, 1))
 	ts.add_source(src, 0)
-	_trail_layer.tile_set = ts
+	_trail_tileset_cache[biome] = ts
+	return ts
 
 
-func _trail_palette() -> Array[Color]:
-	match _biome:
+func _build_trail_tileset() -> void:
+	if _trail_layer == null:
+		return
+	_trail_layer.tile_set = _get_trail_tileset(_biome)
+
+
+static func _trail_palette_for(biome: String) -> Array[Color]:
+	match biome:
 		"Dungeon":
 			return [Color(0.24, 0.23, 0.29), Color(0.19, 0.18, 0.24), Color(0.18, 0.22, 0.20), Color(0.14, 0.17, 0.16)]
 		"Snow":
@@ -284,6 +403,10 @@ func _trail_palette() -> Array[Color]:
 			return [Color(0.22, 0.21, 0.30), Color(0.26, 0.24, 0.34), Color(0.16, 0.16, 0.23), Color(0.19, 0.18, 0.26)]
 		_:
 			return [Color(0.46, 0.35, 0.24), Color(0.40, 0.30, 0.20), Color(0.24, 0.38, 0.20), Color(0.21, 0.33, 0.17)]
+
+
+func _trail_palette() -> Array[Color]:
+	return _trail_palette_for(_biome)
 
 
 func _is_trail(coords: Vector2i) -> bool:
@@ -344,14 +467,11 @@ func _fill_chunk(c: Vector2i) -> void:
 func _fill_cave_chunk(c: Vector2i, base_x: int, base_y: int) -> void:
 	var decs: Array = []
 	# What was placed in this chunk, per tile: bit 1=crystal, 2=rock, 4=decal.
-	# Used for neighbour clustering; only west/north are already processed.
-	var placed: Array = []
+	# Flat PackedByteArray avoids 576+ per-chunk heap allocations on Web.
+	var placed := PackedByteArray()
+	placed.resize(CHUNK * CHUNK)
 	for y in CHUNK:
-		var row := []
-		for x in CHUNK:
-			row.append(0)
-		placed.append(row)
-	for y in CHUNK:
+		var row_off := y * CHUNK
 		for x in CHUNK:
 			var coords := Vector2i(base_x + x, base_y + y)
 			# Domain-warped noise so the slate shades form organic rock patches.
@@ -362,19 +482,26 @@ func _fill_cave_chunk(c: Vector2i, base_x: int, base_y: int) -> void:
 			var n := _noise.get_noise_2d(fx * 0.67 + wx * 2.5, fy * 0.67 + wy * 2.5)
 			var v := int(round((n * 0.5 + 0.5) * float(CAVE_VARIANTS - 1)))
 			set_cell(coords, 0, Vector2i(clampi(v, 0, CAVE_VARIANTS - 1), 0))
-			# Cluster boost from already-processed neighbours.
+			# Cluster boost from already-processed west/north neighbours.
 			var crystal_chance := CAVE_CRYSTAL_CHANCE
 			var rock_chance := CAVE_ROCK_CHANCE
 			var decal_chance := CAVE_DECAL_CHANCE
-			for nb in [Vector2i(x - 1, y), Vector2i(x, y - 1)]:
-				if nb.x < 0 or nb.y < 0:
-					continue
-				var mask := int(placed[nb.y][nb.x])
-				if mask & 1:
+			var idx := row_off + x
+			if x > 0:
+				var wm := placed[idx - 1]
+				if wm & 1:
 					crystal_chance *= CAVE_CLUSTER_BOOST
-				if mask & 2:
+				if wm & 2:
 					rock_chance *= CAVE_CLUSTER_BOOST
-				if mask & 4:
+				if wm & 4:
+					decal_chance *= CAVE_CLUSTER_BOOST
+			if y > 0:
+				var nm := placed[idx - CHUNK]
+				if nm & 1:
+					crystal_chance *= CAVE_CLUSTER_BOOST
+				if nm & 2:
+					rock_chance *= CAVE_CLUSTER_BOOST
+				if nm & 4:
 					decal_chance *= CAVE_CLUSTER_BOOST
 			# Purely visual dressing -- roll each type independently.
 			var tile_mask := 0
@@ -393,7 +520,7 @@ func _fill_cave_chunk(c: Vector2i, base_x: int, base_y: int) -> void:
 				if decal != null:
 					decs.append(decal)
 					tile_mask |= 4
-			placed[y][x] = tile_mask
+			placed[idx] = tile_mask
 	_chunk_decor[c] = decs
 	_spawn_chunk_breakable(c, base_x, base_y)
 
@@ -423,7 +550,7 @@ func _spawn_biome_props(c: Vector2i, base_x: int, base_y: int) -> void:
 				break
 		if too_close:
 			continue
-		var tex: Texture2D = load(str(paths[randi() % paths.size()]))
+		var tex: Texture2D = SpriteLib.texture(str(paths[randi() % paths.size()]))
 		if tex == null:
 			continue
 		var s := Sprite2D.new()
@@ -519,7 +646,7 @@ func _spawn_crystal(coords: Vector2i) -> Node2D:
 	var base: String = entry["name"]
 	var yaws: Array = CAVE_CRYSTAL_YAWS.get(base, ["Yaw000"])
 	var yaw: String = yaws[randi() % yaws.size()]
-	var tex: Texture2D = load(CAVE_CRYSTAL_DIR + "%s_%s.png" % [base, yaw])
+	var tex: Texture2D = SpriteLib.texture(CAVE_CRYSTAL_DIR + "%s_%s.png" % [base, yaw])
 	if tex == null:
 		return null
 	var root := Node2D.new()
@@ -534,8 +661,8 @@ func _spawn_crystal(coords: Vector2i) -> Node2D:
 	# Slight per-instance scale so no two crystals look identical.
 	sprite.scale = Vector2(1.0, 1.0) * randf_range(0.90, 1.15)
 	root.add_child(sprite)
-	# Additive emission layer for the cave glow.
-	var glow_tex: Texture2D = load(CAVE_CRYSTAL_GLOW_DIR + "%s_%s.png" % [base, yaw])
+	# Additive emission layer for the cave glow (shared material for WebGL batching).
+	var glow_tex: Texture2D = SpriteLib.texture(CAVE_CRYSTAL_GLOW_DIR + "%s_%s.png" % [base, yaw])
 	if glow_tex != null:
 		var glow := Sprite2D.new()
 		glow.texture = glow_tex
@@ -544,9 +671,7 @@ func _spawn_crystal(coords: Vector2i) -> Node2D:
 		glow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		glow.scale = sprite.scale
 		glow.modulate = Color(0.5, 0.85, 1.0, 0.45)
-		var mat := CanvasItemMaterial.new()
-		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		glow.material = mat
+		glow.material = _additive_material()
 		root.add_child(glow)
 	var target := decor_layer if decor_layer != null else self
 	target.add_child(root)
@@ -556,7 +681,7 @@ func _spawn_crystal(coords: Vector2i) -> Node2D:
 ## A speckle patch painted flat on the cave floor.
 func _spawn_decal(coords: Vector2i) -> Node2D:
 	var decal: String = CAVE_DECALS[randi() % CAVE_DECALS.size()]
-	var tex: Texture2D = load(CAVE_DECAL_DIR + decal + ".png")
+	var tex: Texture2D = SpriteLib.texture(CAVE_DECAL_DIR + decal + ".png")
 	if tex == null:
 		return null
 	var root := Node2D.new()
@@ -582,7 +707,7 @@ func _spawn_rock(coords: Vector2i) -> Node2D:
 	var base: String = entry["name"]
 	var yaws: Array = CAVE_ROCK_YAWS.get(base, ["Yaw000"])
 	var yaw: String = yaws[randi() % yaws.size()]
-	var tex: Texture2D = load(CAVE_ROCK_DIR + "%s_%s.png" % [base, yaw])
+	var tex: Texture2D = SpriteLib.texture(CAVE_ROCK_DIR + "%s_%s.png" % [base, yaw])
 	if tex == null:
 		return null
 	var root := Node2D.new()
@@ -597,8 +722,8 @@ func _spawn_rock(coords: Vector2i) -> Node2D:
 	# Slight per-instance scale so no two rocks look identical.
 	sprite.scale = Vector2(1.0, 1.0) * randf_range(0.85, 1.20)
 	root.add_child(sprite)
-	# Additive emission layer for the cave glow (geodes glow from within).
-	var glow_tex: Texture2D = load(CAVE_ROCK_GLOW_DIR + "%s_%s.png" % [base, yaw])
+	# Additive emission layer for the cave glow (shared material for WebGL batching).
+	var glow_tex: Texture2D = SpriteLib.texture(CAVE_ROCK_GLOW_DIR + "%s_%s.png" % [base, yaw])
 	if glow_tex != null:
 		var glow := Sprite2D.new()
 		glow.texture = glow_tex
@@ -607,9 +732,7 @@ func _spawn_rock(coords: Vector2i) -> Node2D:
 		glow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		glow.scale = sprite.scale
 		glow.modulate = Color(0.5, 0.8, 1.0, 0.50)
-		var mat := CanvasItemMaterial.new()
-		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		glow.material = mat
+		glow.material = _additive_material()
 		root.add_child(glow)
 	var target := decor_layer if decor_layer != null else self
 	target.add_child(root)

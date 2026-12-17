@@ -51,6 +51,7 @@ const POOL_SIZE := 14
 const SAME_SFX_MIN_INTERVAL := 0.035
 
 var _streams := {}
+var _music_streams := {}
 var _players: Array = []
 var _next := 0
 var _last_played := {}    # name -> msec
@@ -115,11 +116,10 @@ func music(music_name: String) -> void:
 			_music_fade.stop()
 		return
 	current_music = music_name
-	var stream: AudioStream = load(MUSIC[music_name])
+	var stream: AudioStream = _get_music_stream(music_name)
 	if stream == null:
 		current_music = ""
 		return
-	_enable_loop(stream)
 	# Quick crossfade between the two players.
 	var incoming := _music_fade if _music_player.playing else _music_player
 	var outgoing := _music_player if incoming == _music_fade else _music_fade
@@ -140,6 +140,30 @@ func map_music(map_id: String) -> String:
 ## Starts the track that belongs to `map_id`.
 func music_for_map(map_id: String) -> void:
 	music(map_music(map_id))
+
+
+## Loads and caches the music stream for `map_id` without playing it yet.
+func prewarm_music(map_id: String) -> void:
+	if not music_on:
+		return
+	_get_music_stream(map_music(map_id))
+
+
+func is_music_cached(map_id: String) -> bool:
+	return _music_streams.has(map_music(map_id))
+
+
+func _get_music_stream(music_name: String) -> AudioStream:
+	if not MUSIC.has(music_name):
+		return null
+	if _music_streams.has(music_name):
+		return _music_streams[music_name]
+	var path: String = MUSIC[music_name]
+	var stream: AudioStream = load(path) if ResourceLoader.exists(path) else null
+	if stream != null:
+		_enable_loop(stream)
+		_music_streams[music_name] = stream
+	return stream
 
 
 ## Music resources are cached, so looping has to be configured on the stream

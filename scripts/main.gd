@@ -61,6 +61,11 @@ var cheat_menu: Control
 var end_screen: EndScreen
 var _gem_merge_t := 2.0
 var _dev_boss_i := 0
+var _prewarm_tex_queue: Array[String] = []
+var _prewarm_tileset_map := ""
+var _prewarm_enemy_queue: Array[String] = []
+var _prewarm_boss_queue: Array[String] = []
+var _transition_veil: ColorRect = null
 
 
 func _ready() -> void:
@@ -163,6 +168,71 @@ func _ready() -> void:
 	if G.is_gauntlet():
 		_start_gauntlet_stage(true)
 	_play_spawn_beam()
+
+
+func _process(_delta: float) -> void:
+	_drain_map_prewarm()
+
+
+func _start_map_prewarm(target_map_id: String) -> void:
+	_prewarm_tex_queue.clear()
+	_prewarm_enemy_queue.clear()
+	_prewarm_boss_queue.clear()
+	_prewarm_tileset_map = target_map_id
+	for path in Ground.biome_texture_paths(target_map_id):
+		if not SpriteLib.is_texture_cached(path):
+			_prewarm_tex_queue.append(path)
+	var section: Dictionary = DB.section_for_minute(G.effective_run_minute(), target_map_id)
+	for eid in DB.section_pool(section, 60.0):
+		var s := str(eid)
+		if not _prewarm_enemy_queue.has(s):
+			_prewarm_enemy_queue.append(s)
+	for b in DB.boss_schedule_for_map(target_map_id):
+		var bid := str(b.get("id", ""))
+		if not bid.is_empty() and not _prewarm_boss_queue.has(bid):
+			_prewarm_boss_queue.append(bid)
+
+
+func _drain_map_prewarm() -> void:
+	if _prewarm_tex_queue.is_empty() and _prewarm_tileset_map.is_empty() \
+			and _prewarm_enemy_queue.is_empty() and _prewarm_boss_queue.is_empty():
+		return
+	var deadline := Time.get_ticks_usec() + 2500  # ~2.5ms per frame budget
+	while not _prewarm_tex_queue.is_empty():
+		SpriteLib.texture(_prewarm_tex_queue.pop_front())
+		if Time.get_ticks_usec() >= deadline:
+			return
+	if not _prewarm_tileset_map.is_empty():
+		Ground.prewarm_biome_tilesets(_prewarm_tileset_map)
+		_prewarm_tileset_map = ""
+		if Time.get_ticks_usec() >= deadline:
+			return
+	while not _prewarm_enemy_queue.is_empty():
+		SpriteLib.enemy_frames(_prewarm_enemy_queue.pop_front())
+		if Time.get_ticks_usec() >= deadline:
+			return
+	while not _prewarm_boss_queue.is_empty():
+		SpriteLib.boss_frames(_prewarm_boss_queue.pop_front())
+		if Time.get_ticks_usec() >= deadline:
+			return
+
+
+func _ensure_transition_veil() -> ColorRect:
+	if _transition_veil != null and is_instance_valid(_transition_veil):
+		return _transition_veil
+	var layer := CanvasLayer.new()
+	layer.name = "TransitionLayer"
+	layer.layer = 3
+	add_child(layer)
+	var rect := ColorRect.new()
+	rect.name = "TransitionVeil"
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.color = Color(0.04, 0.05, 0.09, 0.0)
+	rect.visible = false
+	layer.add_child(rect)
+	_transition_veil = rect
+	return rect
 
 
 func _physics_process(delta: float) -> void:
@@ -1048,31 +1118,8 @@ func _place_spawn_rune(pos: Vector2, col: Color) -> void:
 func _ascend_to_next_gauntlet_map() -> void:
 	if _transitioning_stage or not G.has_next_gauntlet_map():
 		return
-	if _is_headless_fast():
-		advance_gauntlet_stage()
-		return
-	_transitioning_stage = true
-	spawn_cinematic_active = true
-	if player != null and is_instance_valid(player):
-		player.set_physics_process(false)
-		player.invuln = maxf(player.invuln, 3.0)
-	var beam_col := DB.monolith_color(G.current_map_id()).lerp(Color(1.0, 0.96, 0.85), 0.50)
-	var beam: Node2D = SpawnBeamScript.new()
-	fx_layer.add_child(beam)
-	beam.setup(player.global_position if player != null else Vector2.ZERO, "ascend", beam_col)
-	Sfx.play("levelup", -2.0)
-	# Fade player into pure light IN PLACE without moving player.global_position,
-	# so PlayerCamera stays completely stationary while the light orb rockets up!
-	if player != null and is_instance_valid(player):
-		var tw := create_tween()
-		tw.tween_property(player, "modulate", Color(2.4, 2.4, 2.6, 0.0), 0.12)
-	beam.finished.connect(func() -> void:
-		_transitioning_stage = false
-		if player != null and is_instance_valid(player):
-			player.modulate = Color.WHITE
-		advance_gauntlet_stage()
-		_play_spawn_beam()
-	)
+	var next_id := str(G.gauntlet_sequence[G.gauntlet_stage + 1])
+	_begin_map_teleport(next_id, true)
 
 
 ## Dev Cheat Menu hook: triggers the full upward light-lance -> map switch ->
@@ -1088,45 +1135,115 @@ func dev_teleport_to_map(target_map_id := "") -> void:
 		target_map_id = DB.MAP_ORDER[wrapi(cur_i + 1, 0, DB.MAP_ORDER.size())]
 	if not DB.MAPS.has(target_map_id):
 		return
+	_begin_map_teleport(target_map_id, false)
+
+
+func _begin_map_teleport(target_map_id: String, is_gauntlet_advance: bool) -> void:
+	if _is_headless_fast():
+		if is_gauntlet_advance:
+			advance_gauntlet_stage()
+		else:
+			_transitioning_stage = true
+			_clear_arena_for_transition()
+			_apply_teleport_map_state(target_map_id, false)
+			ground.setup(G.current_map_id(), player, true)
+			spawner.reset_for_map(G.current_map_id())
+			Sfx.music_for_map(G.current_map_id())
+			_post_teleport_setup()
+			_transitioning_stage = false
+			_play_spawn_beam()
+		return
 	_transitioning_stage = true
 	spawn_cinematic_active = true
+	# Prewarm the target biome's textures, tilesets & enemy frames incrementally
+	# across the ~0.62s ascend animation so Web exports never stall on map switch.
+	_start_map_prewarm(target_map_id)
 	if player != null and is_instance_valid(player):
 		player.set_physics_process(false)
-		player.invuln = maxf(player.invuln, 3.0)
+		player.invuln = maxf(player.invuln, 3.5)
 	var beam_col := DB.monolith_color(G.current_map_id()).lerp(Color(1.0, 0.96, 0.85), 0.50)
 	var beam: Node2D = SpawnBeamScript.new()
 	fx_layer.add_child(beam)
 	beam.setup(player.global_position if player != null else Vector2.ZERO, "ascend", beam_col)
 	Sfx.play("levelup", -2.0)
+	# Fade player into pure light IN PLACE without moving player.global_position,
+	# so PlayerCamera stays completely stationary while the light orb rockets up!
 	if player != null and is_instance_valid(player):
 		var tw := create_tween()
 		tw.tween_property(player, "modulate", Color(2.4, 2.4, 2.6, 0.0), 0.12)
 	beam.finished.connect(func() -> void:
-		_transitioning_stage = false
-		_clear_arena_for_transition()
+		_finish_map_teleport(target_map_id, is_gauntlet_advance)
+	)
+
+
+func _apply_teleport_map_state(target_map_id: String, is_gauntlet_advance: bool) -> void:
+	if is_gauntlet_advance:
+		G.advance_gauntlet_map()
+	else:
 		G.select_map(target_map_id)
 		if G.is_gauntlet():
 			var seq_i := G.gauntlet_sequence.find(target_map_id)
 			if seq_i >= 0:
 				G.gauntlet_stage = seq_i
 			G.gauntlet_monoliths_cleared = 0
-		if player != null and is_instance_valid(player):
-			player.modulate = Color.WHITE
-			player.global_position = Vector2.ZERO
-			player.heal(player.max_hp * 0.40)
-			player.invuln = maxf(player.invuln, 2.5)
-		if camera != null and is_instance_valid(camera):
-			camera.global_position = Vector2.ZERO
-			camera.reset_smoothing()
-		ground.setup(G.current_map_id(), player)
-		spawner.reset_for_map(G.current_map_id())
-		Sfx.music_for_map(G.current_map_id())
-		if G.is_gauntlet():
-			_start_gauntlet_stage(false)
-		else:
-			if hud != null:
-				hud.banner(str(DB.MAPS.get(G.current_map_id(), {}).get("name", G.current_map_id())).to_upper(), UiText.COL_GOLD)
-		_play_spawn_beam()
+	if player != null and is_instance_valid(player):
+		player.modulate = Color.WHITE
+		player.visible = false
+		player.global_position = Vector2.ZERO
+		player.heal(player.max_hp * 0.40)
+		player.invuln = maxf(player.invuln, 2.5)
+	if camera != null and is_instance_valid(camera):
+		camera.global_position = Vector2.ZERO
+		camera.reset_smoothing()
+
+
+func _post_teleport_setup() -> void:
+	if G.is_gauntlet():
+		_start_gauntlet_stage(false)
+	elif hud != null:
+		hud.banner(str(DB.MAPS.get(G.current_map_id(), {}).get("name", G.current_map_id())).to_upper(), UiText.COL_GOLD)
+
+
+## Spreads arena cleanup, ground setup, and music switch across separate veiled
+## frames so Web (HTML5 / WebGL) never suffers a single-frame stall on teleport.
+func _finish_map_teleport(target_map_id: String, is_gauntlet_advance: bool) -> void:
+	var veil := _ensure_transition_veil()
+	veil.visible = true
+	veil.color.a = 0.0
+	var fade_in := create_tween()
+	fade_in.tween_property(veil, "color:a", 0.92, 0.08)
+	await fade_in.finished
+	if not is_inside_tree():
+		return
+
+	# Frame 1 (veiled): clear old arena & relocate player/camera.
+	_clear_arena_for_transition()
+	_apply_teleport_map_state(target_map_id, is_gauntlet_advance)
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+
+	# Frame 2 (veiled): swap cached biome tileset + fill 4 visible chunks.
+	ground.setup(G.current_map_id(), player)
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+
+	# Frame 3 (veiled): load/switch OGG music on its own isolated frame + stage setup.
+	Sfx.music_for_map(G.current_map_id())
+	spawner.reset_for_map(G.current_map_id())
+	_post_teleport_setup()
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+
+	_transitioning_stage = false
+	_play_spawn_beam()
+	var fade_out := create_tween()
+	fade_out.tween_property(veil, "color:a", 0.0, 0.16)
+	fade_out.finished.connect(func() -> void:
+		if is_instance_valid(veil):
+			veil.visible = false
 	)
 
 

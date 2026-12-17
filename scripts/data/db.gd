@@ -50,6 +50,7 @@ const PROJ_SHEETS := {
 	"javelin": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin.png", 32, 32, 1, 1],
 	"javelin_attack": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin_Attack.png", 32, 32, 1, 1],
 	"sandstorm": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Sandstorm.png", 24, 24, 4, 12],
+	"bone_hand": [SPRITES_DIR + "/Bosses/Effect_Skeleton_Hand.png", 32, 32, 6, 10],
 }
 
 const FX_SHEETS := {
@@ -375,6 +376,7 @@ const BOSSES := {
 	"Treant": {"hp": 1700.0, "spd": 22.5, "dmg": 18.0, "xp": 80, "scale": 1.7, "r": 13.0, "title": "ANCIENT TREANT", "enrage": 115.0, "special": "grasping_roots"},
 	"Stone_Golem": {"hp": 2800.0, "spd": 19.0, "dmg": 22.0, "xp": 100, "scale": 1.8, "r": 14.0, "title": "STONE GOLEM", "enrage": 110.0, "special": "seismic_slam"},
 	"Demon_Lord": {"hp": 9000.0, "spd": 29.0, "dmg": 34.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "DEMON LORD", "final": true, "enrage": 95.0, "special": "hellfire_cross"},
+	"Dread_Skull": {"hp": 9000.0, "spd": 30.0, "dmg": 34.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "DREAD SKULL", "final": true, "enrage": 95.0, "special": "skull_inferno"},
 	"Reaper": {"hp": 3200.0, "spd": 54.0, "dmg": 30.0, "xp": 120, "scale": 1.5, "r": 12.0, "title": "THE REAPER", "enrage": 75.0, "special": "blink_slash"},
 	"Vampire_Lord": {"hp": 4800.0, "spd": 33.5, "dmg": 26.0, "xp": 130, "scale": 1.8, "r": 14.0, "title": "VAMPIRE LORD", "enrage": 100.0, "special": "blood_nova"},
 	# Grass
@@ -409,7 +411,7 @@ const MAP_BOSS_SCHEDULES := {
 	"Dungeon": [
 		{"t": 300.0, "id": "Reaper"},
 		{"t": 660.0, "id": "Vampire_Lord"},
-		{"t": 900.0, "id": "Demon_Lord"},
+		{"t": 900.0, "id": "Dread_Skull"},
 	],
 	"Snow": [
 		{"t": 300.0, "id": "Wendigo"},

@@ -182,6 +182,7 @@ Planned to give Bit Survivors a distinct mechanical identity beyond a standard S
 ---
 
 ## Remaining Backlog (Post-Completion Ideas)
+- [ ] **6th Map — Hell / Inferno (Gauntlet Finale):** Add a 6th fiery/obsidian Hell biome as the final Gauntlet stage (keeping Crystal Caves as an earlier map), including tileset/props/monolith, native mob/elite/boss roster (or promoting/replacing Demon Lord as the finale boss), music track, and arena mechanic.
 - [ ] Web export preset (needs WASM template + audio latency testing)
 - [ ] Real translation files (CSV/PO) consuming the `L` table keys
 - [ ] More heroes / weapon evolutions

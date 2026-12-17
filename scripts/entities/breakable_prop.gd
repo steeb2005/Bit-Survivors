@@ -14,7 +14,7 @@ func setup(p_main: Node, tex_path: String, pos: Vector2) -> void:
 	main = p_main
 	position = pos
 	z_index = 2
-	var tex: Texture2D = load(tex_path)
+	var tex: Texture2D = SpriteLib.texture(tex_path)
 	_sprite = Sprite2D.new()
 	_sprite.texture = tex
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

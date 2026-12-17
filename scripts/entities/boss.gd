@@ -244,6 +244,12 @@ func _draw() -> void:
 			var pulse_r := 21.0 + 2.0 * sin(_spec_t * 12.0)
 			draw_circle(Vector2.ZERO, pulse_r, Color(0.55, 0.90, 1.0, 0.14))
 			draw_arc(Vector2.ZERO, pulse_r, 0.0, TAU, 24, Color(0.45, 0.95, 0.95, 0.65), 1.8)
+	# Dread Skull mouth fireball charge flare during skull_inferno mouth barrage.
+	if _state == State.SPECIAL and special == "skull_inferno" and _spec_cycle % 2 == 0 and _spec_phase == 0:
+		var p := clampf(1.0 - _spec_t / 0.42, 0.0, 1.0)
+		var mouth := Vector2(0.0, 5.0)
+		draw_circle(mouth, lerpf(3.0, 9.5, p), Color(1.0, 0.45, 0.10, 0.30 + 0.45 * p))
+		draw_circle(mouth, lerpf(1.5, 5.2, p), Color(1.0, 0.92, 0.55, 0.55 + 0.40 * p))
 
 
 # ---------------------------------------------------------------------------
@@ -411,6 +417,81 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 					_end_special(1.3)
 				else:
 					_spec_t = 0.50
+
+		"skull_inferno":
+			# Dread Skull (Dungeon Finale): alternates between
+			#   even cycle: jaw hinges wide open -> 3 aimed blazing mouth fireball volleys
+			#   odd cycle:  summons a staggered wave of skeletal hands erupting from below
+			if _spec_cycle % 2 == 0:
+				if _spec_phase == 0:
+					if _spec_count == 0:
+						_spec_count = 1
+						_spec_t = 0.42
+						sprite.play("Attack")
+						Sfx.play("boss_roar", -6.0, 0.08)
+					queue_redraw()
+					if _spec_t <= 0.0:
+						_spec_phase = 1
+						_spec_count = 0
+						_spec_t = 0.0
+						queue_redraw()
+				else:
+					if _spec_t <= 0.0:
+						sprite.play("Attack")
+						sprite.frame = 1
+						Sfx.play("shoot_fire", -3.0, 0.08)
+						var mouth_pos := global_position + Vector2(0.0, 6.0)
+						var base_a := (pl.global_position - mouth_pos).angle()
+						var fan := 5 if _enraged else 3
+						var spread := 0.22 if _enraged else 0.26
+						var spd := 175.0 if _enraged else 155.0
+						for i in fan:
+							var a := base_a + (float(i) - float(fan - 1) * 0.5) * spread
+							var orb = _spawn_orb(mouth_pos, Vector2.from_angle(a) * spd,
+								dmg * 0.92, Color(1.0, 0.42, 0.10), 8.0, 2.6)
+							orb.core_color = Color(1.0, 0.96, 0.72)
+							if i == int(fan / 2):
+								orb.trail_sheet = "demon_flames"
+								orb.trail_interval = 0.22
+								orb.trail_dur = 1.8
+								orb.trail_r = 12.0
+						_spec_count += 1
+						if _spec_count >= 3:
+							_spec_cycle += 1
+							_end_special(1.2)
+						else:
+							_spec_t = 0.38 if _enraged else 0.44
+			else:
+				if _spec_phase == 0:
+					_spec_phase = 1
+					_spec_count = 0
+					_spec_t = 0.35
+					sprite.play("Attack")
+					Sfx.play("boss_roar", -5.0, 0.06)
+				else:
+					var total_hands := 7 if _enraged else 5
+					if _spec_t <= 0.0:
+						var lead := pl.aim_dir * float(_spec_count) * 26.0
+						var jitter := Vector2.ZERO if _spec_count == 0 else Vector2(randf_range(-38.0, 38.0), randf_range(-34.0, 34.0))
+						_spawn_bone_hand(pl.global_position + lead + jitter, 0.62 if _enraged else 0.72, dmg * 0.95, 22.0)
+						_spec_count += 1
+						if _spec_count >= total_hands:
+							if _enraged:
+								# Enraged bonus: quick 3-fireball mouth snap-shot after summoning hands.
+								sprite.play("Attack")
+								sprite.frame = 2
+								Sfx.play("shoot_fire", -4.0)
+								var mouth_pos := global_position + Vector2(0.0, 6.0)
+								var ba := (pl.global_position - mouth_pos).angle()
+								for j in 3:
+									var a := ba + (float(j) - 1.0) * 0.24
+									var orb = _spawn_orb(mouth_pos, Vector2.from_angle(a) * 168.0,
+										dmg * 0.85, Color(1.0, 0.42, 0.10), 7.5, 2.4)
+									orb.core_color = Color(1.0, 0.96, 0.72)
+							_spec_cycle += 1
+							_end_special(1.25)
+						else:
+							_spec_t = 0.14 if _enraged else 0.17
 
 		"blood_nova":
 			# Vampire Lord: alternates between a 2-ring staggered crimson Blood Nova
@@ -1064,6 +1145,13 @@ func _spawn_ring(pos: Vector2, max_r: float, spd: float, p_dmg: float, col: Colo
 	var h = BossHazardScript.new()
 	main.world.add_child(h)
 	h.setup_ring(main, pos, max_r, spd, p_dmg, col)
+
+
+func _spawn_bone_hand(pos: Vector2, delay: float, p_dmg: float, r := 22.0):
+	var h = BossHazardScript.new()
+	main.world.add_child(h)
+	h.setup_bone_hand(main, pos, delay, p_dmg, r)
+	return h
 
 
 func _spawn_minion(enemy_id: String, pos: Vector2) -> void:
