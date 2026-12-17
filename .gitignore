@@ -62,6 +62,6 @@ tools/__pycache__/
 
 # Proposed enemies
 proposed_enemies
-
+sprites_list.md
 # Exceptions
 !exports/Web/*.pck

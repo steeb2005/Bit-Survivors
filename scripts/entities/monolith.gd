@@ -244,5 +244,13 @@ func _draw_biome_boss_ring(col: Color, pulse: float, rot: float) -> void:
 				pts2.append(Vector2.from_angle(a2) * (r * 0.84))
 			draw_polyline(pts1, Color(col.r, col.g, col.b, 0.80 + 0.18 * pulse), 2.2, false)
 			draw_polyline(pts2, Color(0.94, 0.72, 1.0, 0.56 + 0.22 * pulse), 1.6, false)
+		"Hell":
+			# Fiery obsidian-and-gold infernal ring with rotating flame spikes
+			draw_arc(Vector2.ZERO, r, 0.0, TAU, 36, Color(col.r, col.g, col.b, 0.80 + 0.18 * pulse), 2.6, false)
+			draw_arc(Vector2.ZERO, r * 0.80, 0.0, TAU, 24, Color(1.0, 0.78, 0.28, 0.52), 1.5, false)
+			for i in 8:
+				var a := rot * 0.75 + TAU * float(i) / 8.0
+				var d := Vector2.from_angle(a)
+				draw_line(d * (r - 6.0), d * (r + 10.0), Color(1.0, 0.62, 0.18, 0.90), 2.2)
 		_:
 			draw_arc(Vector2.ZERO, r, 0.0, TAU, 36, Color(col.r, col.g, col.b, 0.72 + 0.22 * pulse), 2.4, false)

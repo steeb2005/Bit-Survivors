@@ -45,6 +45,7 @@ const MAP_MUSIC := {
 	"Snow": "frozen_wastes",
 	"Sand": "scorched_sands",
 	"CrystalCaves": "crystal_caves",
+	"Hell": "dungeon",
 }
 const FALLBACK_MAP_MUSIC := "grasslands"
 const POOL_SIZE := 14

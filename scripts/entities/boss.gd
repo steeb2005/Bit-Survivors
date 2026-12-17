@@ -402,21 +402,230 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 					_end_special(1.1)
 
 		"hellfire_cross":
-			# Demon Lord: 3 dense rotating pulses of 8-10 fireballs.
-			if _spec_t <= 0.0:
-				sprite.play("Attack")
-				Sfx.play("shoot_fire", -4.0)
-				var n := 10 if _enraged else 8
-				var base := float(_spec_count) * (PI / float(n))
-				for i in n:
-					var a := base + TAU * float(i) / float(n)
-					_spawn_orb(global_position, Vector2.from_angle(a) * 155.0, dmg * 0.90,
-						Color(1.0, 0.30, 0.12), 7.5, 2.2)
-				_spec_count += 1
-				if _spec_count >= 3:
-					_end_special(1.3)
+			# Demon Lord (The Pyre / Gauntlet Finale — Very Difficult):
+			#   - Even cycle: 5-6 rapid counter-rotating bullet-hell spiral pulses of 14-18
+			#     fast fireballs + aimed snipe bursts so you cannot camp one safe lane!
+			#   - Odd cycle:  staggered wave of 8-11 towering Pillars of Fire erupting
+			#     from the ground along/around the player + a mid-wave 12-16 orb fire ring!
+			if _spec_cycle % 2 == 0:
+				if _spec_t <= 0.0:
+					sprite.play("Attack")
+					Sfx.play("shoot_fire", -3.0, 0.08)
+					var n := 18 if _enraged else 14
+					var spd := 210.0 if _enraged else 185.0
+					var dir_sign := 1.0 if (_spec_count % 2 == 0) else -1.0
+					var base := float(_spec_count) * (PI / float(n)) + dir_sign * 0.18
+					for i in n:
+						var a := base + TAU * float(i) / float(n)
+						var orb = _spawn_orb(global_position, Vector2.from_angle(a) * spd, dmg * 0.95,
+							Color(1.0, 0.32, 0.10), 7.5, 2.8)
+						orb.core_color = Color(1.0, 0.95, 0.65)
+					# Aimed fast snipe fan on alternating pulses to punish standing still
+					if _spec_count % 2 == 1:
+						var aim_a := (pl.global_position - global_position).angle()
+						var fan := 5 if _enraged else 3
+						for j in fan:
+							var fa := aim_a + (float(j) - float(fan - 1) * 0.5) * 0.18
+							var fast_orb = _spawn_orb(global_position, Vector2.from_angle(fa) * (spd + 45.0),
+								dmg * 0.95, Color(1.0, 0.58, 0.12), 8.0, 2.6)
+							fast_orb.core_color = Color(1.0, 0.98, 0.85)
+					_spec_count += 1
+					var pulses := 6 if _enraged else 5
+					if _spec_count >= pulses:
+						_spec_cycle += 1
+						_end_special(0.65 if _enraged else 0.85)
+					else:
+						_spec_t = 0.24 if _enraged else 0.30
+			else:
+				if _spec_phase == 0:
+					_spec_phase = 1
+					_spec_count = 0
+					_spec_t = 0.25
+					sprite.play("Attack")
+					Sfx.play("boss_roar", -4.0, 0.08)
 				else:
-					_spec_t = 0.50
+					var total_pillars := 11 if _enraged else 8
+					if _spec_t <= 0.0:
+						var lead := pl.aim_dir * float(_spec_count % 4) * 28.0
+						var jitter := Vector2.ZERO if _spec_count == 0 else Vector2(randf_range(-52.0, 52.0), randf_range(-46.0, 46.0))
+						_spawn_fire_pillar(pl.global_position + lead + jitter, 0.58 if _enraged else 0.68, dmg * 1.10, 26.0)
+						# Mid-wave simultaneous fireball ring to layer pressure with the fire pillars!
+						if _spec_count == 3:
+							Sfx.play("shoot_fire", -3.0)
+							var rn := 16 if _enraged else 12
+							for ri in rn:
+								var ra := TAU * float(ri) / float(rn)
+								var rorb = _spawn_orb(global_position, Vector2.from_angle(ra) * (195.0 if _enraged else 170.0),
+									dmg * 0.90, Color(1.0, 0.36, 0.10), 7.5, 2.7)
+								rorb.core_color = Color(1.0, 0.95, 0.65)
+						_spec_count += 1
+						if _spec_count >= total_pillars:
+							_spec_cycle += 1
+							_end_special(0.70 if _enraged else 0.90)
+						else:
+							_spec_t = 0.10 if _enraged else 0.13
+
+		"cerberus_tri":
+			# Cerberus (The Pyre Boss 1):
+			#   - Gatekeeper Charge / Leap (when player is far away or on odd cycles):
+			#     low-profile rush ending in a heavy paw slam + fiery shockwave ring.
+			#   - Tri-Elemental Volley (even cycles): 3-head readable cadence:
+			#     Head 1 = Ember arc, Head 2 = Necrotic/Void beam, Head 3 = Heavy slam!
+			if _spec_phase == 0:
+				# Decide combo on entry: far player triggers Gatekeeper Charge right away.
+				var use_charge := (_dist > 155.0) or (_spec_cycle % 2 == 1)
+				_spec_phase = 10 if use_charge else 1
+				_spec_count = 0
+				_spec_sub_t = 0.0
+				_spec_angle = (pl.global_position - global_position).angle()
+				_spec_t = 0.36 if use_charge else 0.30
+				sprite.play("Attack")
+				Sfx.play("boss_roar", -6.0, 0.08)
+			elif _spec_phase == 1:
+				# Tri-Elemental Volley: 1-2-3 head rhythm!
+				if _spec_t <= 0.0:
+					sprite.play("Attack")
+					sprite.frame = 1
+					var base_a := (pl.global_position - global_position).angle()
+					sprite.flip_h = cos(base_a) < 0.0
+					if _spec_count == 0:
+						# Head 1: Ember Ranged Arc
+						Sfx.play("shoot_fire", -3.0, 0.08)
+						var fan := 6 if _enraged else 4
+						for i in fan:
+							var a := base_a + (float(i) - float(fan - 1) * 0.5) * 0.24
+							var orb = _spawn_orb(global_position + Vector2(0, -4), Vector2.from_angle(a) * 160.0,
+								dmg * 0.85, Color(1.0, 0.42, 0.10), 7.5, 2.5)
+							orb.core_color = Color(1.0, 0.95, 0.65)
+							if i == int(fan / 2):
+								orb.trail_sheet = "demon_flames"
+								orb.trail_interval = 0.22
+								orb.trail_dur = 1.6
+								orb.trail_r = 11.0
+					elif _spec_count == 1:
+						# Head 2: Necrotic / Void Beam (tight piercing stream of void bolts)
+						Sfx.play("bolt", -3.0, 0.12)
+						var bolts := 6 if _enraged else 5
+						for i in bolts:
+							var spd := 185.0 + float(i) * 20.0
+							var orb = _spawn_orb(global_position, Vector2.from_angle(base_a) * spd,
+								dmg * 0.82, Color(0.68, 0.24, 1.0), 6.8, 2.4)
+							orb.core_color = Color(0.94, 0.82, 1.0)
+					else:
+						# Head 3: Heavy Slam (ground telegraph at player)
+						Sfx.play("bomb", -4.0)
+						Fx.poof(main.fx_layer, global_position, 1.3)
+						_spawn_telegraph(pl.global_position, 32.0, 0.58 if _enraged else 0.68,
+							dmg * 1.05, Color(1.0, 0.52, 0.16), 1.0, 0.0, 2.0)
+					_spec_count += 1
+					if _spec_count >= 3:
+						_spec_cycle += 1
+						_end_special(1.25)
+					else:
+						_spec_t = 0.44 if _enraged else 0.56
+			elif _spec_phase == 10:
+				# Gatekeeper Charge windup (low crouch)
+				sprite.scale = Vector2(1.18, 0.82)
+				_spec_angle = (pl.global_position - global_position).angle()
+				sprite.flip_h = cos(_spec_angle) < 0.0
+				if _spec_t <= 0.0:
+					_spec_phase = 11
+					_spec_t = 0.44
+					sprite.scale = Vector2(1.22, 0.84)
+					sprite.play("Attack")
+					Sfx.play("whip", -4.0, 0.10)
+			else:
+				# Low-profile Gatekeeper Rush -> heavy paw slam + shockwave ring!
+				var spd := 315.0 if _enraged else 275.0
+				global_position += Vector2.from_angle(_spec_angle) * spd * delta
+				_spec_sub_t -= delta
+				if _spec_sub_t <= 0.0:
+					_spec_sub_t = 0.09
+					Fx.poof(main.fx_layer, global_position, 0.55)
+				if _spec_t <= 0.0 or global_position.distance_to(pl.global_position) < 26.0:
+					sprite.scale = Vector2.ONE
+					Sfx.play("bomb", -3.0)
+					Fx.poof(main.fx_layer, global_position, 1.6)
+					if global_position.distance_to(pl.global_position) <= 40.0 and pl.invuln <= 0.0:
+						pl.take_damage(dmg * 0.95, global_position)
+					_spec_cycle += 1
+					_end_special(1.2)
+
+		"buer_wheel":
+			# Buer (The Pyre Boss 2):
+			#   - Even cycle: Omni-Directional 72-degree Star Cartwheel bouncing off arena walls!
+			#   - Odd cycle:  Apothecary Spores (control-inverting / slowing spore clouds +
+			#                 destructible Healing Herb Bulbs tethered to Buer!)
+			if _spec_cycle % 2 == 0:
+				if _spec_phase == 0:
+					if _spec_t <= 0.0:
+						_spec_phase = 1
+						var raw_a := (pl.global_position - global_position).angle()
+						# Snap launch direction to a 72-degree star spoke (TAU / 5)!
+						var star_step := TAU / 5.0
+						_spec_angle = roundf(raw_a / star_step) * star_step
+						_spec_t = 2.6 if _enraged else 2.2
+						sprite.play("Attack")
+						Sfx.play("whip", -4.0, 0.12)
+				else:
+					var roll_spd := 285.0 if _enraged else 240.0
+					global_position += Vector2.from_angle(_spec_angle) * roll_spd * delta
+					sprite.rotation += (11.5 if _enraged else 9.0) * delta
+					# Bounce off arena/viewport edges in sudden 72-degree star deflections!
+					var half: Vector2 = main.view_half() if main.has_method("view_half") else main.VIEW_HALF
+					var ctr: Vector2 = main.view_center() if main.has_method("view_center") else pl.global_position
+					var rel := global_position - ctr
+					var bounced := false
+					var vx := cos(_spec_angle)
+					var vy := sin(_spec_angle)
+					if rel.x < -half.x + 18.0 and vx < 0.0:
+						vx = absf(vx)
+						bounced = true
+					elif rel.x > half.x - 18.0 and vx > 0.0:
+						vx = -absf(vx)
+						bounced = true
+					if rel.y < -half.y + 18.0 and vy < 0.0:
+						vy = absf(vy)
+						bounced = true
+					elif rel.y > half.y - 18.0 and vy > 0.0:
+						vy = -absf(vy)
+						bounced = true
+					if bounced:
+						var star_step := TAU / 5.0
+						var refl := atan2(vy, vx)
+						_spec_angle = roundf(refl / star_step) * star_step
+						Sfx.play("hit", -5.0, 0.18)
+						Fx.poof(main.fx_layer, global_position, 0.9)
+					if _spec_t <= 0.0:
+						_spec_cycle += 1
+						_end_special(1.15)
+			else:
+				if _spec_t <= 0.0:
+					sprite.play("Attack")
+					Sfx.play("boss_roar", -5.0, 0.10)
+					# 1. Toxic Apothecary Spore Clouds (invert controls or slow!)
+					var clouds := 4 if _enraged else 3
+					for i in clouds:
+						var ang := TAU * float(i) / float(clouds) + randf_range(-0.3, 0.3)
+						var pos := pl.global_position + Vector2.from_angle(ang) * randf_range(46.0, 108.0)
+						var is_invert := (i % 2 == 0)
+						var z = BossHazardScript.new()
+						main.world.add_child(z)
+						if is_invert:
+							z.setup_zone(main, pos, 30.0, 4.6, dmg * 0.38, Color(0.66, 0.28, 0.92), 0.88, 0.4)
+							z.invert_dur = 1.6
+						else:
+							z.setup_zone(main, pos, 32.0, 5.0, dmg * 0.42, Color(0.32, 0.88, 0.38), 0.50, 1.1)
+					# 2. Destructible Healing Herb Bulbs tethered to Buer!
+					var bulbs := 3 if _enraged else 2
+					for b in bulbs:
+						var ang := TAU * float(b) / float(bulbs) + randf_range(-0.35, 0.35)
+						var bpos := global_position + Vector2.from_angle(ang) * randf_range(68.0, 105.0)
+						var bulb = BossHazardScript.new()
+						main.world.add_child(bulb)
+						bulb.setup_heal_bulb(main, self, bpos, 55.0 if not _enraged else 75.0, 0.03, 6.5)
+					_spec_cycle += 1
+					_end_special(1.35)
 
 		"skull_inferno":
 			# Dread Skull (Dungeon Finale): alternates between
@@ -1151,6 +1360,13 @@ func _spawn_bone_hand(pos: Vector2, delay: float, p_dmg: float, r := 22.0):
 	var h = BossHazardScript.new()
 	main.world.add_child(h)
 	h.setup_bone_hand(main, pos, delay, p_dmg, r)
+	return h
+
+
+func _spawn_fire_pillar(pos: Vector2, delay: float, p_dmg: float, r := 26.0):
+	var h = BossHazardScript.new()
+	main.world.add_child(h)
+	h.setup_fire_pillar(main, pos, delay, p_dmg, r)
 	return h
 
 

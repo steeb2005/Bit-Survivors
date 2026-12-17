@@ -7,6 +7,8 @@ extends Node2D
 ##   "zone"      — short-lived damaging/slowing ground patch
 ##   "ring"      — expanding shockwave ring
 ##   "bone_hand" — ground fissure telegraph that erupts a skeletal hand from below
+##   "fire_pillar" — volcanic vortex telegraph that erupts a towering pillar of fire
+##   "heal_bulb" — destructible Buer herb bulb that heals the boss until broken
 
 var main: Node = null
 var kind := "orb"
@@ -23,6 +25,7 @@ var launch_speed := 0.0
 var ricochet_left := 0
 var slow_mult := 1.0
 var slow_dur := 0.0
+var invert_dur := 0.0
 var spawn_zone_dur := 0.0
 var spawn_zone_r := 24.0
 var trail_sheet := ""
@@ -42,6 +45,14 @@ var _redraw_t := 0.0
 var _hit_player := false
 var _erupted := false
 var _sprite: AnimatedSprite2D = null
+
+# Destructible heal_bulb fields (compatible with main.breakables)
+var alive := true
+var hp := 55.0
+var _max_hp := 55.0
+var _heal_boss: Node2D = null
+var _heal_pct := 0.03
+var _bulb_flash := 0.0
 
 
 func setup_orb(p_main: Node, pos: Vector2, p_vel: Vector2, p_dmg: float, p_col: Color,
@@ -155,6 +166,60 @@ func setup_bone_hand(p_main: Node, pos: Vector2, p_delay: float, p_dmg: float, p
 	queue_redraw()
 
 
+func setup_fire_pillar(p_main: Node, pos: Vector2, p_delay: float, p_dmg: float, p_r := 26.0) -> void:
+	main = p_main
+	kind = "fire_pillar"
+	position = pos
+	delay = p_delay
+	damage = p_dmg
+	radius = p_r
+	color = Color(1.0, 0.36, 0.10)
+	lifetime = p_delay + 0.72
+	z_index = 3
+	queue_redraw()
+
+
+func setup_heal_bulb(p_main: Node, p_boss: Node2D, pos: Vector2, p_hp := 55.0,
+		p_heal_pct := 0.03, p_dur := 6.5) -> void:
+	main = p_main
+	_heal_boss = p_boss
+	kind = "heal_bulb"
+	position = pos
+	radius = 14.0
+	hp = p_hp
+	_max_hp = p_hp
+	_heal_pct = p_heal_pct
+	lifetime = p_dur
+	color = Color(0.32, 0.95, 0.46)
+	alive = true
+	_tick_t = 0.85
+	z_index = 3
+	if main != null and not main.breakables.has(self):
+		main.breakables.append(self)
+	queue_redraw()
+
+
+func _exit_tree() -> void:
+	if main != null and main.breakables.has(self):
+		main.breakables.erase(self)
+
+
+func take_damage(amount: float) -> void:
+	if kind != "heal_bulb" or not alive:
+		return
+	hp -= amount
+	_bulb_flash = 0.12
+	queue_redraw()
+	if hp <= 0.0:
+		alive = false
+		if main != null:
+			main.breakables.erase(self)
+			if main.fx_layer != null:
+				Fx.poof(main.fx_layer, global_position, 1.0)
+		Sfx.play("hit", -5.0, 0.15)
+		queue_free()
+
+
 func _physics_process(delta: float) -> void:
 	if main == null or main.game_over or main.won:
 		queue_free()
@@ -177,6 +242,10 @@ func _physics_process(delta: float) -> void:
 			_tick_ring(delta, pl)
 		"bone_hand":
 			_tick_bone_hand(delta, pl)
+		"fire_pillar":
+			_tick_fire_pillar(delta, pl)
+		"heal_bulb":
+			_tick_heal_bulb(delta)
 
 
 func _tick_orb(delta: float, pl: Player) -> void:
@@ -284,8 +353,11 @@ func _tick_zone(delta: float, pl: Player) -> void:
 			_redraw_t = 0.05
 			queue_redraw()
 	var dist := global_position.distance_to(pl.global_position)
-	if dist <= radius + 4.0 and slow_mult < 1.0 and slow_dur > 0.0:
-		pl.apply_slow(slow_mult, 0.35)
+	if dist <= radius + 4.0:
+		if slow_mult < 1.0 and slow_dur > 0.0:
+			pl.apply_slow(slow_mult, 0.35)
+		if invert_dur > 0.0:
+			pl.apply_invert(invert_dur)
 	_tick_t -= delta
 	if _tick_t <= 0.0:
 		_tick_t = 0.55
@@ -344,6 +416,69 @@ func _tick_bone_hand(delta: float, pl: Player) -> void:
 		queue_free()
 
 
+func _tick_fire_pillar(delta: float, pl: Player) -> void:
+	if not _erupted:
+		_redraw_t -= delta
+		if _redraw_t <= 0.0:
+			_redraw_t = 0.05
+			queue_redraw()
+		if _age < delay:
+			return
+		# Erupt towering swirling Pillar of Fire skyward!
+		_erupted = true
+		var meta: Array = DB.PROJ_SHEETS["fire_pillar"]
+		_sprite = AnimatedSprite2D.new()
+		_sprite.sprite_frames = SpriteLib.strip_frames("fire_pillar", meta[0], meta[1], meta[2], meta[3], meta[4], false)
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_sprite.offset = Vector2(0.0, -28.0)
+		_sprite.scale = Vector2.ONE * 1.65
+		_sprite.flip_h = randf() < 0.5
+		add_child(_sprite)
+		_sprite.play("fx")
+		queue_redraw()
+		if erupt_fx:
+			Fx.poof(main.fx_layer, global_position, 1.1)
+		if erupt_sfx:
+			Sfx.play("bomb", -7.0, 0.14)
+		if global_position.distance_to(pl.global_position) <= radius + 5.0 and pl.invuln <= 0.0:
+			_hit_player = true
+			pl.take_damage(damage, global_position)
+		return
+	# Active roaring pillar burn window (~0.32s after eruption).
+	if not _hit_player and _age <= delay + 0.32:
+		if global_position.distance_to(pl.global_position) <= radius + 4.0 and pl.invuln <= 0.0:
+			_hit_player = true
+			pl.take_damage(damage, global_position)
+	if _age >= lifetime:
+		if main != null and main.world != null:
+			var z = get_script().new()
+			main.world.add_child(z)
+			z.setup_flame_zone(main, global_position, radius * 0.65, 1.6, damage * 0.40, "demon_flames")
+		queue_free()
+
+
+func _tick_heal_bulb(delta: float) -> void:
+	if not alive or _age >= lifetime or _heal_boss == null or not is_instance_valid(_heal_boss) or not _heal_boss.alive:
+		alive = false
+		queue_free()
+		return
+	if _bulb_flash > 0.0:
+		_bulb_flash = maxf(0.0, _bulb_flash - delta)
+	_redraw_t -= delta
+	if _redraw_t <= 0.0:
+		_redraw_t = 0.05
+		queue_redraw()
+	_tick_t -= delta
+	if _tick_t <= 0.0:
+		_tick_t = 0.95
+		var heal_amt: float = _heal_boss.max_hp * _heal_pct
+		_heal_boss.hp = minf(_heal_boss.max_hp, _heal_boss.hp + heal_amt)
+		if main != null and main.hud != null:
+			main.hud.update_boss(_heal_boss.title, _heal_boss.hp / maxf(1.0, _heal_boss.max_hp))
+		if main != null and main.fx_layer != null:
+			Fx.sparkle(main.fx_layer, _heal_boss.global_position, 0.75)
+
+
 func _draw() -> void:
 	match kind:
 		"orb":
@@ -384,3 +519,33 @@ func _draw() -> void:
 			draw_line(Vector2(-w, 1.0), Vector2(-w * 0.3, -2.0), Color(0.95, 0.45, 0.16, 0.9), 1.6)
 			draw_line(Vector2(-w * 0.3, -2.0), Vector2(w * 0.35, 2.0), Color(1.0, 0.78, 0.30, 0.95), 1.6)
 			draw_line(Vector2(w * 0.35, 2.0), Vector2(w, -1.0), Color(0.95, 0.45, 0.16, 0.9), 1.6)
+		"fire_pillar":
+			if _erupted:
+				return
+			var p := clampf(_age / maxf(0.05, delay), 0.0, 1.0)
+			draw_circle(Vector2.ZERO, radius, Color(0.85, 0.18, 0.05, 0.16 + 0.28 * p))
+			draw_arc(Vector2.ZERO, radius, 0.0, TAU, 20, Color(1.0, 0.42, 0.10, 0.90), 2.0)
+			draw_arc(Vector2.ZERO, radius * p, 0.0, TAU, 16, Color(1.0, 0.90, 0.45, 0.85), 1.8)
+			# Swirling volcanic fissure cross inside the warning ring
+			var w := radius * 0.58 * (0.45 + 0.55 * p)
+			var spin := _age * 4.0
+			for k in 3:
+				var a := spin + TAU * float(k) / 3.0
+				var d := Vector2.from_angle(a)
+				draw_line(-d * w * 0.35, d * w, Color(1.0, 0.72, 0.22, 0.85), 1.5)
+		"heal_bulb":
+			var pulse := 0.5 + 0.5 * sin(_age * 8.0)
+			# Emerald healing tether beam connecting bulb to Buer!
+			if _heal_boss != null and is_instance_valid(_heal_boss):
+				var to_b := to_local(_heal_boss.global_position)
+				draw_line(Vector2.ZERO, to_b, Color(0.28, 0.96, 0.48, 0.35 + 0.25 * pulse), 3.0)
+				draw_line(Vector2.ZERO, to_b, Color(0.85, 1.0, 0.80, 0.65), 1.2)
+			var body_col := Color.WHITE if _bulb_flash > 0.0 else Color(0.24, 0.82, 0.38)
+			draw_circle(Vector2.ZERO, radius + 3.0, Color(0.28, 0.95, 0.46, 0.20 + 0.14 * pulse))
+			draw_circle(Vector2.ZERO, radius * 0.78, Color(0.10, 0.07, 0.14))
+			draw_circle(Vector2.ZERO, radius * 0.66, body_col)
+			draw_circle(Vector2(-2.0, -2.0), radius * 0.28, Color(0.82, 1.0, 0.72))
+			# Mini HP bar below bulb so player knows it's destructible
+			var pct := clampf(hp / maxf(1.0, _max_hp), 0.0, 1.0)
+			draw_rect(Rect2(-11.0, 13.0, 22.0, 3.0), Color(0.08, 0.08, 0.10, 0.85))
+			draw_rect(Rect2(-10.0, 13.5, 20.0 * pct, 2.0), Color(0.35, 0.95, 0.48))

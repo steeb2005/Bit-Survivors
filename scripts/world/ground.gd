@@ -24,6 +24,7 @@ const BIOME_PROPS := {
 	"Dungeon": [PROPS_DIR + "pillar.png", "res://assets/sprites/rocks/cleft_boulder_Yaw000.png"],
 	"Snow": [PROPS_DIR + "tree_pine.png", PROPS_DIR + "ice_spire.png"],
 	"Sand": [PROPS_DIR + "cactus.png", PROPS_DIR + "ruin_obelisk.png"],
+	"Hell": [PROPS_DIR + "hell_pillar.png", PROPS_DIR + "hell_pillar.png", PROPS_DIR + "hell_pillar_broken.png"],
 }
 
 const BIOME_BREAKABLE := {
@@ -32,6 +33,7 @@ const BIOME_BREAKABLE := {
 	"Snow": PROPS_DIR + "ice_crystal.png",
 	"Sand": PROPS_DIR + "sand_urn.png",
 	"CrystalCaves": PROPS_DIR + "crystal_cache.png",
+	"Hell": PROPS_DIR + "ash_urn.png",
 }
 
 # --- Crystal Caves dressing -------------------------------------------------
@@ -401,6 +403,8 @@ static func _trail_palette_for(biome: String) -> Array[Color]:
 			return [Color(0.76, 0.62, 0.42), Color(0.69, 0.55, 0.36), Color(0.72, 0.58, 0.38), Color(0.65, 0.51, 0.33)]
 		"CrystalCaves":
 			return [Color(0.22, 0.21, 0.30), Color(0.26, 0.24, 0.34), Color(0.16, 0.16, 0.23), Color(0.19, 0.18, 0.26)]
+		"Hell":
+			return [Color(0.20, 0.12, 0.13), Color(0.15, 0.09, 0.10), Color(0.28, 0.12, 0.10), Color(0.22, 0.10, 0.09)]
 		_:
 			return [Color(0.46, 0.35, 0.24), Color(0.40, 0.30, 0.20), Color(0.24, 0.38, 0.20), Color(0.21, 0.33, 0.17)]
 

@@ -170,6 +170,7 @@ const STRINGS := {
 	"banner.flyby_wolves": "A WOLF PACK HUNTS YOU!",
 	"banner.flyby_jackals": "JACKAL RAIDERS AMBUSH!",
 	"banner.flyby_glow_bats": "GLOW BATS ERUPT FROM THE CAVERN!",
+	"banner.flyby_flame_skulls": "FLAME SKULLS SWARM THE ASH!",
 	"banner.pincer": "PINCER AMBUSH!",
 	"banner.blood_moon": "THE BLOOD MOON RISES!",
 	"banner.boss_approaches_fmt": "%s APPROACHES!",

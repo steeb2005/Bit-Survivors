@@ -181,8 +181,37 @@ Planned to give Bit Survivors a distinct mechanical identity beyond a standard S
 
 ---
 
+## Boss Difficulty Rebalance Audit (Target: 1st = Doable, 2nd = Moderate, Final = Very Difficult)
+*(Audit only — no code changed yet except `Demon_Lord`.)*
+- [ ] **Grasslands (`Grass`):**
+  - **Boss 1 — `Slime_King`** (900 HP, `slime_slam`): **Good (Doable)** — clean telegraphed leap + mini slimes.
+  - **Boss 2 — `Treant`** (1700 HP, `grasping_roots`): **Too Easy** — only 3–5 slow telegraphs on a single pattern with 1.2s cooldown. Add a 2nd alternating attack (e.g., radial thorn burst or wider root cage) and bump HP to ~2400.
+  - **Final — `Sylvan_Hydra`** (8500 HP, `venom_volley`): **Too Easy for Final** — only 3 small 3–4 orb fans (`150 px/s`). Upgrade to denser multi-head fans (6–8 orbs, faster) + alternating venom rain / toxic puddle barrage + tighter cooldown.
+- [ ] **Sunken Dungeon (`Dungeon`):**
+  - **Boss 1 — `Reaper`** (3200 HP, 54 spd, 30 dmg, `blink_slash`): **Way Too Hard for Boss 1** — has 3.5× the HP, 2× the damage, and 2× the speed of other Boss 1s (Slime King/Wendigo/Scorpion are 900–950 HP, 14–15 dmg)! Lower to ~1200 HP / ~42 spd / ~18 dmg for Slot 1.
+  - **Boss 2 — `Vampire_Lord`** (4800 HP, `blood_nova`): **Slightly High HP / Good Mechanics** — 2-ring Blood Nova + Bat swarm feels great for Boss 2; trim HP slightly (~3400–3800) if needed to match other Slot 2s.
+  - **Final — `Dread_Skull`** (9000 HP, `skull_inferno`): **Moderate -> Buff to Very Difficult** — mouth fireballs (3–5 fan) & 5–7 skeleton hands are readable; increase fireball volley density/speed (5–7 fan + faster cadence) and summon 7–10 hands with tighter cooldown.
+- [ ] **Frozen Wastes (`Snow`):**
+  - **Boss 1 — `Wendigo`** (950 HP, `triple_pounce`): **Good (Doable)** — fast 3-dash sidestep check; enraged 6 dashes at `520 px/s` can feel spiky for a Boss 1 (consider capping enraged dashes at 4–5).
+  - **Boss 2 — `Frost_Wyrm`** (2900 HP, `ice_breath`): **Good (Moderate)** — twin sweeping frost streams + glacial lunge + frost ring hits the sweet spot.
+  - **Final — `Ice_Queen`** (8800 HP, `glacial_barrage`): **Good (Very Difficult)** — 3-pattern cryo rotation (blizzard ring + spirals, ice lance fans + shockwave, hailstorm) is a strong benchmark for other Final bosses.
+- [ ] **Scorched Sands (`Sand`):**
+  - **Boss 1 — `Giant_Scorpion`** (950 HP, `venom_lob`): **Good (Doable)** — 2 predicted venom volleys leaving poison pools.
+  - **Boss 2 — `Stone_Golem`** (2800 HP, `seismic_slam`): **Good (Moderate)** — alternating ground-pound tremors + sweeping dual Sandstorms.
+  - **Final — `Pharaoh_Lich`** (9000 HP, `tomb_curse`): **Slightly Easy for Final** — Mummies + 2 delayed homing orb waves can be kited easily. Add a 2nd alternating attack (e.g., cursed obelisk beams or denser orb spiral) and shorter cooldown.
+- [ ] **Crystal Caves (`CrystalCaves`):**
+  - **Boss 1 — `Crystal_Wyrm`** (1800 HP, `prism_ricochet`): **Slightly Hard for Boss 1** — double-bouncing ricochet shards + high-speed shard dash + 1800 HP is closer to Boss 2 difficulty (fine for late-Gauntlet Stage 3, slightly tough in Classic 5:00).
+  - **Boss 2 — `Crystal_Titan`** (3600 HP, `shatter_spires`): **Good (Moderate)** — cascading spire lines + X-shaped barrage feels punchy.
+  - **Final — `Crystal_Crab`** (9200 HP, `shell_spin`): **Moderate -> Buff to Very Difficult** — stationary alternating volleys + vertical crystal jumps are clean; speed up volley cadence and add more falling crystal telegraphs when enraged.
+- [ ] **The Pyre (`Hell`):**
+  - **Boss 1 — `Cerberus`** (1900 HP, `cerberus_tri`): **Good (Doable / Late-Gauntlet Boss 1)** — readable 3-head combo + Gatekeeper charge (without shockwave).
+  - **Boss 2 — `Buer`** (3800 HP, `buer_wheel`): **Good (Moderate)** — 72° bouncing cartwheel + Apothecary Spores & destructible Healing Bulbs forces active target switching.
+  - **Final — `Demon_Lord`** (9000 HP, `hellfire_cross`): **Upgraded to Very Difficult** — 5–6 rapid counter-rotating 14–18 orb spiral curtains + aimed snipe fans + staggered waves of 8–11 towering Fire Pillars with mid-wave fireball rings.
+
+---
+
 ## Remaining Backlog (Post-Completion Ideas)
-- [ ] **6th Map — Hell / Inferno (Gauntlet Finale):** Add a 6th fiery/obsidian Hell biome as the final Gauntlet stage (keeping Crystal Caves as an earlier map), including tileset/props/monolith, native mob/elite/boss roster (or promoting/replacing Demon Lord as the finale boss), music track, and arena mechanic.
+- [x] **6th Map — Hell / Inferno (Gauntlet Finale):** Add a 6th fiery/obsidian Hell biome as the final Gauntlet stage (keeping Crystal Caves as an earlier map), including tileset/props/monolith, native mob/elite/boss roster (or promoting/replacing Demon Lord as the finale boss), music track, and arena mechanic. *(Done: Ember Grounds `Hell` biome, sprites, mobs, elites, Cerberus/Molten Colossus/Demon Lord, and Dungeon `Crypt_Ghoul` swap; dedicated `hell.ogg` + Phase 4 arena mechanic optional later.)*
 - [ ] Web export preset (needs WASM template + audio latency testing)
 - [ ] Real translation files (CSV/PO) consuming the `L` table keys
 - [ ] More heroes / weapon evolutions

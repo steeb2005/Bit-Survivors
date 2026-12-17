@@ -17,14 +17,16 @@ const BIOME_PROPS := {
 	"Snow": ["tree_pine.png", "ice_spire.png", "ice_crystal.png"],
 	"Sand": ["cactus.png", "ruin_obelisk.png", "sand_urn.png"],
 	"CrystalCaves": ["crystal_cache.png"],
+	"Hell": ["hell_pillar.png", "hell_pillar_broken.png", "ash_urn.png"],
 }
 
 const BIOME_MOBS := {
 	"Grass": ["Slime", "Goblin", "Shroom", "Bee", "Bat"],
-	"Dungeon": ["Skeleton", "Cultist", "Ghost", "Skull", "Imp"],
+	"Dungeon": ["Skeleton", "Cultist", "Ghost", "Skull", "Crypt_Ghoul"],
 	"Snow": ["Frost_Wolf", "Snowman", "Frozen_Draugr", "Ice_Banshee", "Frost_Wisp"],
 	"Sand": ["Scorpion", "Jackal_Raider", "Mummy", "Dust_Sprite", "Snake"],
 	"CrystalCaves": ["Crystal_Mite", "Glow_Bat", "Spore_Puff", "Amethyst_Spider", "Prism_Wraith"],
+	"Hell": ["Imp", "Ash_Hound", "Cinder_Cultist", "Hell_Fiend", "Flame_Skull"],
 }
 
 const BIOME_TINTS := {
@@ -33,6 +35,7 @@ const BIOME_TINTS := {
 	"Snow": Color(0.58, 0.68, 0.80, 1.0),
 	"Sand": Color(0.68, 0.58, 0.46, 1.0),
 	"CrystalCaves": Color(0.56, 0.48, 0.72, 1.0),
+	"Hell": Color(0.68, 0.44, 0.38, 1.0),
 }
 
 const BIOME_GLOW := {
@@ -41,6 +44,7 @@ const BIOME_GLOW := {
 	"Snow": Color(0.48, 0.86, 1.0),
 	"Sand": Color(1.0, 0.66, 0.24),
 	"CrystalCaves": Color(0.76, 0.40, 1.0),
+	"Hell": Color(1.0, 0.36, 0.14),
 }
 
 # Shared camera & biome state so switching between Title <-> Map Select keeps

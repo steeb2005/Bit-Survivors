@@ -20,6 +20,9 @@ var _tooltip: Control
 var _live_bg: Control
 var _classic_btn: Button
 var _gauntlet_btn: Button
+var _cards_scroll: ScrollContainer
+var _scroll_left_btn: Button
+var _scroll_right_btn: Button
 
 # Card geometry. Every card is exactly the same size, whatever its
 # description says: an autowrap Label reports a minimum height that depends
@@ -60,16 +63,51 @@ func _ready() -> void:
 	_gauntlet_btn.pressed.connect(func() -> void: _set_mode("gauntlet"))
 	mode_row.add_child(_gauntlet_btn)
 	v.add_child(UiKit.divider())
-	# Map cards.
+	# Horizontally scrollable map cards row with left/right buttons + mouse wheel support.
+	var cards_margin := MarginContainer.new()
+	cards_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cards_margin.add_theme_constant_override("margin_left", 24)
+	cards_margin.add_theme_constant_override("margin_right", 24)
+	v.add_child(cards_margin)
+
+	var cards_bar := HBoxContainer.new()
+	cards_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	cards_bar.add_theme_constant_override("separation", 8)
+	cards_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cards_margin.add_child(cards_bar)
+
+	_scroll_left_btn = UiKit.button("<", 24, "dark")
+	_scroll_left_btn.custom_minimum_size = Vector2(44, 72)
+	_scroll_left_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_scroll_left_btn.pressed.connect(func() -> void: _scroll_cards_by(-int(CARD_SIZE.x + 12)))
+	cards_bar.add_child(_scroll_left_btn)
+
+	_cards_scroll = ScrollContainer.new()
+	_cards_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cards_scroll.custom_minimum_size = Vector2(0, CARD_SIZE.y + 10)
+	_cards_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_cards_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_cards_scroll.follow_focus = true
+	_cards_scroll.gui_input.connect(_on_cards_scroll_gui_input)
+	_style_thin_scrollbar(_cards_scroll.get_h_scroll_bar())
+	cards_bar.add_child(_cards_scroll)
+
 	var cards := HBoxContainer.new()
-	cards.alignment = BoxContainer.ALIGNMENT_CENTER
+	cards.alignment = BoxContainer.ALIGNMENT_BEGIN
 	cards.add_theme_constant_override("separation", 12)
-	v.add_child(cards)
+	cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cards_scroll.add_child(cards)
 	for i in DB.MAP_ORDER.size():
 		var map_id: String = DB.MAP_ORDER[i]
 		var card := _make_card(map_id, i)
 		cards.add_child(card)
 		_cards[map_id] = card
+
+	_scroll_right_btn = UiKit.button(">", 24, "dark")
+	_scroll_right_btn.custom_minimum_size = Vector2(44, 72)
+	_scroll_right_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_scroll_right_btn.pressed.connect(func() -> void: _scroll_cards_by(int(CARD_SIZE.x + 12)))
+	cards_bar.add_child(_scroll_right_btn)
 	# Compact Hero Selector cards with visible pixel-art sprites & weapon icons.
 	var hero_row := HBoxContainer.new()
 	hero_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -287,10 +325,75 @@ func _select_hero(index: int, silent := false) -> void:
 func _select(index: int, silent := false) -> void:
 	_selected = clampi(index, 0, DB.MAP_ORDER.size() - 1)
 	_refresh_cards()
+	call_deferred("_ensure_selected_card_visible")
 	if _live_bg != null and _mode == "classic" and not silent:
 		_live_bg.set_biome(DB.MAP_ORDER[_selected], true)
 	if not silent:
 		Sfx.play("click", -10.0)
+
+
+func _scroll_cards_by(delta_px: int) -> void:
+	if _cards_scroll == null:
+		return
+	var target := maxi(0, _cards_scroll.scroll_horizontal + delta_px)
+	var tw := create_tween()
+	tw.tween_property(_cards_scroll, "scroll_horizontal", target, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	Sfx.play("click", -12.0)
+
+
+func _ensure_selected_card_visible() -> void:
+	if _cards_scroll == null or DB.MAP_ORDER.is_empty():
+		return
+	var map_id: String = DB.MAP_ORDER[_selected]
+	var card: Control = _cards.get(map_id)
+	if card == null or not is_instance_valid(card):
+		return
+	var view_w := _cards_scroll.size.x
+	if view_w <= 1.0:
+		return
+	var left := card.position.x
+	var right := left + card.size.x
+	var cur := float(_cards_scroll.scroll_horizontal)
+	var target := cur
+	if left < cur:
+		target = maxf(0.0, left - 8.0)
+	elif right > cur + view_w:
+		target = right - view_w + 8.0
+	if absf(target - cur) > 1.0:
+		var tw := create_tween()
+		tw.tween_property(_cards_scroll, "scroll_horizontal", int(target), 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func _on_cards_scroll_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_cards_scroll.scroll_horizontal = maxi(0, _cards_scroll.scroll_horizontal - 90)
+			accept_event()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_cards_scroll.scroll_horizontal += 90
+			accept_event()
+
+
+func _style_thin_scrollbar(sb: HScrollBar) -> void:
+	if sb == null:
+		return
+	sb.custom_minimum_size = Vector2(0, 5)
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.08, 0.09, 0.12, 0.45)
+	track.set_corner_radius_all(3)
+	track.content_margin_top = 2
+	track.content_margin_bottom = 2
+	var grab := StyleBoxFlat.new()
+	grab.bg_color = Color(0.55, 0.60, 0.72, 0.65)
+	grab.set_corner_radius_all(3)
+	var grab_hi := StyleBoxFlat.new()
+	grab_hi.bg_color = Color(0.86, 0.76, 0.46, 0.90)
+	grab_hi.set_corner_radius_all(3)
+	sb.add_theme_stylebox_override("scroll", track)
+	sb.add_theme_stylebox_override("scroll_focus", track)
+	sb.add_theme_stylebox_override("grabber", grab)
+	sb.add_theme_stylebox_override("grabber_highlight", grab_hi)
+	sb.add_theme_stylebox_override("grabber_pressed", grab_hi)
 
 
 func _set_mode(mode: String) -> void:
@@ -340,9 +443,12 @@ func _refresh_cards() -> void:
 				elif sec_n == 2:
 					stat_lbl.text = L.t("map.gauntlet_sec2")
 					stat_lbl.add_theme_color_override("font_color", Color(0.45, 0.85, 1.0))
+				elif sec_n == 3:
+					stat_lbl.text = "STAGE 3"
+					stat_lbl.add_theme_color_override("font_color", Color(0.84, 0.56, 1.0))
 				else:
 					stat_lbl.text = L.t("map.gauntlet_sec3")
-					stat_lbl.add_theme_color_override("font_color", Color(0.96, 0.55, 0.85))
+					stat_lbl.add_theme_color_override("font_color", Color(1.0, 0.42, 0.18))
 		else:
 			var sel: bool = id == map_id
 			gem.visible = sel
@@ -377,6 +483,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if vp != null:
 			vp.set_input_as_handled()
 		_go_back()
+	elif event.is_action_pressed("ui_left"):
+		if vp != null:
+			vp.set_input_as_handled()
+		_select(_selected - 1)
+	elif event.is_action_pressed("ui_right"):
+		if vp != null:
+			vp.set_input_as_handled()
+		_select(_selected + 1)
 	elif event.is_action_pressed("ui_accept"):
 		if vp != null:
 			vp.set_input_as_handled()

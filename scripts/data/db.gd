@@ -51,6 +51,7 @@ const PROJ_SHEETS := {
 	"javelin_attack": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin_Attack.png", 32, 32, 1, 1],
 	"sandstorm": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Sandstorm.png", 24, 24, 4, 12],
 	"bone_hand": [SPRITES_DIR + "/Bosses/Effect_Skeleton_Hand.png", 32, 32, 6, 10],
+	"fire_pillar": [SPRITES_DIR + "/Bosses/Effect_Fire_Pillar.png", 32, 64, 6, 9],
 }
 
 const FX_SHEETS := {
@@ -153,6 +154,7 @@ const MONOLITH_SPRITE_FILES := {
 	"Snow": SPRITES_DIR + "/Props/Monolith_Snow.png",
 	"Sand": SPRITES_DIR + "/Props/Monolith_Sand.png",
 	"CrystalCaves": SPRITES_DIR + "/Props/Monolith_CrystalCaves.png",
+	"Hell": SPRITES_DIR + "/Props/Monolith_Hell.png",
 }
 
 const MONOLITH_COLORS := {
@@ -161,6 +163,7 @@ const MONOLITH_COLORS := {
 	"Snow": Color(0.45, 0.88, 1.0),
 	"Sand": Color(1.0, 0.72, 0.24),
 	"CrystalCaves": Color(0.78, 0.42, 1.0),
+	"Hell": Color(1.0, 0.34, 0.14),
 }
 
 
@@ -249,19 +252,27 @@ const MAPS := {
 		"tiles": SPRITES_DIR + "/Tiles/caverns_starter_16x16.png",
 		"preview": SPRITES_DIR + "/Maps/preview_CrystalCaves.png",
 	},
+	"Hell": {
+		"name": "The Pyre",
+		"desc": "Charred volcanic ash, glowing magma fissures, and gilded infernal ruins.",
+		"tiles": SPRITES_DIR + "/Tiles/Tiles_Hell_16px.png",
+		"preview": SPRITES_DIR + "/Maps/preview_Hell.png",
+	},
 }
 
 ## Display order of the map-select screen.
-const MAP_ORDER := ["Grass", "Dungeon", "Snow", "Sand", "CrystalCaves"]
+const MAP_ORDER := ["Grass", "Dungeon", "Snow", "Sand", "CrystalCaves", "Hell"]
 
 ## Sectioned progression for Gauntlet (Objective-Driven) mode:
 ## Section 1: Grasslands <-> Sunken Dungeon (strictly random start between these two, clear both)
 ## Section 2: Frozen Wastes <-> Scorched Sands (random start between these two, clear both)
-## Section 3 (Finale): Crystal Caves
+## Section 3: Crystal Caves
+## Section 4 (Finale): Ember Grounds (Hell)
 const GAUNTLET_SECTIONS := [
 	["Grass", "Dungeon"],
 	["Snow", "Sand"],
 	["CrystalCaves"],
+	["Hell"],
 ]
 
 const MONOLITH_COUNT := 3
@@ -321,6 +332,7 @@ const ENEMIES := {
 	"Briar_Boar": {"hp": 68.0, "spd": 35.0, "dmg": 14.0, "xp": 6},
 	"Moss_Golem": {"hp": 105.0, "spd": 18.5, "dmg": 17.0, "xp": 8},
 	# Dungeon new
+	"Crypt_Ghoul": {"hp": 11.0, "spd": 56.0, "dmg": 7.0, "xp": 2},
 	"Gargoyle": {"hp": 78.0, "spd": 28.0, "dmg": 15.0, "xp": 6},
 	"Bone_Hulk": {"hp": 110.0, "spd": 19.0, "dmg": 18.0, "xp": 8},
 	# Snow new
@@ -343,6 +355,12 @@ const ENEMIES := {
 	"Spore_Puff": {"hp": 13.0, "spd": 24.0, "dmg": 6.0, "xp": 1},
 	"Amethyst_Spider": {"hp": 18.0, "spd": 49.5, "dmg": 9.0, "xp": 2},
 	"Prism_Wraith": {"hp": 52.0, "spd": 41.5, "dmg": 14.0, "xp": 5, "alpha": 0.85},
+	# Hell (Ember Grounds) new
+	"Ash_Hound": {"hp": 14.0, "spd": 55.0, "dmg": 7.0, "xp": 2},
+	"Cinder_Cultist": {"hp": 26.0, "spd": 36.0, "dmg": 10.0, "xp": 3},
+	"Hell_Fiend": {"hp": 48.0, "spd": 42.0, "dmg": 13.0, "xp": 5},
+	"Obsidian_Golem": {"hp": 112.0, "spd": 19.5, "dmg": 18.0, "xp": 8},
+	"Brimstone_Knight": {"hp": 88.0, "spd": 31.0, "dmg": 17.0, "xp": 7},
 }
 
 # ---------------------------------------------------------------------------
@@ -366,6 +384,9 @@ const ELITES := {
 	# CrystalCaves
 	"Geode_Shell": {"hp": 240.0, "spd": 27.0, "dmg": 16.0, "xp": 65, "scale": 1.45},
 	"Prism_Sentinel": {"hp": 520.0, "spd": 24.0, "dmg": 25.0, "xp": 85, "scale": 1.5},
+	# Hell (Ember Grounds)
+	"Hellfire_Executioner": {"hp": 260.0, "spd": 38.0, "dmg": 18.0, "xp": 70, "scale": 1.45},
+	"Brimstone_Behemoth": {"hp": 550.0, "spd": 23.0, "dmg": 26.0, "xp": 90, "scale": 1.5},
 }
 
 # ---------------------------------------------------------------------------
@@ -392,6 +413,9 @@ const BOSSES := {
 	"Crystal_Wyrm": {"hp": 1800.0, "spd": 33.5, "dmg": 19.0, "xp": 85, "scale": 1.7, "r": 13.0, "title": "CRYSTAL WYRM", "enrage": 110.0, "special": "prism_ricochet"},
 	"Crystal_Titan": {"hp": 3600.0, "spd": 24.0, "dmg": 26.0, "xp": 120, "scale": 1.8, "r": 14.0, "title": "CRYSTAL TITAN", "enrage": 100.0, "special": "shatter_spires"},
 	"Crystal_Crab": {"hp": 9200.0, "spd": 33.5, "dmg": 35.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "CRYSTAL CRAB", "final": true, "enrage": 95.0, "special": "shell_spin"},
+	# Hell (The Pyre)
+	"Cerberus": {"hp": 1900.0, "spd": 36.0, "dmg": 20.0, "xp": 90, "scale": 1.7, "r": 13.0, "title": "CERBERUS", "enrage": 110.0, "special": "cerberus_tri"},
+	"Buer": {"hp": 3800.0, "spd": 28.0, "dmg": 26.0, "xp": 125, "scale": 1.85, "r": 14.0, "title": "BUER", "enrage": 100.0, "special": "buer_wheel"},
 }
 
 const BOSS_SCHEDULE := [
@@ -427,6 +451,11 @@ const MAP_BOSS_SCHEDULES := {
 		{"t": 300.0, "id": "Crystal_Wyrm"},
 		{"t": 660.0, "id": "Crystal_Titan"},
 		{"t": 900.0, "id": "Crystal_Crab"},
+	],
+	"Hell": [
+		{"t": 300.0, "id": "Cerberus"},
+		{"t": 660.0, "id": "Buer"},
+		{"t": 900.0, "id": "Demon_Lord"},
 	],
 }
 
@@ -465,6 +494,7 @@ const MAP_FLYBY_EVENTS := {
 	"Snow": {"id": "Frost_Wolf", "count": 26, "banner": "banner.flyby_wolves"},
 	"Sand": {"id": "Jackal_Raider", "count": 26, "banner": "banner.flyby_jackals"},
 	"CrystalCaves": {"id": "Glow_Bat", "count": 48, "banner": "banner.flyby_glow_bats"},
+	"Hell": {"id": "Flame_Skull", "count": 48, "banner": "banner.flyby_flame_skulls"},
 }
 
 # Vampire Lord signature attack tuning (staggered Blood Nova + silent Bat flyby swarm).
@@ -620,7 +650,7 @@ const MAP_SPAWN_SECTIONS := {
 		},
 		{
 			"id": "mid_a", "start": 3.0, "end": 5.0,
-			"pool": ["Skull", "Spider", "Candle", "Zombie", "Skeleton", "Imp"],
+			"pool": ["Skull", "Spider", "Candle", "Zombie", "Skeleton", "Crypt_Ghoul"],
 			"dedicated_elites": [],
 			"carry": [], "carry_time": 0.0,
 			"interval": 1.0, "batch": 3,
@@ -629,7 +659,7 @@ const MAP_SPAWN_SECTIONS := {
 		},
 		{
 			"id": "mid_b", "start": 5.0, "end": 8.0,
-			"pool": ["Zombie", "Skeleton", "Imp", "Ghost", "Cultist", "Grimoire"],
+			"pool": ["Zombie", "Skeleton", "Crypt_Ghoul", "Ghost", "Cultist", "Grimoire"],
 			"dedicated_elites": ["Blood_Acolyte"],
 			"carry": [], "carry_time": 0.0,
 			"interval": 0.9, "batch": 3,
@@ -826,6 +856,62 @@ const MAP_SPAWN_SECTIONS := {
 			"id": "endgame", "start": 13.0, "end": 999.0,
 			"pool": ["Prism_Wraith", "Magma_Slime", "Crystal_Golem"],
 			"dedicated_elites": ["Prism_Sentinel"],
+			"carry": [], "carry_time": 0.0,
+			"interval": 0.60, "batch": 5,
+			"hp": 1.5, "dmg": 1.25, "spd": 1.05, "xp": 2.5,
+			"elite_every": 35.0, "elite_hp": 4.0, "elite_dmg": 1.5,
+		},
+	],
+	"Hell": [
+		{
+			"id": "early", "start": 0.0, "end": 3.0,
+			"pool": ["Imp", "Skeleton", "Ash_Hound"],
+			"dedicated_elites": [],
+			"carry": [], "carry_time": 0.0,
+			"interval": 1.1, "batch": 3,
+			"hp": 1.0, "dmg": 1.0, "spd": 1.0, "xp": 1.0,
+			"elite_every": 75.0, "elite_hp": 8.0, "elite_dmg": 1.3,
+		},
+		{
+			"id": "mid_a", "start": 3.0, "end": 5.0,
+			"pool": ["Imp", "Skeleton", "Ash_Hound", "Cinder_Cultist", "Flame_Skull"],
+			"dedicated_elites": [],
+			"carry": [], "carry_time": 0.0,
+			"interval": 1.0, "batch": 3,
+			"hp": 1.1, "dmg": 1.05, "spd": 1.0, "xp": 1.2,
+			"elite_every": 60.0, "elite_hp": 7.0, "elite_dmg": 1.35,
+		},
+		{
+			"id": "mid_b", "start": 5.0, "end": 8.0,
+			"pool": ["Skeleton", "Ash_Hound", "Cinder_Cultist", "Flame_Skull", "Hell_Fiend"],
+			"dedicated_elites": ["Hellfire_Executioner"],
+			"carry": [], "carry_time": 0.0,
+			"interval": 0.9, "batch": 3,
+			"hp": 1.2, "dmg": 1.1, "spd": 1.0, "xp": 1.4,
+			"elite_every": 55.0, "elite_hp": 6.0, "elite_dmg": 1.4,
+		},
+		{
+			"id": "late_a", "start": 8.0, "end": 10.5,
+			"pool": ["Cinder_Cultist", "Flame_Skull", "Hell_Fiend", "Magma_Slime", "Bone_Hulk"],
+			"dedicated_elites": ["Hellfire_Executioner"],
+			"carry": [], "carry_time": 0.0,
+			"interval": 0.8, "batch": 4,
+			"hp": 1.3, "dmg": 1.15, "spd": 1.02, "xp": 1.8,
+			"elite_every": 50.0, "elite_hp": 5.0, "elite_dmg": 1.4,
+		},
+		{
+			"id": "late_b", "start": 10.5, "end": 13.0,
+			"pool": ["Hell_Fiend", "Magma_Slime", "Bone_Hulk", "Obsidian_Golem", "Brimstone_Knight"],
+			"dedicated_elites": ["Brimstone_Behemoth"],
+			"carry": [], "carry_time": 0.0,
+			"interval": 0.75, "batch": 4,
+			"hp": 1.4, "dmg": 1.2, "spd": 1.03, "xp": 2.2,
+			"elite_every": 45.0, "elite_hp": 4.5, "elite_dmg": 1.45,
+		},
+		{
+			"id": "endgame", "start": 13.0, "end": 999.0,
+			"pool": ["Magma_Slime", "Bone_Hulk", "Obsidian_Golem", "Brimstone_Knight"],
+			"dedicated_elites": ["Brimstone_Behemoth"],
 			"carry": [], "carry_time": 0.0,
 			"interval": 0.60, "batch": 5,
 			"hp": 1.5, "dmg": 1.25, "spd": 1.05, "xp": 2.5,

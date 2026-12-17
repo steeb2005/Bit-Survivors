@@ -1,6 +1,28 @@
 # Bit Survivors — Changelog
 
 
+### 2026-12-17 — The Pyre (6th Map), New Pyre & Dungeon Bosses, Web Teleport Lag Fix & Map Select Scrolling
+
+- **Web (HTML5 / WebGL) Map Teleport Lag Fix (`scripts/main.gd`, `scripts/world/ground.gd`, `scripts/core/sprite_lib.gd`, `scripts/autoload/sfx.gd`, `scripts/entities/breakable_prop.gd`)**:
+  - Unified Gauntlet ascension and Cheat Menu Map Teleport through `_begin_map_teleport()`, which incrementally prewarms the target biome's textures, tilesets, and enemy/boss `SpriteFrames` (~2.5 ms/frame budget) during the ascend beam, then spreads arena cleanup, `ground.setup()`, and the music switch across separate frames behind a brief `TransitionVeil` fade.
+  - `Ground` now caches biome & trail `TileSet`s per biome (no more 4,608-pixel trail image regeneration per switch), shares one additive `CanvasItemMaterial` for all cave glows (WebGL batching), uses a flat `PackedByteArray` for cave clustering, and fills only the 4 viewport-covering chunks immediately while streaming the rest at up to 2 chunks/frame (4 ms budget).
+  - `SpriteLib` caches missing texture paths as `null` (no repeated virtual-FS probes for absent emission PNGs) and adds `SpriteLib.texture()` / `is_texture_cached()`; all biome props, cave crystals/rocks/decals, and breakables now load through it.
+  - `Sfx` caches loaded music streams (`_music_streams`) and adds `prewarm_music()` so 6+ MB OGG tracks are never re-loaded synchronously.
+- **The Pyre — 6th Map & New Gauntlet Finale (`scripts/data/db.gd`, `scripts/world/ground.gd`, `scripts/entities/monolith.gd`, `scripts/ui/live_title_backdrop.gd`, `scripts/autoload/sfx.gd`, `scripts/ui/loc.gd`)**:
+  - Added **The Pyre** (`Hell`) to `MAPS`, `MAP_ORDER`, and `GAUNTLET_SECTIONS` as **Section IV (Finale)** after Crystal Caves.
+  - New assets: calm low-contrast volcanic ash tiles with sparse embers & 1 px magma hairlines (`Tiles_Hell_16px.png`), `preview_Hell.png`, gilded obsidian pillars (`hell_pillar.png`, `hell_pillar_broken.png`), `ash_urn.png` breakable, and `Monolith_Hell.png` with a fiery crimson-gold rotating flame-spike aura ring.
+  - 6-section spawn table reusing `Imp`, `Skeleton`, `Flame_Skull`, `Magma_Slime`, `Bone_Hulk` plus 5 new mobs (`Ash_Hound`, `Cinder_Cultist`, `Hell_Fiend`, `Obsidian_Golem`, `Brimstone_Knight`) and 2 new elites (`Hellfire_Executioner`, `Brimstone_Behemoth`); `Flame_Skull` flyby swarm (`banner.flyby_flame_skulls`); music temporarily mapped to the dungeon track.
+  - Boss schedule: **Cerberus → Buer → Demon Lord**.
+- **Sunken Dungeon Cleanup**: Replaced the demon `Imp` with the new undead **`Crypt_Ghoul`** (fast hunched pale-green crypt swarmer) in Dungeon spawn pools and the title backdrop.
+- **New & Redone Bosses (`scripts/entities/boss.gd`, `scripts/entities/boss_hazard.gd`, `scripts/entities/player.gd`, `assets/sprites/Bosses/*.png`)**:
+  - **Dread Skull** (new Sunken Dungeon final boss, replaces Demon Lord there): floating skull that alternates between wide-open-jaw mouth fireball volleys (glowing charge flare + flame trail) and staggered waves of **skeletal hands** erupting from the ground (`bone_hand` hazard, damages + slows).
+  - **Cerberus** (redone sprite: gaunt maned hound with 3 mastiff heads): **Tri-Elemental Volley** (readable Ember arc → Void beam stream → Heavy ground slam cadence) and **Gatekeeper Charge** (low crouch rush ending in a close-range paw slam when the player is far away; no shockwave rings).
+  - **Buer** (new Pyre Boss 2, replaces Molten Colossus): lion head with 5 goat legs; **Omni-Directional Cartwheel** rolling along 72° star angles and bouncing off arena edges, and **Apothecary Spores** (control-inverting / slowing spore clouds + destructible, tethered **Healing Herb Bulbs** that heal Buer until broken). Added `Player.apply_invert()`.
+  - **Demon Lord** (redone sprite: horned crimson demon with fire-trident; now Pyre-only finale, **Very Difficult**): 5–6 counter-rotating 14–18 fireball curtains with aimed snipe fans, alternating with staggered waves of 8–11 towering **Pillars of Fire** (`Effect_Fire_Pillar.png`, `fire_pillar` hazard) layered with a mid-wave fireball ring.
+- **Map Select Horizontal Scrolling (`scripts/ui/map_select.gd`)**: Map cards now sit in a horizontal `ScrollContainer` with `<` / `>` buttons, mouse-wheel scrolling, Left/Right arrow selection, auto-scroll to the selected card, and a thin 5 px custom scrollbar; Gauntlet badges show Crystal Caves as `STAGE 3` and The Pyre as the Finale.
+- **Docs**: Logged a full 18-boss difficulty audit (target: Boss 1 doable, Boss 2 moderate, Final very difficult) in `TODO.md` for a future rebalance pass.
+
+
 ### 2026-12-17 — Gauntlet Hunt Mode, Custom Biome Monoliths, Light-Lance Teleport & UI Redesign
 
 - **Gauntlet Hunt Game Mode (`scripts/data/db.gd`, `scripts/autoload/game.gd`, `scripts/main.gd`, `scripts/systems/enemy_spawner.gd`, `scripts/entities/boss.gd`, `scripts/world/ground.gd`, `scripts/ui/map_select.gd`, `scripts/ui/hud.gd`, `scripts/ui/loc.gd`)**:
