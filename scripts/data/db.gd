@@ -50,8 +50,8 @@ const PROJ_SHEETS := {
 	"javelin": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin.png", 32, 32, 1, 1],
 	"javelin_attack": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin_Attack.png", 32, 32, 1, 1],
 	"sandstorm": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Sandstorm.png", 24, 24, 4, 12],
-	"bone_hand": [SPRITES_DIR + "/Bosses/Effect_Skeleton_Hand.png", 32, 32, 6, 10],
-	"fire_pillar": [SPRITES_DIR + "/Bosses/Effect_Fire_Pillar.png", 32, 64, 6, 9],
+	"bone_hand": [SPRITES_DIR + "/Bosses/dungeon/Effect_Skeleton_Hand.png", 32, 32, 6, 10],
+	"fire_pillar": [SPRITES_DIR + "/Bosses/the_pyre/Effect_Fire_Pillar.png", 32, 64, 6, 9],
 }
 
 const FX_SHEETS := {
@@ -333,6 +333,7 @@ const ENEMIES := {
 	"Moss_Golem": {"hp": 105.0, "spd": 18.5, "dmg": 17.0, "xp": 8},
 	# Dungeon new
 	"Crypt_Ghoul": {"hp": 11.0, "spd": 56.0, "dmg": 7.0, "xp": 2},
+	"Soul_Lantern": {"hp": 12.0, "spd": 50.5, "dmg": 11.0, "xp": 3},
 	"Gargoyle": {"hp": 78.0, "spd": 28.0, "dmg": 15.0, "xp": 6},
 	"Bone_Hulk": {"hp": 110.0, "spd": 19.0, "dmg": 18.0, "xp": 8},
 	# Snow new
@@ -355,10 +356,13 @@ const ENEMIES := {
 	"Spore_Puff": {"hp": 13.0, "spd": 24.0, "dmg": 6.0, "xp": 1},
 	"Amethyst_Spider": {"hp": 18.0, "spd": 49.5, "dmg": 9.0, "xp": 2},
 	"Prism_Wraith": {"hp": 52.0, "spd": 41.5, "dmg": 14.0, "xp": 5, "alpha": 0.85},
-	# Hell (Ember Grounds) new
+	"Geode_Ooze": {"hp": 98.0, "spd": 26.0, "dmg": 16.0, "xp": 8},
+	# Hell (The Pyre) new
+	"Ashen_Thrall": {"hp": 20.0, "spd": 37.0, "dmg": 8.0, "xp": 2},
 	"Ash_Hound": {"hp": 14.0, "spd": 55.0, "dmg": 7.0, "xp": 2},
 	"Cinder_Cultist": {"hp": 26.0, "spd": 36.0, "dmg": 10.0, "xp": 3},
 	"Hell_Fiend": {"hp": 48.0, "spd": 42.0, "dmg": 13.0, "xp": 5},
+	"Chained_Tormentor": {"hp": 110.0, "spd": 19.0, "dmg": 18.0, "xp": 8},
 	"Obsidian_Golem": {"hp": 112.0, "spd": 19.5, "dmg": 18.0, "xp": 8},
 	"Brimstone_Knight": {"hp": 88.0, "spd": 31.0, "dmg": 17.0, "xp": 7},
 }
@@ -668,7 +672,7 @@ const MAP_SPAWN_SECTIONS := {
 		},
 		{
 			"id": "late_a", "start": 8.0, "end": 10.5,
-			"pool": ["Cultist", "Grimoire", "Flame_Skull", "Mimic", "Gargoyle"],
+			"pool": ["Cultist", "Grimoire", "Soul_Lantern", "Mimic", "Gargoyle"],
 			"dedicated_elites": ["Blood_Acolyte"],
 			"carry": [], "carry_time": 0.0,
 			"interval": 0.8, "batch": 4,
@@ -677,7 +681,7 @@ const MAP_SPAWN_SECTIONS := {
 		},
 		{
 			"id": "late_b", "start": 10.5, "end": 13.0,
-			"pool": ["Flame_Skull", "Mimic", "Gargoyle", "Bone_Hulk"],
+			"pool": ["Soul_Lantern", "Mimic", "Gargoyle", "Bone_Hulk"],
 			"dedicated_elites": ["Dread_Knight"],
 			"carry": [], "carry_time": 0.0,
 			"interval": 0.75, "batch": 4,
@@ -845,7 +849,7 @@ const MAP_SPAWN_SECTIONS := {
 		},
 		{
 			"id": "late_b", "start": 10.5, "end": 13.0,
-			"pool": ["Prism_Wraith", "Magma_Slime", "Crystal_Golem"],
+			"pool": ["Prism_Wraith", "Geode_Ooze", "Crystal_Golem"],
 			"dedicated_elites": ["Prism_Sentinel"],
 			"carry": [], "carry_time": 0.0,
 			"interval": 0.75, "batch": 4,
@@ -854,7 +858,7 @@ const MAP_SPAWN_SECTIONS := {
 		},
 		{
 			"id": "endgame", "start": 13.0, "end": 999.0,
-			"pool": ["Prism_Wraith", "Magma_Slime", "Crystal_Golem"],
+			"pool": ["Prism_Wraith", "Geode_Ooze", "Crystal_Golem"],
 			"dedicated_elites": ["Prism_Sentinel"],
 			"carry": [], "carry_time": 0.0,
 			"interval": 0.60, "batch": 5,
@@ -865,7 +869,7 @@ const MAP_SPAWN_SECTIONS := {
 	"Hell": [
 		{
 			"id": "early", "start": 0.0, "end": 3.0,
-			"pool": ["Imp", "Skeleton", "Ash_Hound"],
+			"pool": ["Imp", "Ashen_Thrall", "Ash_Hound"],
 			"dedicated_elites": [],
 			"carry": [], "carry_time": 0.0,
 			"interval": 1.1, "batch": 3,
@@ -874,7 +878,7 @@ const MAP_SPAWN_SECTIONS := {
 		},
 		{
 			"id": "mid_a", "start": 3.0, "end": 5.0,
-			"pool": ["Imp", "Skeleton", "Ash_Hound", "Cinder_Cultist", "Flame_Skull"],
+			"pool": ["Imp", "Ashen_Thrall", "Ash_Hound", "Cinder_Cultist", "Flame_Skull"],
 			"dedicated_elites": [],
 			"carry": [], "carry_time": 0.0,
 			"interval": 1.0, "batch": 3,
@@ -883,7 +887,7 @@ const MAP_SPAWN_SECTIONS := {
 		},
 		{
 			"id": "mid_b", "start": 5.0, "end": 8.0,
-			"pool": ["Skeleton", "Ash_Hound", "Cinder_Cultist", "Flame_Skull", "Hell_Fiend"],
+			"pool": ["Ashen_Thrall", "Ash_Hound", "Cinder_Cultist", "Flame_Skull", "Hell_Fiend"],
 			"dedicated_elites": ["Hellfire_Executioner"],
 			"carry": [], "carry_time": 0.0,
 			"interval": 0.9, "batch": 3,
@@ -892,7 +896,7 @@ const MAP_SPAWN_SECTIONS := {
 		},
 		{
 			"id": "late_a", "start": 8.0, "end": 10.5,
-			"pool": ["Cinder_Cultist", "Flame_Skull", "Hell_Fiend", "Magma_Slime", "Bone_Hulk"],
+			"pool": ["Cinder_Cultist", "Flame_Skull", "Hell_Fiend", "Magma_Slime", "Chained_Tormentor"],
 			"dedicated_elites": ["Hellfire_Executioner"],
 			"carry": [], "carry_time": 0.0,
 			"interval": 0.8, "batch": 4,
@@ -901,7 +905,7 @@ const MAP_SPAWN_SECTIONS := {
 		},
 		{
 			"id": "late_b", "start": 10.5, "end": 13.0,
-			"pool": ["Hell_Fiend", "Magma_Slime", "Bone_Hulk", "Obsidian_Golem", "Brimstone_Knight"],
+			"pool": ["Hell_Fiend", "Magma_Slime", "Chained_Tormentor", "Obsidian_Golem", "Brimstone_Knight"],
 			"dedicated_elites": ["Brimstone_Behemoth"],
 			"carry": [], "carry_time": 0.0,
 			"interval": 0.75, "batch": 4,
@@ -910,7 +914,7 @@ const MAP_SPAWN_SECTIONS := {
 		},
 		{
 			"id": "endgame", "start": 13.0, "end": 999.0,
-			"pool": ["Magma_Slime", "Bone_Hulk", "Obsidian_Golem", "Brimstone_Knight"],
+			"pool": ["Magma_Slime", "Chained_Tormentor", "Obsidian_Golem", "Brimstone_Knight"],
 			"dedicated_elites": ["Brimstone_Behemoth"],
 			"carry": [], "carry_time": 0.0,
 			"interval": 0.60, "batch": 5,
@@ -1251,10 +1255,38 @@ const MEAT_HEAL := 60.0
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+const MAP_SPRITE_FOLDERS := {
+	"Grass": "grasslands",
+	"Dungeon": "dungeon",
+	"Snow": "frozen_wastes",
+	"Sand": "scorched_sands",
+	"CrystalCaves": "crystal_caves",
+	"Hell": "the_pyre",
+}
+static var _unit_folder_cache: Dictionary = {}
+
+
+static func _ensure_unit_folder_cache() -> void:
+	if not _unit_folder_cache.is_empty():
+		return
+	for map_id in MAP_SPRITE_FOLDERS:
+		var folder: String = MAP_SPRITE_FOLDERS[map_id]
+		for sec in MAP_SPAWN_SECTIONS.get(map_id, []):
+			for eid in sec.get("pool", []):
+				_unit_folder_cache["e:" + str(eid)] = folder
+			for elid in sec.get("dedicated_elites", []):
+				_unit_folder_cache["el:" + str(elid)] = folder
+		for b in MAP_BOSS_SCHEDULES.get(map_id, []):
+			_unit_folder_cache["b:" + str(b.get("id", ""))] = folder
+
+
 static func enemy_sheet_path(id: String) -> String:
+	_ensure_unit_folder_cache()
 	if ELITES.has(id):
-		return SPRITES_DIR + "/Elites/Elite_%s.png" % id
-	return SPRITES_DIR + "/Enemies/Enemy_%s.png" % id
+		var folder: String = str(_unit_folder_cache.get("el:" + id, "grasslands"))
+		return SPRITES_DIR + "/Elites/%s/Elite_%s.png" % [folder, id]
+	var folder: String = str(_unit_folder_cache.get("e:" + id, "grasslands"))
+	return SPRITES_DIR + "/Enemies/%s/Enemy_%s.png" % [folder, id]
 
 
 ## Lookup stats for either an ordinary enemy or a dedicated elite champion.
@@ -1267,7 +1299,9 @@ static func enemy_data(id: String) -> Dictionary:
 
 
 static func boss_sheet_path(id: String) -> String:
-	return SPRITES_DIR + "/Bosses/Boss_%s.png" % id
+	_ensure_unit_folder_cache()
+	var folder: String = str(_unit_folder_cache.get("b:" + id, "grasslands"))
+	return SPRITES_DIR + "/Bosses/%s/Boss_%s.png" % [folder, id]
 
 
 static func hero_sheet_path(id: String) -> String:

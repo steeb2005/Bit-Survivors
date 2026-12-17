@@ -334,32 +334,42 @@ func _build_bosses_tab() -> ScrollContainer:
 	var sc: ScrollContainer = pair[0]
 	var v: VBoxContainer = pair[1]
 
-	v.add_child(_section_label("BOSSES (ALL MAPS — SPAWNS IMMEDIATELY NEAR PLAYER)"))
+	var shown := {}
+	for map_id in DB.MAP_ORDER:
+		var mid := str(map_id)
+		var sched: Array = DB.MAP_BOSS_SCHEDULES.get(mid, [])
+		if sched.is_empty():
+			continue
+		var map_name := str(DB.MAPS.get(mid, {}).get("name", mid)).to_upper()
+		v.add_child(_section_label(map_name))
 
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 6)
-	v.add_child(grid)
+		var grid := GridContainer.new()
+		grid.columns = 3
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_theme_constant_override("h_separation", 8)
+		grid.add_theme_constant_override("v_separation", 6)
+		v.add_child(grid)
 
-	for id in DB.BOSSES:
-		var bid := str(id)
-		var bdata: Dictionary = DB.BOSSES[bid]
-		var title := str(bdata.get("title", bid.replace("_", " ")))
-		if bdata.get("final", false):
-			title += " [FINAL]"
-		var btn := UiKit.button("Spawn: " + title, 15, "dark")
-		btn.custom_minimum_size = Vector2(0, 42)
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.pressed.connect(func() -> void:
-			if main == null:
-				return
-			Sfx.play("click", -6.0)
-			main.debug_spawn_boss_any(bid)
-			_refresh_state()
-		)
-		grid.add_child(btn)
+		for entry in sched:
+			var bid := str(entry.get("id", ""))
+			if not DB.BOSSES.has(bid):
+				continue
+			shown[bid] = true
+			var bdata: Dictionary = DB.BOSSES[bid]
+			var title := str(bdata.get("title", bid.replace("_", " ")))
+			if bdata.get("final", false):
+				title += " [FINAL]"
+			var btn := UiKit.button(title, 14, "blue" if bdata.get("final", false) else "dark")
+			btn.custom_minimum_size = Vector2(0, 42)
+			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			btn.pressed.connect(func() -> void:
+				if main == null:
+					return
+				Sfx.play("click", -6.0)
+				main.debug_spawn_boss_any(bid)
+				_refresh_state()
+			)
+			grid.add_child(btn)
 
 	return sc
 
@@ -369,50 +379,75 @@ func _build_enemies_tab() -> ScrollContainer:
 	var sc: ScrollContainer = pair[0]
 	var v: VBoxContainer = pair[1]
 
-	v.add_child(_section_label("ENEMIES (SPAWN NEAR PLAYER)"))
+	for map_id in DB.MAP_ORDER:
+		var mid := str(map_id)
+		var sections: Array = DB.MAP_SPAWN_SECTIONS.get(mid, [])
+		var mobs: Array[String] = []
+		var elites: Array[String] = []
+		for sec in sections:
+			for eid in sec.get("pool", []):
+				var s := str(eid)
+				if not mobs.has(s) and DB.ENEMIES.has(s):
+					mobs.append(s)
+			for elid in sec.get("dedicated_elites", []):
+				var s := str(elid)
+				if not elites.has(s) and DB.ELITES.has(s):
+					elites.append(s)
+		if mobs.is_empty() and elites.is_empty():
+			continue
 
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 5)
-	v.add_child(grid)
+		var map_name := str(DB.MAPS.get(mid, {}).get("name", mid)).to_upper()
+		v.add_child(_section_label(map_name))
 
-	for id in DB.ENEMIES:
-		var eid := str(id)
-		var row := HBoxContainer.new()
-		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_theme_constant_override("separation", 6)
-		grid.add_child(row)
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_theme_constant_override("h_separation", 14)
+		grid.add_theme_constant_override("v_separation", 5)
+		v.add_child(grid)
 
-		var name_lbl := UiText.label(eid.replace("_", " "), 15, UiText.COL_TEXT, 0)
-		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(name_lbl)
-
-		var b1 := UiKit.button("+1", 14, "dark")
-		b1.custom_minimum_size = Vector2(64, 40)
-		b1.pressed.connect(func() -> void:
-			if main == null:
-				return
-			Sfx.play("click", -6.0)
-			main.debug_spawn_enemy_pack(eid, 1)
-			_refresh_state()
-		)
-		row.add_child(b1)
-
-		var b10 := UiKit.button("+10", 14, "dark")
-		b10.custom_minimum_size = Vector2(72, 40)
-		b10.pressed.connect(func() -> void:
-			if main == null:
-				return
-			Sfx.play("click", -6.0)
-			main.debug_spawn_enemy_pack(eid, 10)
-			_refresh_state()
-		)
-		row.add_child(b10)
+		for eid in mobs:
+			_add_enemy_spawn_row(grid, eid, false)
+		for elid in elites:
+			_add_enemy_spawn_row(grid, elid, true)
 
 	return sc
+
+
+func _add_enemy_spawn_row(grid: GridContainer, eid: String, is_elite: bool) -> void:
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", 6)
+	grid.add_child(row)
+
+	var label_txt := eid.replace("_", " ") + (" [ELITE]" if is_elite else "")
+	var col := UiText.COL_GOLD if is_elite else UiText.COL_TEXT
+	var name_lbl := UiText.label(label_txt, 15, col, 0)
+	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_lbl)
+
+	var b1 := UiKit.button("+1", 14, "dark")
+	b1.custom_minimum_size = Vector2(64, 40)
+	b1.pressed.connect(func() -> void:
+		if main == null:
+			return
+		Sfx.play("click", -6.0)
+		main.debug_spawn_enemy_pack(eid, 1)
+		_refresh_state()
+	)
+	row.add_child(b1)
+
+	var b10 := UiKit.button("+10", 14, "dark")
+	b10.custom_minimum_size = Vector2(72, 40)
+	b10.pressed.connect(func() -> void:
+		if main == null:
+			return
+		Sfx.play("click", -6.0)
+		main.debug_spawn_enemy_pack(eid, 10)
+		_refresh_state()
+	)
+	row.add_child(b10)
 
 
 func _build_events_tab() -> ScrollContainer:
