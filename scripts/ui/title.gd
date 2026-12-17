@@ -1,7 +1,7 @@
 class_name TitleScreen
 extends Control
 ## Main menu: Clean, frameless indie title screen (Arco / Hollow Knight style).
-## Zero clunky boxes or panels — just the luminous GRIMBYTE title and crisp
+## Zero clunky boxes or panels — just the luminous BIT SURVIVORS title and crisp
 ## text-only navigation floating over the open left side while the Cursed
 ## Monolith Crossroads artwork breathes unobstructed across the right.
 
@@ -133,7 +133,7 @@ func _build_left_menu() -> void:
 	col.add_theme_constant_override("separation", 4)
 	add_child(col)
 
-	# Tall-bookend GRIMBYTE title floating directly over the moonlit sky.
+	# Tall-bookend BIT SURVIVORS title floating directly over the moonlit sky.
 	col.add_child(_build_title_emblem())
 
 	# Delicate crimson accent hairline under the title.
@@ -172,9 +172,9 @@ func _build_title_emblem() -> Control:
 	var col_bookend := Color(0.95, 0.97, 1.0)
 	var col_inner := Color(0.84, 0.90, 0.96)
 	var parts := [
-		{"t": "G", "sz": 108, "col": col_bookend},
-		{"t": "RIMBYT", "sz": 76, "col": col_inner},
-		{"t": "E", "sz": 108, "col": col_bookend},
+		{"t": "B", "sz": 84, "col": col_bookend},
+		{"t": "IT SURVIVOR", "sz": 60, "col": col_inner},
+		{"t": "S", "sz": 84, "col": col_bookend},
 	]
 	for p in parts:
 		var lbl := Label.new()

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cqq2txg774ynq"
-path="res://.godot/imported/Title_Grimbyte.png-602ecbc9745b3eefaa855a9ef56478e8.ctex"
+uid="uid://dbota3ndv7wm4"
+path="res://.godot/imported/Monolith_Grass.png-3f89db2e1d3eb947cc864431be466ea7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/ui/Title_Grimbyte.png"
-dest_files=["res://.godot/imported/Title_Grimbyte.png-602ecbc9745b3eefaa855a9ef56478e8.ctex"]
+source_file="res://assets/sprites/Props/Monolith_Grass.png"
+dest_files=["res://.godot/imported/Monolith_Grass.png-3f89db2e1d3eb947cc864431be466ea7.ctex"]
 
 [params]
 

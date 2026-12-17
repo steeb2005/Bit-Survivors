@@ -601,6 +601,24 @@ func _build_dev_debug_tab() -> ScrollContainer:
 		_refresh_state()
 	, "red")
 
+	v.add_child(_section_label("Map Teleport (Light-Lance Transition)"))
+	var tgrid := GridContainer.new()
+	tgrid.columns = 3
+	tgrid.add_theme_constant_override("h_separation", 8)
+	tgrid.add_theme_constant_override("v_separation", 8)
+	v.add_child(tgrid)
+	_add_action_btn(tgrid, "Next Map (Ascend)", func() -> void:
+		close_menu()
+		main.dev_teleport_to_map("")
+	, "blue")
+	for mid in DB.MAP_ORDER:
+		var map_id: String = mid
+		var mname: String = str(DB.MAPS[map_id].get("name", map_id))
+		_add_action_btn(tgrid, "TP: %s" % mname, func() -> void:
+			close_menu()
+			main.dev_teleport_to_map(map_id)
+		)
+
 	v.add_child(_section_label("Phase 4 — Upcoming Dev Hooks"))
 	var soon := UiText.label("Arena Weather (Phase 4) test controls will be added here as Phase 4 lands.", 13, UiText.COL_DIM, 2)
 	soon.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT

@@ -121,11 +121,18 @@ static func shrine_texture(id: String) -> Texture2D:
 	return icon_texture(DB.shrine_sprite_path(id))
 
 
-## Preload shrine & elemental core textures at run start so spawning a shrine
+## Dedicated sprite texture for a biome-specific Gauntlet Monolith.
+static func monolith_texture(map_id: String) -> Texture2D:
+	return icon_texture(DB.monolith_sprite_path(map_id))
+
+
+## Preload shrine, monolith & elemental core textures at run start so spawning
 ## never causes a synchronous disk-load hitch mid-gameplay.
 static func prewarm_shrines() -> void:
 	for sid in DB.SHRINE_ORDER:
 		shrine_texture(sid)
+	for mid in DB.MAP_ORDER:
+		monolith_texture(mid)
 	for eid in DB.ELEMENT_ORDER:
 		element_icon(eid)
 

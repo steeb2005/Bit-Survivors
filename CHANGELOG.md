@@ -1,11 +1,36 @@
-# Grimbyte — Changelog
+# Bit Survivors — Changelog
 
 
-### 2026-12-15 — Renamed to Grimbyte, Phase 2 World Shrines, Core Icons, Codex & Bug Fixes
+### 2026-12-17 — Gauntlet Hunt Mode, Custom Biome Monoliths, Light-Lance Teleport & UI Redesign
 
-- **Rebrand to Grimbyte & Custom Title Emblem (`project.godot`, `export_presets.cfg`, `scripts/ui/loc.gd`, `scripts/ui/title.gd`, `assets/sprites/ui/Title_Grimbyte.png`, docs)**:
-  - Renamed all project references from **Bit Survivor** to **Grimbyte** (`config/name`, export presets/filenames, localization, scripts, `README.md`, `TODO.md`, `GAMEDATA.md`, `CHANGELOG.md`, `AGENTS.md`).
-  - Added a custom `264×78` pixel-art title emblem (`Title_Grimbyte.png`, rendered at `528×156` nearest-filtered) with forged bone-steel **`GRIM`**, blood-crimson **`BYTE`** with flaking pixel shards, a centered Blood Moon, and a barbed iron gothic blade with a ruby centerpiece.
+- **Gauntlet Hunt Game Mode (`scripts/data/db.gd`, `scripts/autoload/game.gd`, `scripts/main.gd`, `scripts/systems/enemy_spawner.gd`, `scripts/entities/boss.gd`, `scripts/world/ground.gd`, `scripts/ui/map_select.gd`, `scripts/ui/hud.gd`, `scripts/ui/loc.gd`)**:
+  - Added **Gauntlet Hunt** alongside **Classic Survival** as a mode toggle on the Run Setup (`MapSelect`) screen, keeping Classic Survival (pick any map, defeat 3 timed bosses, continue in Endless) completely intact.
+  - **Strict Sectioned Map Progression (`DB.GAUNTLET_SECTIONS`)**:
+    - **Section I:** `Grass` ↔ `Dungeon` (strictly starts in one at random, then advances to the other).
+    - **Section II:** `Snow` ↔ `Sand` (advances to one at random, then the other).
+    - **Section III (Finale):** `CrystalCaves` (defeating `Crystal_Crab` wins the Gauntlet run).
+  - **Sequential Monolith Objectives (`scripts/entities/monolith.gd`, `assets/sprites/Props/Monolith_*.png`)**:
+    - Spawn 1 Monolith at a time (`1150–1500 px` away) with an off-screen directional pointer (hidden during boss fights).
+    - Generated 5 unique `48×48` pixel-art biome Monolith sprites (`Monolith_Grass.png`, `Monolith_Dungeon.png`, `Monolith_Snow.png`, `Monolith_Sand.png`, `Monolith_CrystalCaves.png`).
+    - Touching a Monolith spawns a **14-mob native horde** alongside the map's next boss and keeps the Monolith active with a **biome-specific energy ring** (emerald vine-spores, crimson gothic spikes, hexagonal frost crystal, golden sun rays, or counter-rotating amethyst rings) until the boss is defeated, when it shatters.
+    - Per-stage Gauntlet scaling: Boss `HP ×(1 + 0.55 × stage)`, `DMG ×(1 + 0.18 × stage)`, and wave era floor `max(run_time/60, stage × 3.0)`.
+    - Persisted Gauntlet records (`gauntlet_cleared`, `gauntlet_best_stage`, `gauntlet_best_time`) in `game.gd`.
+- **Stepped Pixel-Art Light-Lance Spawn & Map Ascension (`scripts/entities/spawn_beam.gd`, `audio/sfx/crash_land.wav`, `scripts/autoload/sfx.gd`, `scripts/main.gd`, `scripts/ui/cheat_menu.gd`)**:
+  - Every map entry (both **Classic Survival** and **Gauntlet Hunt**) plays a `~1.0s` downward stepped pixel-art light lance with spiraling ribbon & sparks that slams into the ground with a synthesized stone/gravel crunch (`crash_land.wav`), materializes the player, and immediately burns a permanent **ring of 16 Nordic runes + dots** (`BurnedGroundRune`) into the ground until the map is cleared.
+  - Defeating a non-final Gauntlet map's 3rd boss flashes the player out in place (`0.12s`, camera stays completely stationary) and shoots an inverted stepped light lance straight upward (`0.62s`, clamped at feet `y <= 0`) before transitioning cleanly into the next map (clearing arena entities, healing 40% HP + 2.5s invuln, switching ground/spawner/music) and playing the downward arrival lance.
+  - Added **Map Teleport (Light-Lance Transition)** dev buttons (`Next Map (Ascend)` + direct teleport to all 5 maps) to `cheat_menu.gd`.
+- **Dark-Gothic UI Kit, Frameless Title Screen & Live In-Engine Backdrop (`assets/sprites/ui/*.png`, `scripts/ui/live_title_backdrop.gd`, `scripts/ui/title.gd`, `scripts/ui/map_select.gd`, `scripts/ui/ui_text.gd`, `scripts/autoload/sfx.gd`)**:
+  - Forged 8 custom dark-gothic pixel-art UI nine-patch sprites (`frame_large.png`, blood-crimson `button_blue.png`, wrought-iron `button_dark.png`, `button_gray.png`, `ornament_frame_dark.png`, `ui_000.png`, `divider_a.png`, `flourish_light.png`) and tuned `UiText` to a cohesive Moonlit Obsidian, Wrought Iron, Tarnished Gold & Blood-Crimson palette.
+  - Redesigned `title.gd` into a clean frameless left-aligned layout with tall-bookend `BIT SURVIVORS` lettering and text-only navigation (`PLAY`, `UPGRADES`, `CODEX`, `SETTINGS`, `QUIT`), moving Hero Selection (with visible pixel sprites & weapon hover tooltips) onto `map_select.gd`.
+  - Built `LiveTitleBackdrop` (`live_title_backdrop.gd`) shared seamlessly across Title Screen and Map Select (`z_index = -10`): continuously pans the camera across Bit Survivors' real biome tilesets, props, custom Monoliths, and animated native mobs, auto-cycling across all 5 biomes on Title/Gauntlet and smoothly sweeping to the selected biome on Classic Map Select.
+  - Lowered global SFX playback base volume by `-8.0 dB` in `sfx.gd`.
+  - Standardized all project/doc/export branding back to **Bit Survivors** and removed unused `Title_Grimbyte.png`.
+
+
+### 2026-12-15 — Bit Survivors Title Update, Phase 2 World Shrines, Core Icons, Codex & Bug Fixes
+
+- **Title Branding & Emblem (`project.godot`, `export_presets.cfg`, `scripts/ui/loc.gd`, `scripts/ui/title.gd`, docs)**:
+  - Standardized all project references to **Bit Survivors** (`config/name`, export presets/filenames, localization, scripts, `README.md`, `TODO.md`, `GAMEDATA.md`, `CHANGELOG.md`, `AGENTS.md`).
   - Tested `Lamano.ttf` and reverted back to `BoldPixels.otf`.
 - **Phase 2: Risk / Reward World Shrines (`scripts/data/db.gd`, `scripts/entities/world_shrine.gd`, `scripts/ui/forge_menu.gd`, `scripts/ui/shrine_menu.gd`, `scripts/systems/enemy_spawner.gd`, `scripts/main.gd`, `scripts/entities/enemy.gd`, `scripts/autoload/game.gd`, `scripts/ui/hud.gd`, `scripts/ui/cheat_menu.gd`, `scripts/ui/pause_menu.gd`, `scripts/ui/loc.gd`)**:
   - Added `SHRINES` data table (`blood_altar`, `greed_obelisk`, `forge_anvil`), periodic spawning every `105–135s` (max 1 active, skipped during bosses), 75s untouched despawn, far default spawn (`560–760 px`), spawn banner announcement, and gold off-screen directional pointer (`ALTAR` / `OBELISK` / `FORGE`) in `hud.gd`.

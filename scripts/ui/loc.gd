@@ -12,7 +12,7 @@ class_name L
 
 const STRINGS := {
 	# --- Title screen ---
-	"title.name": "GRIMBYTE",
+	"title.name": "BIT SURVIVORS",
 	"title.start": "START RUN",
 	"title.upgrades": "UPGRADES",
 	"title.bestiary": "Codex",
@@ -175,7 +175,7 @@ const STRINGS := {
 	"banner.boss_approaches_fmt": "%s APPROACHES!",
 	"banner.boss_slain": "BOSS SLAIN!",
 	"banner.gauntlet_stage_fmt": "%s · %s — AWAKEN 3 MONOLITHS!",
-	"banner.portal_open_fmt": "RIFT PORTAL OPENED! ENTER FOR %s!",
+	"banner.portal_open_fmt": "ASCENDING TO %s!",
 	"banner.boss_enraged_fmt": "%s IS ENRAGED!",
 	"banner.win_fmt": "%s IS SLAIN!",
 	"banner.endless_start": "ENDLESS MODE — LOOP 1! (1.5× GOLD)",

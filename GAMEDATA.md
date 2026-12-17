@@ -1,11 +1,11 @@
-# Grimbyte — Game Data Reference
+# Bit Survivors — Game Data Reference
 
 Complete data handbook: enemies, waves, bosses, weapons, projectiles, passives,
 upgrades, pickups, drops and all the numbers in between.
 
 | Document control | |
 |---|---|
-| Game | Grimbyte (folder: `Bit Survivor`) |
+| Game | Bit Survivors |
 | Engine | Godot 4.7.2 (GL Compatibility) |
 | Source of truth | `scripts/data/db.gd` (this doc transcribes it 1:1) |
 | Last updated | 2026-12-07 — Mobile/touch controls, on-screen HUD Pause & Cheat Menu buttons, touch-friendly Cheat Menu |
@@ -39,10 +39,15 @@ upgrades, pickups, drops and all the numbers in between.
 
 ## 1. The run at a glance
 
-- **Goal:** survive **15 minutes** and kill the **Vampire Lord** (final boss at 15:00) to win. Dying = game over.
+- **Modes:**
+  - **Classic Survival:** Choose any of the 5 maps, survive **15 minutes**, and defeat the map's **15:00 final boss** to win — then optionally **Continue (Endless)** for escalating loops (`1.5×` gold, looping bosses, Triple Endless Chests).
+  - **Gauntlet Hunt:** Sectioned 5-map campaign where you hunt **3 sequential Monoliths** per map (each awakening a boss + 14-mob horde) to ascend to the next biome, keeping your full build across all 5 maps:
+    - **Section I:** `Grass` ↔ `Dungeon` (random start, clear both)
+    - **Section II:** `Snow` ↔ `Sand` (random start, clear both)
+    - **Section III (Finale):** `CrystalCaves` (defeating `Crystal Crab` wins the Gauntlet)
+- **Map Entry & Ascension:** Every map start (Classic & Gauntlet) plays a `~1.0s` downward stepped light-lance animation with `crash_land.wav` impact and burns a permanent **16-rune Nordic circle** into the ground at spawn. Clearing a non-final Gauntlet map's 3rd boss launches an upward light lance (`0.62s`, stationary camera) into the next map (40% heal + 2.5s invuln).
 - **Runtime:** weapons fire automatically; you only move and pick upgrades.
-- **Biomes** (random per run): Grass 40% · Dungeon 25% · Snow 20% · Sand 15%.
-- **Progression:** collect XP gems → level up → pick 1 of 3 upgrades (weapons / passives / bonuses). Max **6 weapons + 6 passives**.
+- **Progression:** collect XP gems → level up → pick 1 of 3 upgrades (weapons / passives / bonuses). Max **6 weapons + 6 passives + 2 Global Elemental Cores**.
 - **Gold** earned during a run is banked permanently (`total_gold`) and spent in the title-screen **UPGRADES** shop.
 - **Hard caps:** 300 enemies alive at once; 220 loose XP gems (older ones merge).
 
@@ -261,6 +266,15 @@ shorter enrage / pre-enraged at Loop 2+) and dropping Triple Endless Chests +
 extra coin bags instead of ending the run. If a boss is still alive when the
 next one is scheduled, the schedule waits. Bosses spawn off-screen outside the
 active camera bounds with a roar, banner and boss music crossfade.
+
+### 7b. Gauntlet Hunt — Monoliths & Stage Scaling (`DB.GAUNTLET_SECTIONS`, `monolith.gd`)
+
+- **Monolith cadence:** 1 active Monolith at a time (`DB.MONOLITH_COUNT = 3` per map), spawning `1150–1500 px` away with an off-screen indicator (hidden while a boss is active). Each biome uses its own `48×48` sprite (`Monolith_Grass`, `Monolith_Dungeon`, `Monolith_Snow`, `Monolith_Sand`, `Monolith_CrystalCaves`).
+- **Activation:** Touching a Monolith (`42 px` radius) spawns a **14-mob native horde** alongside the map's next scheduled boss (`260 px` away) and surrounds the Monolith with a `132 px` biome-themed energy ring until the boss dies and shatters it.
+- **Per-stage scaling (`gauntlet_stage = 0..4`):**
+  - Boss HP: `× (1.0 + 0.55 × stage)` (`1.0×` → `3.2×`)
+  - Boss DMG: `× (1.0 + 0.18 × stage)` (`1.0×` → `1.72×`)
+  - Enemy wave era floor: `effective_minute = max(run_time / 60.0, stage × 3.0)`
 
 ---
 

@@ -77,7 +77,7 @@ func reset_for_map(new_map_id: String) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if main == null or main.game_over or main.won:
+	if main == null or main.game_over or main.won or main.spawn_cinematic_active:
 		return
 	var t := G.run_time
 	var minute := G.effective_run_minute()

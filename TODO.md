@@ -1,11 +1,11 @@
-# Grimbyte — TODO & Roadmap
+# Bit Survivors — TODO & Roadmap
 
 A Vampire Survivors–style "bullet heaven" built in **Godot 4.7** using the
 **Survivors Starter Kit** sprite pack (by Sneznyj 3D).
 
 | Document control | |
 |---|---|
-| Project | Grimbyte (folder: `Bit Survivor`) |
+| Project | Bit Survivors |
 | Engine | Godot 4.7.2 (GL Compatibility) |
 | Assets | Survivors Starter Kit v1.0 (sprites) · 10 8 Bit Music Loops (soundtrack) |
 | Icon | `assets/sprites/Weapons/Icons/Icon_Might.png` |
@@ -123,7 +123,7 @@ Legend: `[x]` done · `[~]` partially done / needs polish · `[ ]` TODO
 
 ## Upcoming Work — Major Identity Expansion (4 Systems)
 
-Planned to give Grimbyte a distinct mechanical identity beyond a standard Survivors-like. All systems are designed to stay within the **300-enemy / 60 Hz** budget (flat scalar status timers on `Enemy`, staggered 4 Hz DoT ticks, reused spatial query buffers, chunk-bounded arena objects, single-pass CanvasLayer shader overlays).
+Planned to give Bit Survivors a distinct mechanical identity beyond a standard Survivors-like. All systems are designed to stay within the **300-enemy / 60 Hz** budget (flat scalar status timers on `Enemy`, staggered 4 Hz DoT ticks, reused spatial query buffers, chunk-bounded arena objects, single-pass CanvasLayer shader overlays).
 
 ### Phase 1: Global Elemental Cores & Synergies (2 Dedicated Slots — All Weapons)
 - [x] Add `ELEMENTS` (`fire`, `frost`, `lightning`, `poison`, `void`) and `ELEMENT_REACTIONS` data tables to `scripts/data/db.gd`.

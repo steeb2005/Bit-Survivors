@@ -1,7 +1,7 @@
 class_name LiveTitleBackdrop
 extends Control
 ## Unified live in-engine pixel-art backdrop shared seamlessly across Title
-## Screen and Map Select. Continuously pans the camera across Grimbyte's real
+## Screen and Map Select. Continuously pans the camera across Bit Survivors' real
 ## biomes (Grasslands, Sunken Dungeon, Frozen Wastes, Scorched Sands, Crystal
 ## Caves), transitioning smoothly between maps and preserving camera state
 ## across menu scene changes.
@@ -198,12 +198,11 @@ func _apply_biome(bid: String) -> void:
 		_entities.add_child(sp)
 		_props.append({"node": sp, "world": Vector2(wx, wy), "light": is_light})
 
-	# Add a glowing crimson Monolith landmark drifting in the panning world.
+	# Add each biome's custom Monolith landmark drifting in the panning world.
 	var mono := Sprite2D.new()
-	mono.texture = SpriteLib.shrine_texture("greed_obelisk")
+	mono.texture = SpriteLib.monolith_texture(bid)
 	mono.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	mono.scale = Vector2(1.25, 1.35)
-	mono.modulate = Color(1.0, 0.48, 0.58)
+	mono.scale = Vector2(1.25, 1.30)
 	_entities.add_child(mono)
 	_props.append({"node": mono, "world": _cam_pos + Vector2(310.0, 128.0), "light": true})
 

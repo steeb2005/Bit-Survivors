@@ -22,9 +22,12 @@ var breakables: Array = []
 var active_boss: Boss = null
 var active_shrine: Node2D = null
 var active_monoliths: Array = []
+var _awakened_monolith: Node2D = null
+var _spawn_rune: Node2D = null
 var active_portal: Node2D = null
 var _gauntlet_boss_idx := 0
 var _transitioning_stage := false
+var spawn_cinematic_active := false
 var weapon_nodes: Dictionary = {}   # id -> Weapon
 var _greed_pack_seq := 0
 var _greed_packs: Dictionary = {}   # pack_id -> remaining elites
@@ -46,6 +49,7 @@ var _bomb_buf: Array = []
 const CheatMenuScript = preload("res://scripts/ui/cheat_menu.gd")
 const WorldShrineScript = preload("res://scripts/entities/world_shrine.gd")
 const MonolithScript = preload("res://scripts/entities/monolith.gd")
+const SpawnBeamScript = preload("res://scripts/entities/spawn_beam.gd")
 const ForgeMenuScript = preload("res://scripts/ui/forge_menu.gd")
 const ShrineMenuScript = preload("res://scripts/ui/shrine_menu.gd")
 
@@ -158,6 +162,7 @@ func _ready() -> void:
 	Sfx.music_for_map(G.current_map_id())
 	if G.is_gauntlet():
 		_start_gauntlet_stage(true)
+	_play_spawn_beam()
 
 
 func _physics_process(delta: float) -> void:
@@ -462,12 +467,15 @@ func on_boss_died(b: Boss) -> void:
 	spawn_pickup("coin_bag", 0, pos + Vector2(-10, 6))
 	if G.endless:
 		spawn_pickup("coin_bag", 0, pos + Vector2(0, -10))
+	if _awakened_monolith != null and is_instance_valid(_awakened_monolith):
+		_awakened_monolith.shatter()
+		_awakened_monolith = null
 	if G.is_gauntlet() and not G.endless:
 		G.gauntlet_monoliths_cleared += 1
 		if hud != null:
 			hud.update_gauntlet_status()
 		if G.gauntlet_monoliths_cleared >= DB.MONOLITH_COUNT and G.has_next_gauntlet_map():
-			spawn_gauntlet_portal(pos)
+			_ascend_to_next_gauntlet_map()
 			return
 		elif G.gauntlet_monoliths_cleared < DB.MONOLITH_COUNT:
 			_spawn_next_gauntlet_monolith()
@@ -952,6 +960,12 @@ func _spawn_next_gauntlet_monolith() -> void:
 		if is_instance_valid(m):
 			m.queue_free()
 	active_monoliths.clear()
+	if _awakened_monolith != null and is_instance_valid(_awakened_monolith):
+		_awakened_monolith.queue_free()
+		_awakened_monolith = null
+	if _spawn_rune != null and is_instance_valid(_spawn_rune):
+		_spawn_rune.queue_free()
+		_spawn_rune = null
 	var origin := player.global_position if player != null else Vector2.ZERO
 	var ang := randf() * TAU
 	var dist := randf_range(DB.MONOLITH_SPAWN_MIN_DIST, DB.MONOLITH_SPAWN_MAX_DIST)
@@ -959,12 +973,15 @@ func _spawn_next_gauntlet_monolith() -> void:
 	var m: Node2D = MonolithScript.new()
 	m.name = "Monolith_%d" % (G.gauntlet_monoliths_cleared + 1)
 	world.add_child(m)
-	m.setup(self, "monolith", pos)
+	m.setup(self, "monolith", pos, G.current_map_id())
 	active_monoliths.append(m)
 
 
 func on_monolith_activated(m: Node2D) -> void:
 	active_monoliths.erase(m)
+	_awakened_monolith = m
+	# Spawn a native horde around the Monolith alongside the boss!
+	spawn_shrine_pressure_wave(m.global_position, 14, false)
 	var sched := DB.boss_schedule_for_map(G.current_map_id())
 	if sched.is_empty():
 		return
@@ -972,6 +989,145 @@ func on_monolith_activated(m: Node2D) -> void:
 	var boss_id := str(sched[idx]["id"])
 	_gauntlet_boss_idx += 1
 	spawn_boss(boss_id, 260.0)
+
+
+func _is_headless_fast() -> bool:
+	return G.smoketest or DisplayServer.get_name() == "headless"
+
+
+## ~1.0s downward light-beam arrival animation that spawns the player onto any
+## map (runs on initial run start in both Classic and Gauntlet, and after every
+## Gauntlet map transition).
+func _play_spawn_beam() -> void:
+	if player == null or not is_instance_valid(player):
+		return
+	if _is_headless_fast():
+		spawn_cinematic_active = false
+		player.visible = true
+		player.set_physics_process(true)
+		return
+	spawn_cinematic_active = true
+	player.visible = false
+	player.set_physics_process(false)
+	player.invuln = maxf(player.invuln, 2.2)
+	var beam_col := DB.monolith_color(G.current_map_id()).lerp(Color(0.95, 0.98, 1.0), 0.55)
+	var beam: Node2D = SpawnBeamScript.new()
+	fx_layer.add_child(beam)
+	beam.setup(player.global_position, "arrive", beam_col)
+	beam.revealed.connect(func() -> void:
+		Sfx.play("crash_land", 2.0, 0.05)
+		if player != null and is_instance_valid(player):
+			_place_spawn_rune(player.global_position, beam_col)
+			player.visible = true
+			player.modulate = Color(2.2, 2.2, 2.4, 1.0)
+			var tw := create_tween()
+			tw.tween_property(player, "modulate", Color.WHITE, 0.35)
+			Fx.shockwave(fx_layer, player.global_position, 56.0, beam_col, 0.38)
+			Fx.sparkle(fx_layer, player.global_position, 1.4)
+	)
+	beam.finished.connect(func() -> void:
+		spawn_cinematic_active = false
+		if player != null and is_instance_valid(player) and not game_over and not won:
+			player.visible = true
+			player.set_physics_process(true)
+	)
+
+
+func _place_spawn_rune(pos: Vector2, col: Color) -> void:
+	if _spawn_rune != null and is_instance_valid(_spawn_rune):
+		_spawn_rune.queue_free()
+	var rune := SpawnBeamScript.BurnedGroundRune.new()
+	world.add_child(rune)
+	rune.setup(pos, col)
+	_spawn_rune = rune
+
+
+## Upward light-orb ascension after defeating a Gauntlet map's 3rd boss:
+## player condenses into a glowing orb in place (camera stays completely still!)
+## which rockets upward before switching to the next map and dropping in.
+func _ascend_to_next_gauntlet_map() -> void:
+	if _transitioning_stage or not G.has_next_gauntlet_map():
+		return
+	if _is_headless_fast():
+		advance_gauntlet_stage()
+		return
+	_transitioning_stage = true
+	spawn_cinematic_active = true
+	if player != null and is_instance_valid(player):
+		player.set_physics_process(false)
+		player.invuln = maxf(player.invuln, 3.0)
+	var beam_col := DB.monolith_color(G.current_map_id()).lerp(Color(1.0, 0.96, 0.85), 0.50)
+	var beam: Node2D = SpawnBeamScript.new()
+	fx_layer.add_child(beam)
+	beam.setup(player.global_position if player != null else Vector2.ZERO, "ascend", beam_col)
+	Sfx.play("levelup", -2.0)
+	# Fade player into pure light IN PLACE without moving player.global_position,
+	# so PlayerCamera stays completely stationary while the light orb rockets up!
+	if player != null and is_instance_valid(player):
+		var tw := create_tween()
+		tw.tween_property(player, "modulate", Color(2.4, 2.4, 2.6, 0.0), 0.12)
+	beam.finished.connect(func() -> void:
+		_transitioning_stage = false
+		if player != null and is_instance_valid(player):
+			player.modulate = Color.WHITE
+		advance_gauntlet_stage()
+		_play_spawn_beam()
+	)
+
+
+## Dev Cheat Menu hook: triggers the full upward light-lance -> map switch ->
+## downward spawn-lance + burned rune animation to any map (or next Gauntlet map).
+func dev_teleport_to_map(target_map_id := "") -> void:
+	if _transitioning_stage:
+		return
+	if target_map_id.is_empty():
+		if G.has_next_gauntlet_map():
+			_ascend_to_next_gauntlet_map()
+			return
+		var cur_i := DB.MAP_ORDER.find(G.current_map_id())
+		target_map_id = DB.MAP_ORDER[wrapi(cur_i + 1, 0, DB.MAP_ORDER.size())]
+	if not DB.MAPS.has(target_map_id):
+		return
+	_transitioning_stage = true
+	spawn_cinematic_active = true
+	if player != null and is_instance_valid(player):
+		player.set_physics_process(false)
+		player.invuln = maxf(player.invuln, 3.0)
+	var beam_col := DB.monolith_color(G.current_map_id()).lerp(Color(1.0, 0.96, 0.85), 0.50)
+	var beam: Node2D = SpawnBeamScript.new()
+	fx_layer.add_child(beam)
+	beam.setup(player.global_position if player != null else Vector2.ZERO, "ascend", beam_col)
+	Sfx.play("levelup", -2.0)
+	if player != null and is_instance_valid(player):
+		var tw := create_tween()
+		tw.tween_property(player, "modulate", Color(2.4, 2.4, 2.6, 0.0), 0.12)
+	beam.finished.connect(func() -> void:
+		_transitioning_stage = false
+		_clear_arena_for_transition()
+		G.select_map(target_map_id)
+		if G.is_gauntlet():
+			var seq_i := G.gauntlet_sequence.find(target_map_id)
+			if seq_i >= 0:
+				G.gauntlet_stage = seq_i
+			G.gauntlet_monoliths_cleared = 0
+		if player != null and is_instance_valid(player):
+			player.modulate = Color.WHITE
+			player.global_position = Vector2.ZERO
+			player.heal(player.max_hp * 0.40)
+			player.invuln = maxf(player.invuln, 2.5)
+		if camera != null and is_instance_valid(camera):
+			camera.global_position = Vector2.ZERO
+			camera.reset_smoothing()
+		ground.setup(G.current_map_id(), player)
+		spawner.reset_for_map(G.current_map_id())
+		Sfx.music_for_map(G.current_map_id())
+		if G.is_gauntlet():
+			_start_gauntlet_stage(false)
+		else:
+			if hud != null:
+				hud.banner(str(DB.MAPS.get(G.current_map_id(), {}).get("name", G.current_map_id())).to_upper(), UiText.COL_GOLD)
+		_play_spawn_beam()
+	)
 
 
 func spawn_gauntlet_portal(pos: Vector2) -> void:
@@ -1031,6 +1187,12 @@ func _clear_arena_for_transition() -> void:
 		if is_instance_valid(m):
 			m.queue_free()
 	active_monoliths.clear()
+	if _awakened_monolith != null and is_instance_valid(_awakened_monolith):
+		_awakened_monolith.queue_free()
+		_awakened_monolith = null
+	if _spawn_rune != null and is_instance_valid(_spawn_rune):
+		_spawn_rune.queue_free()
+		_spawn_rune = null
 	if active_portal != null and is_instance_valid(active_portal):
 		active_portal.queue_free()
 		active_portal = null

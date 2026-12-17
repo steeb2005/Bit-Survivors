@@ -397,18 +397,8 @@ func _on_kills_changed() -> void:
 
 
 func update_gauntlet_status() -> void:
-	if _gauntlet_chip == null or _gauntlet_label == null:
-		return
-	if not G.is_gauntlet() or G.endless:
+	if _gauntlet_chip != null:
 		_gauntlet_chip.visible = false
-		return
-	_gauntlet_chip.visible = true
-	if main != null and main.active_portal != null and is_instance_valid(main.active_portal):
-		_gauntlet_label.text = L.t("hud.gauntlet_portal")
-		_gauntlet_label.add_theme_color_override("font_color", Color(0.35, 0.92, 1.0))
-	else:
-		_gauntlet_label.text = L.f("hud.gauntlet_fmt", [G.gauntlet_monoliths_cleared, DB.MONOLITH_COUNT])
-		_gauntlet_label.add_theme_color_override("font_color", Color(0.96, 0.55, 0.72))
 
 
 func refresh_loadout() -> void:

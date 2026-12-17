@@ -1,5 +1,5 @@
 class_name DB
-## Static database for Grimbyte.
+## Static database for Bit Survivors.
 ## Every balance number, sprite-sheet layout, spawn timeline and upgrade lives here,
 ## so the rest of the code stays logic-only. Derived from the Survivors Starter Kit
 ## `animations.json` (cell sizes, frame counts, suggested FPS).
@@ -146,6 +146,22 @@ const SHRINE_SPRITE_FILES := {
 	"forge_anvil": SPRITES_DIR + "/Props/Shrine_Forge_Anvil.png",
 }
 
+const MONOLITH_SPRITE_FILES := {
+	"Grass": SPRITES_DIR + "/Props/Monolith_Grass.png",
+	"Dungeon": SPRITES_DIR + "/Props/Monolith_Dungeon.png",
+	"Snow": SPRITES_DIR + "/Props/Monolith_Snow.png",
+	"Sand": SPRITES_DIR + "/Props/Monolith_Sand.png",
+	"CrystalCaves": SPRITES_DIR + "/Props/Monolith_CrystalCaves.png",
+}
+
+const MONOLITH_COLORS := {
+	"Grass": Color(0.32, 0.92, 0.48),
+	"Dungeon": Color(0.95, 0.24, 0.36),
+	"Snow": Color(0.45, 0.88, 1.0),
+	"Sand": Color(1.0, 0.72, 0.24),
+	"CrystalCaves": Color(0.78, 0.42, 1.0),
+}
+
 
 static func element_icon_path(id: String) -> String:
 	return str(ELEMENT_ICON_FILES.get(id, ""))
@@ -153,6 +169,14 @@ static func element_icon_path(id: String) -> String:
 
 static func shrine_sprite_path(id: String) -> String:
 	return str(SHRINE_SPRITE_FILES.get(id, ""))
+
+
+static func monolith_sprite_path(map_id: String) -> String:
+	return str(MONOLITH_SPRITE_FILES.get(map_id, MONOLITH_SPRITE_FILES["Dungeon"]))
+
+
+static func monolith_color(map_id: String) -> Color:
+	return MONOLITH_COLORS.get(map_id, Color(0.95, 0.24, 0.36))
 
 # ---------------------------------------------------------------------------
 # Heroes — start weapon + small stat bonus each

@@ -1,25 +1,25 @@
-# Grimbyte
+# Bit Survivors
 
 A Vampire Survivors–style "bullet heaven" built in **Godot 4.7.2 (GL Compatibility)** using the Survivors Starter Kit sprite pack (by Sneznyj 3D). Move, dodge, and let your weapons fire automatically — survive 15 minutes across five distinct arenas and defeat the map's final boss to win.
 
 | Document control | |
 |---|---|
-| Game | Grimbyte (folder: `Bit Survivor`) |
+| Game | Bit Survivors |
 | Engine | Godot 4.7.2 (GL Compatibility) |
 | Icon | `assets/sprites/Weapons/Icons/Icon_Might.png` |
 | Audio | Per-map OGG soundtrack (10 8 Bit Music Loops) + procedural SFX |
 | Status | Feature complete — polish & balance ongoing |
-| Last updated | 2026-12-07 — 11 weapons, 5 maps / 15 bosses, F4 / HUD Cheat Menu, mobile touch controls, title screen cleanup |
+| Last updated | 2026-12-17 — Gauntlet Hunt mode (sectioned 5-map Monolith campaign), custom biome Monoliths, light-lance spawn/teleport + burnt rune circle, dark-gothic UI kit, live panning in-engine menu backdrop |
 
 ## What it is
 
-Grimbyte is a survivors-like where you pick one of four heroes, choose one of five themed maps, and battle escalating enemy waves, timed & random events, and unique bosses. Weapons fire automatically; your job is movement, positioning, and building synergies as you level up. Gold earned during runs is banked permanently and spent on meta-progression in the title-screen shop.
+Bit Survivors is a survivors-like where you pick one of four heroes, choose one of five themed maps, and battle escalating enemy waves, timed & random events, and unique bosses. Weapons fire automatically; your job is movement, positioning, and building synergies as you level up. Gold earned during runs is banked permanently and spent on meta-progression in the title-screen shop.
 
 ## Quick start
 
-1. Open `Bit Survivor/project.godot` in **Godot 4.7+**.
+1. Open `project.godot` in **Godot 4.7+**.
 2. Press **F5** (Play). No plugins or extra setup required.
-3. Pick a hero on the title screen, choose a map, and start your run.
+3. Click **PLAY** on the title screen, pick your **Hero**, **Mode** (`Classic Survival` or `Gauntlet Hunt`), and **Map**, then start your run.
 4. Move with **WASD / arrows / left stick / touch & drag**. Weapons fire automatically.
 5. Collect XP gems to level up and pick 1 of 3 upgrades. **ESC / P** (or the top-right `||` button) pauses; open **Settings → `?`** anytime to view the **Evolution Guide**.
 
@@ -30,9 +30,9 @@ From the project root, run Godot headless with one of these flags:
 | Flag | What it does | Expected output |
 |---|---|---|
 | `-- --smoketest` | Full end-to-end run flow (waves, level-ups, enemies, pickups, bosses, win + death paths, shop round-trip) | `SMOKE_OK`, exit 0 |
-| `-- --weapontest` | Every weapon's level-specific mechanic verified (stats, card text, live gameplay) | `WEAPON_OK` (138 checks), exit 0 |
+| `-- --weapontest` | Every weapon's level-specific mechanic verified (stats, card text, live gameplay) | `WEAPON_OK` (174 checks), exit 0 |
 | `-- --enemytest` | Spawn-era rosters, weak-id phase-out, tier scaling, rate targets, enemy cap, frame budget | `ENEMY_OK` (283 checks), exit 0 |
-| `-- --uitest` | UI regressions: title ↔ map-select round trip, map card sizing, hover-tooltip content | `UI_OK` (50 checks), exit 0 |
+| `-- --uitest` | UI regressions: title ↔ map-select round trip, map card sizing, hover-tooltip content, Codex & Shrines | `UI_OK` (74 checks), exit 0 |
 | `-- --demofight` | Visual stress test: grant all weapons, flood enemies, runs ~12 s | quits cleanly |
 | `-- --uishot` | Captures every screen (title, shop, HUD, pause, level-up, win, lose, map select normal/hover/pressed) as PNGs to `%TEMP%\ui_shots` | exit 0 |
 
@@ -57,10 +57,10 @@ Bit Survivor/
 │   ├── autoload/          # game.gd (G — run state, meta, save), sfx.gd (SFX + map music)
 │   ├── core/              # combat.gd, damage_number.gd, fx.gd, spatial_grid.gd, sprite_lib.gd
 │   ├── data/              # db.gd — every balance number, sprite layout, spawn timeline
-│   ├── entities/          # player, enemy, boss, boss_hazard, projectile, pickup, ground_pool, breakable_prop
-│   ├── systems/           # enemy_spawner.gd (waves, timed & random events, elites, boss schedule)
+│   ├── entities/          # player, enemy, boss, boss_hazard, projectile, pickup, ground_pool, breakable_prop, world_shrine, monolith, spawn_beam
+│   ├── systems/           # enemy_spawner.gd (waves, timed & random events, elites, boss schedule), status_system.gd
 │   ├── tools/             # enemy_spawn_test.gd, weapon_mechanic_test.gd, ui_test.gd
-│   ├── ui/                # hud, levelup_menu, pause_menu, settings_menu, cheat_menu, touch_joystick, shop, title, end_screen, loc, ui_kit, ui_tooltip
+│   ├── ui/                # hud, levelup_menu, forge_menu, shrine_menu, pause_menu, settings_menu, cheat_menu, touch_joystick, shop, bestiary, title, map_select, live_title_backdrop, end_screen, loc, ui_kit, ui_tooltip
 │   ├── weapons/           # weapon.gd (all 11 behaviors)
 │   └── world/             # camera, ground (infinite scrolling biomes + trails & props)
 ├── tools/
@@ -77,10 +77,12 @@ Bit Survivor/
 
 ## Game at a glance
 
-- **Goal:** survive **15 minutes** and defeat the map's **15:00 final boss** to win — then optionally click **Continue (Endless)** to push through escalating Endless loops with `1.5×` gold, looping bosses, and Triple Endless Chests. Dying = game over.
-- **Runtime:** weapons fire automatically; you focus on movement, dodging boss telegraphs, and picking upgrades.
-- **5 Selectable Maps:** Grasslands, Sunken Dungeon, Frozen Wastes, Scorched Sands, and Crystal Caves — each with its own tileset, trails, props, breakables, enemy roster, flyby flock, soundtrack, and 3-boss schedule.
-- **Progression:** collect XP gems → level up → pick 1 of 3 upgrades (weapons / passives / bonuses). Max **6 weapons + 6 passives**. Boss/elite chests prioritize ready evolutions and display rewards with their icon at the top of the HUD.
+- **Two Game Modes:**
+  - **Classic Survival:** Pick any of the 5 maps, survive **15 minutes**, and defeat the map's **15:00 final boss** to win — then optionally click **Continue (Endless)** for escalating Endless loops (`1.5×` gold, looping bosses, Triple Endless Chests).
+  - **Gauntlet Hunt:** Sectioned 5-map campaign (**Section I:** Grasslands ↔ Sunken Dungeon → **Section II:** Frozen Wastes ↔ Scorched Sands → **Finale:** Crystal Caves). Hunt **3 sequential biome-specific Monoliths** per map (each awakening a boss + 14-mob horde with a biome aura ring) to ascend via light-lance into the next biome while keeping your full build.
+- **Runtime:** weapons fire automatically; you focus on movement, dodging boss telegraphs, triggering Risk/Reward World Shrines (`Blood Altar`, `Greed Obelisk`, `Forge Anvil`), and picking upgrades.
+- **5 Selectable Maps:** Grasslands, Sunken Dungeon, Frozen Wastes, Scorched Sands, and Crystal Caves — each with its own tileset, trails, props, breakables, custom Monolith sprite, enemy roster, flyby flock, soundtrack, and 3-boss schedule.
+- **Progression:** collect XP gems → level up → pick 1 of 3 upgrades (weapons / passives / bonuses). Max **6 weapons + 6 passives + 2 Global Elemental Cores** (with 6 two-core Synergies). Boss/elite chests prioritize ready evolutions and display rewards with their icon at the top of the HUD.
 - **Gold** earned during a run is banked permanently (`total_gold`) and spent in the title-screen **UPGRADES** shop.
 - **Hard caps:** 300 enemies alive at once; 220 loose XP gems (older ones merge).
 

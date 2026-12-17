@@ -22,6 +22,7 @@ const SFX := {
 	"chest": "res://audio/sfx/chest.wav",
 	"levelup": "res://audio/sfx/levelup.wav",
 	"boss_roar": "res://audio/sfx/boss_roar.wav",
+	"crash_land": "res://audio/sfx/crash_land.wav",
 	"freeze": "res://audio/sfx/freeze.wav",
 	"win": "res://audio/sfx/win.wav",
 	"lose": "res://audio/sfx/lose.wav",
