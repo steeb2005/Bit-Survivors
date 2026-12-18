@@ -66,7 +66,7 @@ class AmbientMotes extends Control:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_background()
-	_build_left_menu()
+	_build_center_menu()
 	_build_footer()
 
 	# Overlays (hidden until opened).
@@ -95,21 +95,22 @@ func _build_background() -> void:
 	var backdrop: Control = LiveTitleBackdropScript.new()
 	add_child(backdrop)
 
-	# Subtle left-edge atmospheric shadow gradient so frameless text reads
-	# effortlessly while leaving the glowing Monolith & biomes 100% crisp.
+	# Subtle radial vignette so the centered frameless title & buttons stay
+	# crisp over bright biomes while keeping the live world vivid around them.
 	var grad := Gradient.new()
 	grad.colors = PackedColorArray([
-		Color(0.02, 0.03, 0.05, 0.72),
-		Color(0.02, 0.03, 0.05, 0.34),
-		Color(0.02, 0.03, 0.05, 0.0),
+		Color(0.02, 0.03, 0.05, 0.28),
+		Color(0.02, 0.03, 0.05, 0.14),
+		Color(0.02, 0.03, 0.05, 0.36),
 	])
-	grad.offsets = PackedFloat32Array([0.0, 0.36, 0.64])
+	grad.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
 	var grad_tex := GradientTexture2D.new()
 	grad_tex.gradient = grad
-	grad_tex.width = 256
-	grad_tex.height = 8
-	grad_tex.fill_from = Vector2(0.0, 0.5)
+	grad_tex.fill = GradientTexture2D.FILL_RADIAL
+	grad_tex.fill_from = Vector2(0.5, 0.48)
 	grad_tex.fill_to = Vector2(1.0, 0.5)
+	grad_tex.width = 256
+	grad_tex.height = 144
 	var scrim := TextureRect.new()
 	scrim.texture = grad_tex
 	scrim.stretch_mode = TextureRect.STRETCH_SCALE
@@ -123,35 +124,37 @@ func _build_background() -> void:
 	add_child(motes)
 
 
-func _build_left_menu() -> void:
+func _build_center_menu() -> void:
 	var col := VBoxContainer.new()
-	col.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	col.offset_left = 68
-	col.offset_top = 68
-	col.offset_right = 560
-	col.offset_bottom = 520
-	col.add_theme_constant_override("separation", 4)
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", 6)
 	add_child(col)
 
-	# Tall-bookend BIT SURVIVORS title floating directly over the moonlit sky.
+	# Tall-bookend BIT SURVIVORS title centered over the live world backdrop.
 	col.add_child(_build_title_emblem())
 
-	# Delicate crimson accent hairline under the title.
+	# Delicate crimson accent hairline centered under the title.
 	var line_wrap := HBoxContainer.new()
-	line_wrap.alignment = BoxContainer.ALIGNMENT_BEGIN
+	line_wrap.alignment = BoxContainer.ALIGNMENT_CENTER
+	line_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(line_wrap)
 	var hairline := ColorRect.new()
-	hairline.custom_minimum_size = Vector2(310, 2)
+	hairline.custom_minimum_size = Vector2(440, 2)
 	hairline.color = Color(0.84, 0.22, 0.28, 0.85)
+	hairline.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line_wrap.add_child(hairline)
 
 	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 32)
+	spacer.custom_minimum_size = Vector2(0, 52)
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(spacer)
 
-	# Pure frameless text-only menu stack (Arco / Hollow Knight style).
+	# Centered frameless text-only menu stack.
 	var menu_box := VBoxContainer.new()
-	menu_box.add_theme_constant_override("separation", 10)
+	menu_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	menu_box.add_theme_constant_override("separation", 12)
 	col.add_child(menu_box)
 
 	_start_btn = _add_menu_item(menu_box, "PLAY", _start_selected)
@@ -162,11 +165,11 @@ func _build_left_menu() -> void:
 		_add_menu_item(menu_box, L.t("title.quit").to_upper(), func() -> void: get_tree().quit())
 
 
-## Everpath-inspired tall bookend letter orientation:
-## Oversized "G" and "E" framing compact "RIMBYT" in luminous moonlit-silver.
+## Tall-bookend title lettering: oversized "B" and "S" framing "IT SURVIVOR".
 func _build_title_emblem() -> Control:
 	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 2)
 
 	var col_bookend := Color(0.95, 0.97, 1.0)
@@ -197,12 +200,12 @@ func _add_menu_item(parent: VBoxContainer, text: String, callback: Callable) -> 
 	var idx := _menu_btns.size()
 	var b := Button.new()
 	b.text = text
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(300, 38)
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.custom_minimum_size = Vector2(320, 42)
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_theme_font_size_override("font_size", 26)
-	b.add_theme_constant_override("outline_size", 6)
+	b.add_theme_font_size_override("font_size", 28)
+	b.add_theme_constant_override("outline_size", 7)
 	b.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.05, 0.98))
 	var empty := StyleBoxEmpty.new()
 	b.add_theme_stylebox_override("normal", empty)
@@ -224,8 +227,8 @@ func _set_menu_focus(idx: int) -> void:
 	for i in _menu_btns.size():
 		var b := _menu_btns[i]
 		var is_sel := (i == _menu_focus)
-		b.text = ("◆  " + _menu_labels[i]) if is_sel else ("    " + _menu_labels[i])
-		b.add_theme_color_override("font_color", Color(1.0, 0.98, 0.95) if is_sel else Color(0.72, 0.77, 0.84, 0.92))
+		b.text = ("◆ " + _menu_labels[i]) if is_sel else _menu_labels[i]
+		b.add_theme_color_override("font_color", Color(1.0, 0.98, 0.95) if is_sel else Color(0.86, 0.90, 0.96, 0.96))
 		b.add_theme_color_override("font_hover_color", Color(1.0, 0.98, 0.95))
 		b.add_theme_color_override("font_pressed_color", Color(0.92, 0.28, 0.34))
 
