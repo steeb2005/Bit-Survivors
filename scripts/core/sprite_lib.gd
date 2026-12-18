@@ -8,6 +8,8 @@ static var _tex_cache: Dictionary = {}
 
 
 ## Character sheet: one animation per row (rows in the given order).
+## Auto-detects cell width & height from the sheet dimensions so higher-res
+## sheets (e.g. 24x24 enemies, 48x48 or 56x48 bosses) slice at native pixel detail.
 static func character_frames(cache_key: String, path: String, cell: int, anims: Array) -> SpriteFrames:
 	var key := "char:" + cache_key
 	if _frames_cache.has(key):
@@ -16,6 +18,17 @@ static func character_frames(cache_key: String, path: String, cell: int, anims: 
 	var sf := SpriteFrames.new()
 	if sf.has_animation("default"):
 		sf.remove_animation("default")
+	var max_cols := 1
+	for a in anims:
+		max_cols = maxi(max_cols, int(a["frames"]))
+	var cw := cell
+	var ch := cell
+	if tex != null and anims.size() > 0:
+		var det_w := int(tex.get_width() / max_cols)
+		var det_h := int(tex.get_height() / anims.size())
+		if det_w >= 8 and det_h >= 8:
+			cw = det_w
+			ch = det_h
 	for row_i in anims.size():
 		var a: Dictionary = anims[row_i]
 		var anim_name: String = a["anim"]
@@ -25,7 +38,7 @@ static func character_frames(cache_key: String, path: String, cell: int, anims: 
 		for f in int(a["frames"]):
 			var at := AtlasTexture.new()
 			at.atlas = tex
-			at.region = Rect2(f * cell, row_i * cell, cell, cell)
+			at.region = Rect2(f * cw, row_i * ch, cw, ch)
 			at.filter_clip = true
 			sf.add_frame(anim_name, at)
 	_frames_cache[key] = sf
@@ -158,4 +171,12 @@ static func boss_frames(id: String) -> SpriteFrames:
 	var anims: Array = DB.BOSS_ANIMS
 	if id == "Crystal_Crab":
 		anims = DB.BOSS_ANIMS + [{"anim": "Jump", "frames": 4, "fps": 8, "loop": false}]
+	elif id == "Cerberus":
+		anims = [
+			{"anim": "Move", "frames": 4, "fps": 8, "loop": true},
+			{"anim": "Charge", "frames": 4, "fps": 10, "loop": true},
+			{"anim": "Attack", "frames": 4, "fps": 8, "loop": false},
+			{"anim": "Hit", "frames": 2, "fps": 12, "loop": false},
+			{"anim": "Death", "frames": 8, "fps": 10, "loop": false},
+		]
 	return character_frames("boss_" + id, DB.boss_sheet_path(id), DB.BOSS_CELL, anims)

@@ -88,6 +88,9 @@ func setup(p_main: Node, boss_id: String, pos: Vector2) -> void:
 		sprite = AnimatedSprite2D.new()
 		add_child(sprite)
 	sprite.sprite_frames = SpriteLib.boss_frames(id)
+	var ft := sprite.sprite_frames.get_frame_texture("Move", 0)
+	if ft != null and ft.get_height() > DB.BOSS_CELL:
+		scale = Vector2.ONE * float(data.get("scale", 1.0)) * (float(DB.BOSS_CELL) / float(ft.get_height()))
 	sprite.modulate = Color(1, 1, 1)
 	sprite.rotation = 0.0
 	sprite.position = Vector2.ZERO
@@ -532,7 +535,7 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 					_spec_phase = 11
 					_spec_t = 0.44
 					sprite.scale = Vector2(1.22, 0.84)
-					sprite.play("Attack")
+					sprite.play("Charge" if sprite.sprite_frames.has_animation("Charge") else "Attack")
 					Sfx.play("whip", -4.0, 0.10)
 			else:
 				# Low-profile Gatekeeper Rush -> heavy paw slam + shockwave ring!

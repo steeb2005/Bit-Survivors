@@ -474,7 +474,7 @@ func _tick_heal_bulb(delta: float) -> void:
 		var heal_amt: float = _heal_boss.max_hp * _heal_pct
 		_heal_boss.hp = minf(_heal_boss.max_hp, _heal_boss.hp + heal_amt)
 		if main != null and main.hud != null:
-			main.hud.update_boss(_heal_boss.title, _heal_boss.hp / maxf(1.0, _heal_boss.max_hp))
+			main.hud.update_boss(_heal_boss.hp, _heal_boss.max_hp)
 		if main != null and main.fx_layer != null:
 			Fx.sparkle(main.fx_layer, _heal_boss.global_position, 0.75)
 

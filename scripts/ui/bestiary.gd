@@ -255,7 +255,8 @@ func _populate_enemies() -> void:
 		var data: Dictionary = DB.ENEMIES[id]
 		var kills := int(G.bestiary.get(id, 0))
 		var discovered := kills > 0
-		var tex := _first_frame_texture(DB.enemy_sheet_path(id), DB.ENEMY_CELL)
+		var sf := SpriteLib.enemy_frames(id)
+		var tex: Texture2D = sf.get_frame_texture("Move", 0) if sf != null else null
 		var title := id.replace("_", " ") if discovered else L.t("bestiary.undiscovered")
 		var stats := "HP %d  ·  DMG %d  ·  SPD %d  ·  XP %d" % [
 			int(round(float(data.get("hp", 0)))),
@@ -274,7 +275,8 @@ func _populate_bosses() -> void:
 		var data: Dictionary = DB.BOSSES[id]
 		var kills := int(G.bestiary.get(id, 0))
 		var discovered := kills > 0
-		var tex := _first_frame_texture(DB.boss_sheet_path(id), DB.BOSS_CELL)
+		var sf := SpriteLib.boss_frames(id)
+		var tex: Texture2D = sf.get_frame_texture("Move", 0) if sf != null else null
 		var title := str(data.get("title", id.replace("_", " "))) if discovered else L.t("bestiary.undiscovered")
 		var spec := str(data.get("special", "")).replace("_", " ").capitalize()
 		var stats := "HP %d  ·  DMG %d  ·  SPD %d  ·  Special: %s" % [

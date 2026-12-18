@@ -132,6 +132,9 @@ func setup(p_main: Node, data: Dictionary, pos: Vector2, hp_mult: float, dmg_mul
 		sprite = AnimatedSprite2D.new()
 		add_child(sprite)
 	sprite.sprite_frames = SpriteLib.enemy_frames(id)
+	var ft := sprite.sprite_frames.get_frame_texture("Move", 0)
+	var cell_norm := (float(DB.ENEMY_CELL) / float(ft.get_height())) if (ft != null and ft.get_height() > DB.ENEMY_CELL) else 1.0
+	sprite.scale = Vector2.ONE * cell_norm
 	sprite.modulate = Color(1.0, 0.82, 0.82) if (is_elite and not dedicated_elite) else Color(1, 1, 1)
 	modulate = Color(1, 1, 1, _base_alpha)
 	sprite.play("Move")
