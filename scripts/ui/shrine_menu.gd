@@ -35,16 +35,21 @@ const GREED_CURSE_POOL := [
 var main: Node = null
 var _mode := "greed_obelisk"
 var _cards: Array = []
+var _dim: ColorRect
+var _header_nodes: Array = []
 var _title_lbl: Label
 var _sub_lbl: Label
 var _cards_box: HBoxContainer
+var _card_panels: Array = []
+var _picking := false
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
-	add_child(UiText.dim_overlay(0.62))
+	_dim = UiText.dim_overlay(0.62)
+	add_child(_dim)
 
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -54,11 +59,13 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 12)
 	center.add_child(box)
 
-	box.add_child(UiKit.flourish("flourish_light"))
+	var fl := UiKit.flourish("flourish_light")
+	box.add_child(fl)
 	_title_lbl = UiText.label("SHRINE", 38, UiText.COL_GOLD, 6)
 	box.add_child(_title_lbl)
 	_sub_lbl = UiText.label("", 16, UiText.COL_DIM, 2)
 	box.add_child(_sub_lbl)
+	_header_nodes = [fl, _title_lbl, _sub_lbl]
 
 	_cards_box = HBoxContainer.new()
 	_cards_box.add_theme_constant_override("separation", 16)
@@ -86,17 +93,19 @@ func open(mode: String) -> void:
 		_sub_lbl.text = "Claim a tempting boon... and endure an unknown toll."
 		_cards = _build_greed_cards()
 
+	_picking = false
 	visible = true
+	UiKit.kill_card_tweens(_card_panels)
+	_card_panels.clear()
 	for c in _cards_box.get_children():
 		c.queue_free()
-	var focus_first: Button = null
 	for i in _cards.size():
 		var card := _make_card(_cards[i], i)
-		_cards_box.add_child(card)
-		if i == 0:
-			focus_first = card.get_meta("btn")
-	if focus_first != null:
-		focus_first.grab_focus()
+		_card_panels.append(card)
+		var slot := UiKit.wrap_card_slot(card, CARD_SIZE)
+		_cards_box.add_child(slot)
+	var style := "blood" if mode == "blood_altar" else "greed"
+	UiKit.animate_menu_open(self, _dim, _header_nodes, _card_panels, style, 0.62)
 
 
 # ---------------------------------------------------------------------------
@@ -383,10 +392,7 @@ func _make_card(c: Dictionary, index: int) -> PanelContainer:
 
 	var btn := UiKit.overlay_button()
 	btn.pressed.connect(_on_pick.bind(index))
-	btn.focus_entered.connect(func() -> void: panel.tint = panel.get_meta("hot_tint"))
-	btn.focus_exited.connect(func() -> void: panel.tint = panel.get_meta("base_tint"))
-	btn.mouse_entered.connect(func() -> void: panel.tint = panel.get_meta("hot_tint"))
-	btn.mouse_exited.connect(func() -> void: panel.tint = panel.get_meta("base_tint"))
+	UiKit.bind_card_hover(panel, btn)
 	panel.add_child(btn)
 	panel.set_meta("btn", btn)
 
@@ -457,6 +463,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_pick(index: int) -> void:
+	if _picking or index < 0 or index >= _cards.size():
+		return
+	_picking = true
+	UiKit.animate_card_pick(self, _card_panels, index, _commit_pick.bind(index))
+
+
+func _commit_pick(index: int) -> void:
 	if index < 0 or index >= _cards.size():
 		return
 	var c: Dictionary = _cards[index]
@@ -468,12 +481,16 @@ func _on_pick(index: int) -> void:
 
 
 func _on_skip() -> void:
+	if _picking:
+		return
 	Sfx.play("click", -6.0)
 	if main != null:
 		main._on_shrine_menu_closed()
 
 
 func close() -> void:
+	UiKit.kill_card_tweens(_card_panels)
+	_picking = false
 	visible = false
 
 
@@ -489,4 +506,4 @@ func card_data(index: int) -> Dictionary:
 
 func debug_pick(index: int) -> void:
 	if visible:
-		_on_pick(index)
+		_commit_pick(index)

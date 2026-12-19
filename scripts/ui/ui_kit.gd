@@ -449,3 +449,255 @@ static func flourish(name := "flourish_light") -> Deco:
 	d.custom_minimum_size = Vector2(56, 21)
 	d.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	return d
+
+
+# ---------------------------------------------------------------------------
+# Card Animations (Level-Up, Forge Anvil, Greed Obelisk, Blood Altar)
+# ---------------------------------------------------------------------------
+## Wraps a card panel inside a fixed-size slot Control so HBoxContainer layout
+## never overwrites animated position/scale/rotation offsets.
+static func wrap_card_slot(card: Control, card_size: Vector2) -> Control:
+	var slot := Control.new()
+	slot.mouse_filter = Control.MOUSE_FILTER_PASS
+	slot.add_child(card)
+	# Keep TOP_LEFT anchors (0,0,0,0) so setting card.size before layout never adds
+	# slot.size on top of offset_right/offset_bottom (which would double the card size!).
+	card.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	var min_sz := card.get_combined_minimum_size()
+	var final_sz := Vector2(maxf(card_size.x, min_sz.x), maxf(card_size.y, min_sz.y))
+	slot.custom_minimum_size = final_sz
+	card.size = final_sz
+	card.pivot_offset = final_sz * 0.5
+	slot.set_meta("card", card)
+	if card.has_meta("btn"):
+		slot.set_meta("btn", card.get_meta("btn"))
+	return slot
+
+
+## Connects smooth pause-safe hover/focus lift, scale, and tint glow to a card.
+static func bind_card_hover(panel: PatchPanel, btn: Button) -> void:
+	panel.set_meta("_hovered", false)
+	panel.set_meta("_focused", false)
+	var update_fn := func() -> void:
+		if not is_instance_valid(panel):
+			return
+		var hot: bool = (panel.has_meta("_hovered") and bool(panel.get_meta("_hovered"))) or (panel.has_meta("_focused") and bool(panel.get_meta("_focused")))
+		panel.tint = panel.get_meta("hot_tint") if hot else panel.get_meta("base_tint")
+		if panel.has_meta("_anim_locked") and bool(panel.get_meta("_anim_locked")):
+			return
+		if panel.has_meta("_hover_tw"):
+			var prev: Tween = panel.get_meta("_hover_tw")
+			if prev != null and prev.is_valid():
+				prev.kill()
+		var tw := panel.create_tween()
+		tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		tw.set_parallel(true)
+		var target_y := -10.0 if hot else 0.0
+		var target_scl := Vector2(1.04, 1.04) if hot else Vector2.ONE
+		tw.tween_property(panel, "position:y", target_y, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(panel, "scale", target_scl, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		panel.set_meta("_hover_tw", tw)
+
+	btn.focus_entered.connect(func() -> void:
+		panel.set_meta("_focused", true)
+		update_fn.call()
+	)
+	btn.focus_exited.connect(func() -> void:
+		panel.set_meta("_focused", false)
+		update_fn.call()
+	)
+	btn.mouse_entered.connect(func() -> void:
+		panel.set_meta("_hovered", true)
+		update_fn.call()
+	)
+	btn.mouse_exited.connect(func() -> void:
+		panel.set_meta("_hovered", false)
+		update_fn.call()
+	)
+	panel.set_meta("_update_hover", update_fn)
+
+
+## Stops any active idle/hover/spawn tweens attached to a list of card panels.
+static func kill_card_tweens(cards: Array) -> void:
+	for c in cards:
+		if not is_instance_valid(c):
+			continue
+		for k in ["_spawn_tw", "_hover_tw", "_idle_tw"]:
+			if c.has_meta(k):
+				var tw: Tween = c.get_meta(k)
+				if tw != null and tw.is_valid():
+					tw.kill()
+
+
+## Animates a card overlay opening: dim fade-in + header fade + signature upward card spawn.
+## `style` is one of: "levelup", "forge", "greed", "blood".
+static func animate_menu_open(owner: Node, dim: ColorRect, header_nodes: Array, cards: Array, style: String, dim_alpha := 0.6) -> void:
+	if dim != null and is_instance_valid(dim):
+		dim.color.a = 0.0
+		var dtw := owner.create_tween()
+		dtw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		dtw.tween_property(dim, "color:a", dim_alpha, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	for h in header_nodes:
+		var h_ctrl := h as Control
+		if h_ctrl == null or not is_instance_valid(h_ctrl):
+			continue
+		h_ctrl.modulate.a = 0.0
+		var htw: Tween = h_ctrl.create_tween()
+		htw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		htw.tween_property(h_ctrl, "modulate:a", 1.0, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	var count := cards.size()
+	for i in count:
+		var card: PatchPanel = cards[i]
+		if not is_instance_valid(card):
+			continue
+		card.set_meta("_anim_locked", true)
+		var base_tint: Color = card.get_meta("base_tint", Color.WHITE)
+		var start_y := 90.0
+		var dur := 0.28
+		var stagger := 0.07
+		var trans := Tween.TRANS_BACK
+		var start_rot := 0.0
+		var flash_col := Color.TRANSPARENT
+
+		match style:
+			"levelup":
+				start_y = 85.0
+				dur = 0.28
+				stagger = 0.07
+				trans = Tween.TRANS_BACK
+				var mid := float(count - 1) * 0.5
+				start_rot = deg_to_rad((float(i) - mid) * 4.0)
+			"forge":
+				start_y = 110.0
+				dur = 0.26
+				stagger = 0.07
+				trans = Tween.TRANS_QUINT
+				flash_col = card.get_meta("flash_tint") if card.has_meta("flash_tint") else Color(1.35, 1.15, 0.78)
+			"greed":
+				start_y = 100.0
+				dur = 0.34
+				stagger = 0.08
+				trans = Tween.TRANS_CUBIC
+				flash_col = Color(1.38, 1.26, 0.80)
+			"blood":
+				start_y = 115.0
+				dur = 0.38
+				stagger = 0.09
+				trans = Tween.TRANS_EXPO
+				flash_col = Color(1.48, 0.52, 0.52)
+
+		card.position = Vector2(0.0, start_y)
+		card.scale = Vector2(0.88, 0.88)
+		card.rotation = start_rot
+		card.modulate.a = 0.0
+
+		var tw := card.create_tween()
+		tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		var delay := float(i) * stagger
+		if delay > 0.0:
+			tw.tween_interval(delay)
+
+		tw.set_parallel(true)
+		tw.tween_property(card, "position:y", 0.0, dur).set_trans(trans).set_ease(Tween.EASE_OUT)
+		tw.tween_property(card, "scale", Vector2.ONE, dur).set_trans(trans).set_ease(Tween.EASE_OUT)
+		tw.tween_property(card, "modulate:a", 1.0, dur * 0.65).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		if start_rot != 0.0:
+			tw.tween_property(card, "rotation", 0.0, dur).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+		# Lock-in impact effects per style
+		tw.set_parallel(false)
+		if style == "blood":
+			# Brief crimson ritual flash + subtle 2px slam tremor
+			tw.tween_callback(func() -> void:
+				if is_instance_valid(card):
+					card.tint = flash_col
+			)
+			tw.tween_property(card, "position:x", -2.0, 0.03)
+			tw.tween_property(card, "position:x", 2.0, 0.03)
+			tw.tween_property(card, "position:x", 0.0, 0.03)
+			tw.tween_property(card, "tint", base_tint, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		elif flash_col.a > 0.0:
+			tw.tween_callback(func() -> void:
+				if is_instance_valid(card):
+					card.tint = flash_col
+			)
+			tw.tween_property(card, "tint", base_tint, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+		var idx_copy := i
+		tw.tween_callback(func() -> void:
+			if not is_instance_valid(card):
+				return
+			card.set_meta("_anim_locked", false)
+			if card.has_meta("_update_hover"):
+				(card.get_meta("_update_hover") as Callable).call()
+			_start_card_idle(card, style, idx_copy)
+		)
+		card.set_meta("_spawn_tw", tw)
+
+
+static func _start_card_idle(card: PatchPanel, style: String, index: int) -> void:
+	if not is_instance_valid(card):
+		return
+	var is_special: bool = card.has_meta("is_special") and bool(card.get_meta("is_special"))
+	if style == "greed":
+		# Subtle eerie floating bob on Greed Obelisk cards (paused smoothly when hovered)
+		var itw := card.create_tween()
+		itw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		itw.set_loops()
+		if index > 0:
+			itw.tween_interval(float(index) * 0.15)
+		itw.tween_callback(func() -> void:
+			if not is_instance_valid(card):
+				return
+			var hot: bool = (card.has_meta("_hovered") and bool(card.get_meta("_hovered"))) or (card.has_meta("_focused") and bool(card.get_meta("_focused")))
+			if not hot and not (card.has_meta("_anim_locked") and bool(card.get_meta("_anim_locked"))):
+				var btw := card.create_tween()
+				btw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+				btw.tween_property(card, "position:y", -3.0, 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				btw.tween_property(card, "position:y", 3.0, 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		)
+		itw.tween_interval(1.75)
+		card.set_meta("_idle_tw", itw)
+	elif is_special and (style == "levelup" or style == "forge"):
+		# Subtle golden breathing glow on Evolution / Elemental Synergy cards
+		var base_tint: Color = card.get_meta("base_tint") if card.has_meta("base_tint") else Color.WHITE
+		var pulse_tint := Color(base_tint.r * 1.14, base_tint.g * 1.12, base_tint.b * 1.05)
+		var ptw := card.create_tween()
+		ptw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		ptw.set_loops()
+		ptw.tween_callback(func() -> void:
+			if not is_instance_valid(card):
+				return
+			var hot: bool = (card.has_meta("_hovered") and bool(card.get_meta("_hovered"))) or (card.has_meta("_focused") and bool(card.get_meta("_focused")))
+			if not hot and not (card.has_meta("_anim_locked") and bool(card.get_meta("_anim_locked"))):
+				var gtw := card.create_tween()
+				gtw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+				gtw.tween_property(card, "tint", pulse_tint, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				gtw.tween_property(card, "tint", base_tint, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		)
+		ptw.tween_interval(1.15)
+		card.set_meta("_idle_tw", ptw)
+
+
+## Quick upward punch + flash on the picked card while unpicked cards fade/sink away.
+static func animate_card_pick(owner: Node, cards: Array, picked_idx: int, on_done: Callable) -> void:
+	kill_card_tweens(cards)
+	var tw := owner.create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.set_parallel(true)
+	for i in cards.size():
+		var card: PatchPanel = cards[i]
+		if not is_instance_valid(card):
+			continue
+		card.set_meta("_anim_locked", true)
+		if i == picked_idx:
+			card.tint = Color(1.45, 1.40, 1.15)
+			tw.tween_property(card, "position:y", -18.0, 0.11).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tw.tween_property(card, "scale", Vector2(1.08, 1.08), 0.11).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		else:
+			tw.tween_property(card, "position:y", 22.0, 0.11).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_property(card, "modulate:a", 0.0, 0.11).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.set_parallel(false)
+	tw.tween_callback(on_done)

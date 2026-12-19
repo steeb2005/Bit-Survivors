@@ -7,25 +7,32 @@ const CARD_SIZE := Vector2(252, 300)
 
 var main: Node = null
 var _choices: Array = []
+var _dim: ColorRect
+var _header_nodes: Array = []
 var _cards_box: HBoxContainer
+var _card_panels: Array = []
 var _reroll_btn: Button
 var _rerolls_label: Label
+var _picking := false
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
-	add_child(UiText.dim_overlay(0.6))
+	_dim = UiText.dim_overlay(0.6)
+	add_child(_dim)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	center.add_child(box)
-	box.add_child(UiKit.flourish("flourish_light"))
+	var fl := UiKit.flourish("flourish_light")
+	box.add_child(fl)
 	var title := UiText.label(L.t("levelup.title"), 38, UiText.COL_GOLD, 6)
 	box.add_child(title)
+	_header_nodes = [fl, title]
 	_cards_box = HBoxContainer.new()
 	_cards_box.add_theme_constant_override("separation", 18)
 	_cards_box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -46,19 +53,20 @@ func _ready() -> void:
 
 func open(choices: Array) -> void:
 	_choices = choices
+	_picking = false
 	visible = true
+	UiKit.kill_card_tweens(_card_panels)
+	_card_panels.clear()
 	for c in _cards_box.get_children():
 		c.queue_free()
-	var focus_first: Button = null
 	for i in choices.size():
 		var card := _make_card(choices[i], i)
-		_cards_box.add_child(card)
-		if i == 0:
-			focus_first = card.get_meta("btn")
-	if focus_first != null:
-		focus_first.grab_focus()
+		_card_panels.append(card)
+		var slot := UiKit.wrap_card_slot(card, CARD_SIZE)
+		_cards_box.add_child(slot)
 	_reroll_btn.disabled = G.rerolls <= 0
 	_rerolls_label.text = L.f("levelup.rerolls_fmt", [G.rerolls])
+	UiKit.animate_menu_open(self, _dim, _header_nodes, _card_panels, "levelup", 0.6)
 
 
 func _make_card(c: Dictionary, index: int) -> PanelContainer:
@@ -71,12 +79,10 @@ func _make_card(c: Dictionary, index: int) -> PanelContainer:
 	panel.tint = base_tint
 	panel.set_meta("base_tint", base_tint)
 	panel.set_meta("hot_tint", hot_tint)
+	panel.set_meta("is_special", is_evo)
 	var btn := UiKit.overlay_button()
 	btn.pressed.connect(_on_pick.bind(index))
-	btn.focus_entered.connect(func() -> void: panel.tint = panel.get_meta("hot_tint"))
-	btn.focus_exited.connect(func() -> void: panel.tint = panel.get_meta("base_tint"))
-	btn.mouse_entered.connect(func() -> void: panel.tint = panel.get_meta("hot_tint"))
-	btn.mouse_exited.connect(func() -> void: panel.tint = panel.get_meta("base_tint"))
+	UiKit.bind_card_hover(panel, btn)
 	panel.add_child(btn)
 	panel.set_meta("btn", btn)
 	var v := VBoxContainer.new()
@@ -130,7 +136,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_pick(index: int) -> void:
-	if index >= _choices.size():
+	if _picking or index < 0 or index >= _choices.size():
+		return
+	_picking = true
+	UiKit.animate_card_pick(self, _card_panels, index, _commit_pick.bind(index))
+
+
+func _commit_pick(index: int) -> void:
+	if index < 0 or index >= _choices.size():
 		return
 	var text: String = main.apply_choice(_choices[index])
 	main.hud.toast(text)
@@ -138,21 +151,39 @@ func _on_pick(index: int) -> void:
 
 
 func _on_reroll() -> void:
-	if G.rerolls > 0:
-		Sfx.play("click", -6.0)
+	if _picking or G.rerolls <= 0:
+		return
+	_picking = true
+	Sfx.play("click", -6.0)
+	UiKit.kill_card_tweens(_card_panels)
+	var tw := create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.set_parallel(true)
+	for card in _card_panels:
+		if is_instance_valid(card):
+			card.set_meta("_anim_locked", true)
+			tw.tween_property(card, "position:y", 36.0, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_property(card, "modulate:a", 0.0, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.set_parallel(false)
+	tw.tween_callback(func() -> void:
 		main.reroll_choices()
+	)
 
 
 func _on_skip() -> void:
+	if _picking:
+		return
 	Sfx.play("click", -6.0)
 	main._on_choice_made()
 
 
 func close() -> void:
+	UiKit.kill_card_tweens(_card_panels)
+	_picking = false
 	visible = false
 
 
 ## Smoke-test helper.
 func debug_pick(index: int) -> void:
 	if visible:
-		_on_pick(index)
+		_commit_pick(index)

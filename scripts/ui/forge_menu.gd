@@ -8,14 +8,19 @@ const CARD_SIZE := Vector2(252, 300)
 
 var main: Node = null
 var _choices: Array[String] = []
+var _dim: ColorRect
+var _header_nodes: Array = []
 var _cards_box: HBoxContainer
+var _card_panels: Array = []
+var _picking := false
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
-	add_child(UiText.dim_overlay(0.6))
+	_dim = UiText.dim_overlay(0.6)
+	add_child(_dim)
 
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -25,9 +30,13 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 12)
 	center.add_child(box)
 
-	box.add_child(UiKit.flourish("flourish_light"))
-	box.add_child(UiText.label(L.t("forge.title"), 38, UiText.COL_GOLD, 6))
-	box.add_child(UiText.label(L.t("forge.subtitle"), 16, UiText.COL_DIM, 2))
+	var fl := UiKit.flourish("flourish_light")
+	var title := UiText.label(L.t("forge.title"), 38, UiText.COL_GOLD, 6)
+	var sub := UiText.label(L.t("forge.subtitle"), 16, UiText.COL_DIM, 2)
+	box.add_child(fl)
+	box.add_child(title)
+	box.add_child(sub)
+	_header_nodes = [fl, title, sub]
 
 	_cards_box = HBoxContainer.new()
 	_cards_box.add_theme_constant_override("separation", 18)
@@ -44,17 +53,18 @@ func _ready() -> void:
 
 func open() -> void:
 	_choices = _build_element_choices()
+	_picking = false
 	visible = true
+	UiKit.kill_card_tweens(_card_panels)
+	_card_panels.clear()
 	for c in _cards_box.get_children():
 		c.queue_free()
-	var focus_first: Button = null
 	for i in _choices.size():
 		var card := _make_card(_choices[i], i)
-		_cards_box.add_child(card)
-		if i == 0:
-			focus_first = card.get_meta("btn")
-	if focus_first != null:
-		focus_first.grab_focus()
+		_card_panels.append(card)
+		var slot := UiKit.wrap_card_slot(card, CARD_SIZE)
+		_cards_box.add_child(slot)
+	UiKit.animate_menu_open(self, _dim, _header_nodes, _card_panels, "forge", 0.6)
 
 
 func _build_element_choices() -> Array[String]:
@@ -99,13 +109,12 @@ func _make_card(elem_id: String, index: int) -> PanelContainer:
 	panel.tint = base_tint
 	panel.set_meta("base_tint", base_tint)
 	panel.set_meta("hot_tint", hot_tint)
+	panel.set_meta("is_special", has_syn)
+	panel.set_meta("flash_tint", Color(minf(1.5, ecol.r + 0.45), minf(1.5, ecol.g + 0.45), minf(1.5, ecol.b + 0.45)))
 
 	var btn := UiKit.overlay_button()
 	btn.pressed.connect(_on_pick.bind(index))
-	btn.focus_entered.connect(func() -> void: panel.tint = panel.get_meta("hot_tint"))
-	btn.focus_exited.connect(func() -> void: panel.tint = panel.get_meta("base_tint"))
-	btn.mouse_entered.connect(func() -> void: panel.tint = panel.get_meta("hot_tint"))
-	btn.mouse_exited.connect(func() -> void: panel.tint = panel.get_meta("base_tint"))
+	UiKit.bind_card_hover(panel, btn)
 	panel.add_child(btn)
 	panel.set_meta("btn", btn)
 
@@ -165,6 +174,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_pick(index: int) -> void:
+	if _picking or index < 0 or index >= _choices.size():
+		return
+	_picking = true
+	UiKit.animate_card_pick(self, _card_panels, index, _commit_pick.bind(index))
+
+
+func _commit_pick(index: int) -> void:
 	if index < 0 or index >= _choices.size():
 		return
 	var elem_id := _choices[index]
@@ -178,12 +194,16 @@ func _on_pick(index: int) -> void:
 
 
 func _on_skip() -> void:
+	if _picking:
+		return
 	Sfx.play("click", -6.0)
 	if main != null:
 		main._on_forge_closed()
 
 
 func close() -> void:
+	UiKit.kill_card_tweens(_card_panels)
+	_picking = false
 	visible = false
 
 
@@ -194,4 +214,4 @@ func card_count() -> int:
 ## Smoke/UI test helper.
 func debug_pick(index: int) -> void:
 	if visible:
-		_on_pick(index)
+		_commit_pick(index)
