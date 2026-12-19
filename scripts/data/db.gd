@@ -399,7 +399,7 @@ const ELITES := {
 const BOSSES := {
 	"Slime_King": {"hp": 900.0, "spd": 26.0, "dmg": 14.0, "xp": 60, "scale": 1.6, "r": 12.0, "title": "SLIME KING", "enrage": 120.0, "special": "slime_slam"},
 	"Treant": {"hp": 1700.0, "spd": 22.5, "dmg": 18.0, "xp": 80, "scale": 1.7, "r": 13.0, "title": "ANCIENT TREANT", "enrage": 115.0, "special": "grasping_roots"},
-	"Stone_Golem": {"hp": 2800.0, "spd": 19.0, "dmg": 22.0, "xp": 100, "scale": 1.8, "r": 14.0, "title": "STONE GOLEM", "enrage": 110.0, "special": "seismic_slam"},
+	"Sand_Golem": {"hp": 2800.0, "spd": 19.0, "dmg": 22.0, "xp": 100, "scale": 1.8, "r": 14.0, "title": "SAND GOLEM", "enrage": 110.0, "special": "seismic_slam"},
 	"Demon_Lord": {"hp": 9000.0, "spd": 29.0, "dmg": 34.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "DEMON LORD", "final": true, "enrage": 95.0, "special": "hellfire_cross"},
 	"Dread_Skull": {"hp": 9000.0, "spd": 30.0, "dmg": 34.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "DREAD SKULL", "final": true, "enrage": 95.0, "special": "skull_inferno"},
 	"Reaper": {"hp": 3200.0, "spd": 54.0, "dmg": 30.0, "xp": 120, "scale": 1.5, "r": 12.0, "title": "THE REAPER", "enrage": 75.0, "special": "blink_slash"},
@@ -425,7 +425,7 @@ const BOSSES := {
 const BOSS_SCHEDULE := [
 	{"t": 300.0, "id": "Slime_King"},
 	{"t": 480.0, "id": "Treant"},
-	{"t": 660.0, "id": "Stone_Golem"},
+	{"t": 660.0, "id": "Sand_Golem"},
 	{"t": 780.0, "id": "Vampire_Lord"},
 	{"t": 900.0, "id": "Demon_Lord"},
 ]
@@ -448,7 +448,7 @@ const MAP_BOSS_SCHEDULES := {
 	],
 	"Sand": [
 		{"t": 300.0, "id": "Giant_Scorpion"},
-		{"t": 660.0, "id": "Stone_Golem"},
+		{"t": 660.0, "id": "Sand_Golem"},
 		{"t": 900.0, "id": "Pharaoh_Lich"},
 	],
 	"CrystalCaves": [

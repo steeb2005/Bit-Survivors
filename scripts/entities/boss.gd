@@ -1009,7 +1009,7 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 					_spec_t = 0.36 if _enraged else 0.44
 
 		"seismic_slam":
-			# Stone Golem: alternates between repeated animated ground-pound tremors
+			# Sand Golem: alternates between repeated animated ground-pound tremors
 			# (telegraphed impact zones all around to dodge) and throwing 2 Sandstorms
 			# sweeping left and right toward the player.
 			if _spec_cycle % 2 == 0:

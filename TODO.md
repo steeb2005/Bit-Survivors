@@ -197,7 +197,7 @@ Planned to give Bit Survivors a distinct mechanical identity beyond a standard S
   - **Final — `Ice_Queen`** (8800 HP, `glacial_barrage`): **Good (Very Difficult)** — 3-pattern cryo rotation (blizzard ring + spirals, ice lance fans + shockwave, hailstorm) is a strong benchmark for other Final bosses.
 - [ ] **Scorched Sands (`Sand`):**
   - **Boss 1 — `Giant_Scorpion`** (950 HP, `venom_lob`): **Good (Doable)** — 2 predicted venom volleys leaving poison pools.
-  - **Boss 2 — `Stone_Golem`** (2800 HP, `seismic_slam`): **Good (Moderate)** — alternating ground-pound tremors + sweeping dual Sandstorms.
+  - **Boss 2 — `Sand_Golem`** (2800 HP, `seismic_slam`): **Good (Moderate)** — alternating ground-pound tremors + sweeping dual Sandstorms.
   - **Final — `Pharaoh_Lich`** (9000 HP, `tomb_curse`): **Slightly Easy for Final** — Mummies + 2 delayed homing orb waves can be kited easily. Add a 2nd alternating attack (e.g., cursed obelisk beams or denser orb spiral) and shorter cooldown.
 - [ ] **Crystal Caves (`CrystalCaves`):**
   - **Boss 1 — `Crystal_Wyrm`** (1800 HP, `prism_ricochet`): **Slightly Hard for Boss 1** — double-bouncing ricochet shards + high-speed shard dash + 1800 HP is closer to Boss 2 difficulty (fine for late-Gauntlet Stage 3, slightly tough in Classic 5:00).
@@ -207,6 +207,23 @@ Planned to give Bit Survivors a distinct mechanical identity beyond a standard S
   - **Boss 1 — `Cerberus`** (1900 HP, `cerberus_tri`): **Good (Doable / Late-Gauntlet Boss 1)** — readable 3-head combo + Gatekeeper charge (without shockwave).
   - **Boss 2 — `Buer`** (3800 HP, `buer_wheel`): **Good (Moderate)** — 72° bouncing cartwheel + Apothecary Spores & destructible Healing Bulbs forces active target switching.
   - **Final — `Demon_Lord`** (9000 HP, `hellfire_cross`): **Upgraded to Very Difficult** — 5–6 rapid counter-rotating 14–18 orb spiral curtains + aimed snipe fans + staggered waves of 8–11 towering Fire Pillars with mid-wave fireball rings.
+
+---
+
+## Boss Sprite Redo Queue (Codixel Polish)
+- [x] **`Boss_Cerberus.png`** (`the_pyre`) — Rebuilt via Codixel from reference (`448×240`, `56×48` 8×5): grounded 4-phase walk, low-profile charge, Tri-Elemental mouth glow, aligned hit flash, and skeleton-dissolve death.
+
+### Priority 1 — Redo
+- [x] **`Boss_Wendigo.png`** (`frozen_wastes`) — Rebuilt via Codixel from reference in Glacial Frostbite snow-map palette (`384×192`, `48×48` 8×4): two-legged stalking walk, ground-crouch airborne pounce/slash, aligned hit flash, and frost-dissolve fallen-skull death.
+- [ ] **`Boss_Ice_Queen.png`** (`frozen_wastes`) — Replace flat symmetrical T-pose paper doll with a regal floating frost monarch, deeper icy palette, and expressive casting animation.
+- [x] **`Boss_Sand_Golem.png`** (`scorched_sands`) — Renamed from `Stone_Golem` and rebuilt via Codixel (`256×128`, native `32×32` 8×4 matching game texel density): 3/4 right-facing Scorched Sandstone colossus, striding walk, overhead double-fist ground smash, aligned hit flash, and crumble-to-sand-dune death.
+- [ ] **`Boss_Sylvan_Hydra.png`** (`grasslands`) — Separate stacked heads onto sinuous independent necks, replace flat brown disc base, and add fluid multi-head sway/attack.
+- [ ] **`Boss_Frost_Wyrm.png`** (`frozen_wastes`) — Replace rigid "J"-shaped caterpillar body with an undulating serpentine frost drake and stronger wing/breath motion.
+
+### Priority 2 — Optional Polish
+- [ ] **`Boss_Pharaoh_Lich.png`** (`scorched_sands`) — Add livelier robe/staff motion in `Move`/`Attack` and fix the blocky/striped `Death` frames (F2–F3).
+- [ ] **`Boss_Demon_Lord.png`** (`the_pyre`) — Make silhouette less blocky and give `Move` vs `Attack` distinct, dramatic final-boss poses.
+- [ ] **`Boss_Giant_Scorpion.png`** (`scorched_sands`) — Loosen leg/pincer motion in `Move` and clean up the noisy `Death` scatter.
 
 ---
 

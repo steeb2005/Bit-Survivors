@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://kh3ry14vcd1a"
-path="res://.godot/imported/Boss_Stone_Golem.png-6cad6a04efa99417586022aee1dbbee6.ctex"
+uid="uid://dfm5ypd6b7nwn"
+path="res://.godot/imported/Boss_Sand_Golem.png-710eb72c2ab3fbec90ba26453918feb7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Bosses/scorched_sands/Boss_Stone_Golem.png"
-dest_files=["res://.godot/imported/Boss_Stone_Golem.png-6cad6a04efa99417586022aee1dbbee6.ctex"]
+source_file="res://assets/sprites/Bosses/scorched_sands/Boss_Sand_Golem.png"
+dest_files=["res://.godot/imported/Boss_Sand_Golem.png-710eb72c2ab3fbec90ba26453918feb7.ctex"]
 
 [params]
 
