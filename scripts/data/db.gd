@@ -52,6 +52,7 @@ const PROJ_SHEETS := {
 	"sandstorm": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Sandstorm.png", 24, 24, 4, 12],
 	"bone_hand": [SPRITES_DIR + "/Bosses/dungeon/Effect_Skeleton_Hand.png", 32, 32, 6, 10],
 	"fire_pillar": [SPRITES_DIR + "/Bosses/the_pyre/Effect_Fire_Pillar.png", 32, 64, 6, 9],
+	"grasping_roots": [SPRITES_DIR + "/Bosses/grasslands/Effect_Grasping_Roots.png", 32, 32, 6, 10],
 }
 
 const FX_SHEETS := {
@@ -1129,7 +1130,7 @@ const ELEMENT_REACTIONS := {
 		"desc": "Frost + Lightning: 75px AoE shatter burst with heavy knockback.",
 	},
 	"fire+poison": {
-		"id": "combust", "name": "COMBUST", "radius": 85.0, "mult": 1.6,
+		"id": "combust", "name": "COMBUST", "radius": 68.0, "mult": 1.2,
 		"color": Color(1.0, 0.52, 0.18),
 		"desc": "Fire + Poison: fiery blast scaling with Poison stacks that spreads Burn.",
 	},
@@ -1666,7 +1667,7 @@ static func evolution_ready(id: String, weapons: Dictionary, evolved: Dictionary
 
 ## XP needed to go from `level` to `level + 1`.
 static func xp_for_level(level: int) -> int:
-	return int(4.0 + 7.0 * float(level - 1) + 0.9 * pow(float(level - 1), 1.9))
+	return int(5.0 + 8.0 * float(level - 1) + 1.25 * pow(float(level - 1), 2.20))
 
 
 ## Best gem tier for a raw xp value.

@@ -210,8 +210,8 @@ func apply_status(elem: String, hit_dmg: float, weapon_id := "") -> void:
 		"frost":
 			_frost_t = 3.0
 			if not elite and _now() >= _freeze_cd_until:
-				_freeze_t = 0.75
-				_freeze_cd_until = _now() + 3.0
+				_freeze_t = 0.55
+				_freeze_cd_until = _now() + 4.5
 		"lightning":
 			_shock_t = 2.5
 		"poison":

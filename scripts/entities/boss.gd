@@ -233,6 +233,18 @@ func _draw() -> void:
 		draw_set_transform(Vector2(0.0, 8.0), 0.0, Vector2(1.0, ry / rx))
 		draw_circle(Vector2.ZERO, rx, Color(0.0, 0.0, 0.0, lerpf(0.45, 0.22, h_frac)))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# Sylvan Hydra sky-smash landing target ring while airborne off-camera.
+	if _state == State.SPECIAL and special == "venom_volley" and _spec_cycle % 2 == 1 and (_spec_phase == 2 or _spec_phase == 3):
+		var slam_r := 44.0 / maxf(0.1, scale.x)
+		var pulse := 0.5 + 0.5 * sin(_age * 16.0)
+		var locked := _spec_phase == 3 or _spec_t <= 0.18
+		var ring_col := Color(1.0, 0.28, 0.25, 0.90) if locked else Color(0.32, 0.95, 0.45, 0.78)
+		var fill_col := Color(1.0, 0.25, 0.22, 0.22 + 0.12 * pulse) if locked else Color(0.28, 0.92, 0.42, 0.14 + 0.08 * pulse)
+		draw_circle(Vector2.ZERO, slam_r, fill_col)
+		draw_arc(Vector2.ZERO, slam_r, 0.0, TAU, 28, ring_col, 2.2)
+		if _spec_phase == 3:
+			var p := clampf(1.0 - _spec_t / 0.22, 0.0, 1.0)
+			draw_arc(Vector2.ZERO, slam_r * (1.0 - p * 0.85), 0.0, TAU, 24, Color(0.95, 1.0, 0.85, 0.85), 1.8)
 	# Target circle telegraph while The Wendigo winds up each pounce.
 	if _state == State.SPECIAL and special == "triple_pounce" and _spec_phase == 0 and _spec_sub_t > 0.5:
 		var end_pt := to_local(_leap_target)
@@ -346,33 +358,123 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 					_end_special(1.2)
 
 		"grasping_roots":
-			# Ancient Treant: 3-4 green warning circles along player path that slow on hit.
+			# Ancient Treant: 3-5 staggered ground fissures along player path that erupt gnarled grasping roots.
 			if _spec_t <= 0.0:
 				sprite.play("Attack")
+				sprite.frame = 0
 				Sfx.play("hit", -6.0)
 				var n := 5 if _enraged else 3
 				for i in n:
-					var offset := pl.aim_dir * float(i) * 34.0 + Vector2(randf_range(-26, 26), randf_range(-26, 26))
-					_spawn_telegraph(pl.global_position + offset, 26.0, 0.80, dmg * 0.9, Color(0.28, 0.85, 0.32), 0.50, 1.5, 2.6)
-				_end_special(1.2)
+					var offset := pl.aim_dir * float(i) * 34.0 + Vector2(randf_range(-24, 24), randf_range(-24, 24))
+					var h := BossHazardScript.new()
+					main.world.add_child(h)
+					h.setup_grasping_roots(main, pl.global_position + offset, 0.75 + float(i) * 0.08, dmg * 0.9, 26.0, 0.50, 1.5)
+					h.erupt_sfx = (i == 0)
+				_end_special(1.25)
 
 		"venom_volley":
-			# Sylvan Hydra: 3 staggered venom fan bursts leaving short toxic puddles.
-			if _spec_t <= 0.0:
-				sprite.play("Attack")
-				Sfx.play("shoot", -6.0)
-				var sweep := (_spec_count - 1) * 0.28
-				var base_a := (pl.global_position - global_position).angle() + sweep
-				var n := 4 if _enraged else 3
-				for i in n:
-					var a := base_a + (float(i) - float(n - 1) * 0.5) * 0.24
-					_spawn_orb(global_position, Vector2.from_angle(a) * 150.0, dmg * 0.85,
-						Color(0.45, 0.95, 0.25), 6.0, 1.5, 0.0, 0, 2.5, 20.0)
-				_spec_count += 1
-				if _spec_count >= 3:
-					_end_special(1.3)
+			# Sylvan Hydra: alternates between:
+			#   - Even cycle: 3 staggered venom fan bursts leaving short toxic puddles.
+			#   - Odd cycle:  Sky-Smash — coils up, rockets off-camera into the sky, tracks
+			#                 the player with a ground target ring, then smashes straight down!
+			if _spec_cycle % 2 == 0:
+				if _spec_t <= 0.0:
+					sprite.play("Attack")
+					sprite.frame = 0
+					Sfx.play("shoot", -6.0)
+					var sweep := (_spec_count - 1) * 0.28
+					var base_a := (pl.global_position - global_position).angle() + sweep
+					var n := 4 if _enraged else 3
+					for i in n:
+						var a := base_a + (float(i) - float(n - 1) * 0.5) * 0.24
+						_spawn_orb(global_position, Vector2.from_angle(a) * 150.0, dmg * 0.85,
+							Color(0.45, 0.95, 0.25), 6.0, 1.5, 0.0, 0, 2.5, 20.0)
+					_spec_count += 1
+					if _spec_count >= 3:
+						_spec_cycle += 1
+						_end_special(1.3)
+					else:
+						_spec_t = 0.45
+			else:
+				if _spec_phase == 0:
+					# Phase 0: Coiled crouch wind-up (Jump F0)
+					if _spec_sub_t == 0.0:
+						_spec_sub_t = 1.0
+						_spec_t = 0.40
+						sprite.play("Jump")
+						sprite.stop()
+						sprite.frame = 0
+						Sfx.play("boss_roar", -4.0, 0.08)
+					var p := clampf(1.0 - _spec_t / 0.40, 0.0, 1.0)
+					sprite.scale = Vector2(lerpf(1.0, 1.24, p), lerpf(1.0, 0.76, p))
+					if _spec_t <= 0.0:
+						_spec_phase = 1
+						_spec_t = 0.34
+						_airborne = true
+						_invuln_mist = true
+						sprite.frame = 1
+						sprite.scale = Vector2(0.84, 1.26)
+						Fx.poof(main.fx_layer, global_position + Vector2(0.0, 6.0), 1.35)
+						Sfx.play("whip", -4.0, 0.12)
+				elif _spec_phase == 1:
+					# Phase 1: Rocket skyward off the top of the camera (Jump F1)
+					var t := clampf(1.0 - _spec_t / 0.34, 0.0, 1.0)
+					_leap_height = t * t * 380.0
+					sprite.position = Vector2(0.0, -_leap_height)
+					queue_redraw()
+					if _spec_t <= 0.0:
+						_spec_phase = 2
+						_spec_t = 0.56 if _enraged else 0.70
+						_leap_height = 400.0
+						sprite.position = Vector2(0.0, -_leap_height)
+				elif _spec_phase == 2:
+					# Phase 2: High off-camera — track player then lock target for fair dodge window
+					if _spec_t > 0.18:
+						global_position = global_position.lerp(pl.global_position, minf(1.0, delta * 7.5))
+					queue_redraw()
+					if _spec_t <= 0.0:
+						_spec_phase = 3
+						_spec_t = 0.22
+						sprite.frame = 2
+						sprite.scale = Vector2(0.86, 1.24)
+						Sfx.play("dash", -4.0, 0.12)
+				elif _spec_phase == 3:
+					# Phase 3: Meteor dive smash down from the sky! (Jump F2 -> F3)
+					var t := clampf(1.0 - _spec_t / 0.22, 0.0, 1.0)
+					_leap_height = (1.0 - t * t) * 380.0
+					sprite.position = Vector2(0.0, -_leap_height)
+					queue_redraw()
+					if _spec_t <= 0.0:
+						_airborne = false
+						_invuln_mist = false
+						_leap_height = 0.0
+						sprite.position = Vector2.ZERO
+						sprite.frame = 3
+						sprite.scale = Vector2(1.38, 0.66)
+						queue_redraw()
+						Fx.poof(main.fx_layer, global_position + Vector2(0.0, 8.0), 1.75)
+						Fx.shockwave(main.fx_layer, global_position, 56.0, Color(0.35, 0.95, 0.45), 0.32)
+						Sfx.play("bomb", -3.0, 0.08)
+						# Heavy AoE slam hit on impact
+						if global_position.distance_to(pl.global_position) <= 48.0 and pl.invuln <= 0.0:
+							pl.take_damage(dmg * 1.35, global_position)
+						# Emerald shockwave ring + radial venom splash puddles
+						_spawn_ring(global_position, 155.0, 215.0, dmg * 0.90, Color(0.32, 0.95, 0.42))
+						var splashes := 8 if _enraged else 6
+						for i in splashes:
+							var sa := TAU * float(i) / float(splashes)
+							_spawn_orb(global_position, Vector2.from_angle(sa) * 145.0, dmg * 0.80,
+								Color(0.45, 0.95, 0.25), 6.0, 1.15, 0.0, 0, 2.5, 22.0)
+						_spec_phase = 4
+						_spec_t = 0.36
 				else:
-					_spec_t = 0.45
+					# Phase 4: Crushing impact squash recovery
+					var r := clampf(1.0 - _spec_t / 0.36, 0.0, 1.0)
+					sprite.scale = Vector2(lerpf(1.38, 1.0, r), lerpf(0.66, 1.0, r))
+					if _spec_t <= 0.0:
+						sprite.scale = Vector2.ONE
+						_spec_cycle += 1
+						_end_special(1.35)
 
 		"blink_slash":
 			# The Reaper: fades briefly, blinks ahead of player, then lunges through.
@@ -557,8 +659,9 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 		"buer_wheel":
 			# Buer (The Pyre Boss 2):
 			#   - Even cycle: Omni-Directional 72-degree Star Cartwheel bouncing off arena walls!
-			#   - Odd cycle:  Apothecary Spores (control-inverting / slowing spore clouds +
-			#                 destructible Healing Herb Bulbs tethered to Buer!)
+			#   - Odd cycle:  5-Spoke Clockwise Ember Spiral — plants & revs up (Attack F0),
+			#                 loops Attack F1-F2 firing 5 rotating ember streams (matching its 5 legs),
+			#                 then spins down on Attack F3.
 			if _spec_cycle % 2 == 0:
 				if _spec_phase == 0:
 					if _spec_t <= 0.0:
@@ -603,32 +706,46 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 						_spec_cycle += 1
 						_end_special(1.15)
 			else:
-				if _spec_t <= 0.0:
-					sprite.play("Attack")
-					Sfx.play("boss_roar", -5.0, 0.10)
-					# 1. Toxic Apothecary Spore Clouds (invert controls or slow!)
-					var clouds := 4 if _enraged else 3
-					for i in clouds:
-						var ang := TAU * float(i) / float(clouds) + randf_range(-0.3, 0.3)
-						var pos := pl.global_position + Vector2.from_angle(ang) * randf_range(46.0, 108.0)
-						var is_invert := (i % 2 == 0)
-						var z = BossHazardScript.new()
-						main.world.add_child(z)
-						if is_invert:
-							z.setup_zone(main, pos, 30.0, 4.6, dmg * 0.38, Color(0.66, 0.28, 0.92), 0.88, 0.4)
-							z.invert_dur = 1.6
-						else:
-							z.setup_zone(main, pos, 32.0, 5.0, dmg * 0.42, Color(0.32, 0.88, 0.38), 0.50, 1.1)
-					# 2. Destructible Healing Herb Bulbs tethered to Buer!
-					var bulbs := 3 if _enraged else 2
-					for b in bulbs:
-						var ang := TAU * float(b) / float(bulbs) + randf_range(-0.35, 0.35)
-						var bpos := global_position + Vector2.from_angle(ang) * randf_range(68.0, 105.0)
-						var bulb = BossHazardScript.new()
-						main.world.add_child(bulb)
-						bulb.setup_heal_bulb(main, self, bpos, 55.0 if not _enraged else 75.0, 0.03, 6.5)
-					_spec_cycle += 1
-					_end_special(1.35)
+				if _spec_phase == 0:
+					# Telegraph: plant in place & rev up on Attack Frame 1 (index 0)
+					if _spec_sub_t == 0.0:
+						_spec_sub_t = 1.0
+						_spec_t = 0.48
+						_spec_angle = (pl.global_position - global_position).angle()
+						sprite.play("Attack")
+						sprite.stop()
+						sprite.frame = 0
+						Sfx.play("boss_roar", -5.0, 0.10)
+					if _spec_t <= 0.0:
+						_spec_phase = 1
+						_spec_t = 2.8 if _enraged else 2.35
+						_spec_sub_t = 0.0
+				elif _spec_phase == 1:
+					# Execution: loop Attack Frames 2-3 (indices 1-2) while firing 5 clockwise rotating ember streams
+					sprite.frame = 1 if (int(_age * 10.0) % 2 == 0) else 2
+					var spin_spd := 1.85 if _enraged else 1.45
+					_spec_angle += spin_spd * delta
+					_spec_sub_t -= delta
+					if _spec_sub_t <= 0.0:
+						_spec_sub_t = 0.13 if _enraged else 0.17
+						var orb_spd := 200.0 if _enraged else 172.0
+						for i in 5:
+							var a := _spec_angle + TAU * float(i) / 5.0
+							var spawn_p := global_position + Vector2.from_angle(a) * 14.0
+							var orb = _spawn_orb(spawn_p, Vector2.from_angle(a) * orb_spd, dmg * 0.85,
+								Color(1.0, 0.48, 0.12), 6.0, 2.5)
+							orb.core_color = Color(1.0, 0.96, 0.72)
+						Sfx.play("shoot_fire", -11.0, 0.18)
+					if _spec_t <= 0.0:
+						_spec_phase = 2
+						_spec_t = 0.36
+						sprite.frame = 3
+				else:
+					# Recovery: spin down on Attack Frame 4 (index 3)
+					sprite.frame = 3
+					if _spec_t <= 0.0:
+						_spec_cycle += 1
+						_end_special(1.25)
 
 		"skull_inferno":
 			# Dread Skull (Dungeon Finale): alternates between
@@ -810,6 +927,7 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 						sprite.play("Attack")
 						Sfx.play("freeze", -7.0)
 						_spec_angle = (pl.global_position - global_position).angle()
+						sprite.flip_h = cos(_spec_angle) < 0.0
 						_spec_phase = 1
 						_spec_t = 1.35 if _enraged else 1.20
 						_spec_sub_t = 0.0
@@ -822,12 +940,14 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 						# Sweep from -48 deg to +48 deg and back slightly
 						var sweep := sin(frac * PI * 1.15 - PI * 0.5) * 0.84
 						var a := _spec_angle + sweep
+						sprite.flip_h = cos(a) < 0.0
+						var mouth_pos := global_position + Vector2(-14.0 if sprite.flip_h else 14.0, -9.0)
 						_spec_count += 1
-						var fast_orb = _spawn_orb(global_position, Vector2.from_angle(a) * 225.0, dmg * 0.80,
+						var fast_orb = _spawn_orb(mouth_pos, Vector2.from_angle(a) * 225.0, dmg * 0.80,
 							Color(0.55, 0.94, 1.0), 6.0, 1.9)
 						fast_orb.slow_mult = 0.68
 						fast_orb.slow_dur = 1.0
-						var pool_orb = _spawn_orb(global_position, Vector2.from_angle(a + 0.08) * 165.0, dmg * 0.75,
+						var pool_orb = _spawn_orb(mouth_pos, Vector2.from_angle(a + 0.08) * 165.0, dmg * 0.75,
 							Color(0.32, 0.78, 1.0), 6.5, 1.25, 0.0, 0, 2.0, 22.0)
 						pool_orb.slow_mult = 0.65
 						pool_orb.slow_dur = 1.2
@@ -858,6 +978,7 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 						sprite.play("Attack")
 						Sfx.play("dash", -5.0, 0.1)
 				else:
+					sprite.flip_h = cos(_spec_angle) < 0.0
 					var lunge_spd := 275.0 if _enraged else 235.0
 					position += Vector2.from_angle(_spec_angle) * lunge_spd * delta
 					_spec_sub_t -= delta
@@ -884,7 +1005,7 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 			# Ice Queen (final boss): cycles through 3 distinct cryo patterns:
 			# 0) Blizzard Ring + rotating Cryo-Spiral waves
 			# 1) Rapid aimed Ice Lance fan volleys + wide Glacial Shockwave
-			# 2) Hailstorm Cross telegraphs + Homing Ice Crystals
+			# 2) Giant Spinning Snowflake Charge -> 360° Ice Shard Shatter
 			var mode := _spec_cycle % 3
 			if mode == 0:
 				if _spec_phase == 0:
@@ -959,34 +1080,28 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 			else:
 				if _spec_phase == 0:
 					_spec_phase = 1
-					_spec_t = 0.40
+					_spec_t = 0.38
 					modulate = Color(0.80, 0.95, 1.35)
 					sprite.play("Hit")
 					Sfx.play("freeze", -4.0)
 				else:
 					if _spec_t <= 0.0:
 						sprite.play("Attack")
-						var center := pl.global_position + pl.aim_dir * 35.0
-						var arm_steps := 3 if _enraged else 2
-						for d in 4:
-							var da := PI * 0.25 + float(d) * (PI * 0.5)
-							for s in range(1, arm_steps + 1):
-								var pos := center + Vector2.from_angle(da) * (float(s) * 48.0)
-								var h = _spawn_telegraph(pos, 26.0, 0.72 + float(s) * 0.09, dmg * 0.95,
-									Color(0.42, 0.90, 1.0), 0.58, 1.4, 2.8)
-								h.erupt_sfx = false
-						_spawn_telegraph(center, 28.0, 0.72, dmg * 1.0,
-							Color(0.68, 0.98, 1.0), 0.58, 1.4, 2.8)
-						var hom_n := 6 if _enraged else 4
-						for i in hom_n:
-							var ha := TAU * float(i) / float(hom_n)
-							var orb = _spawn_orb(global_position, Vector2.from_angle(ha) * 150.0, dmg * 0.85,
-								Color(0.75, 0.95, 1.0), 6.5, 2.6, 1.55)
-							orb.slow_mult = 0.65
-							orb.slow_dur = 1.0
-						Sfx.play("freeze", -5.0)
-						_spec_cycle += 1
-						_end_special(1.35)
+						sprite.frame = 0
+						var staff_pos := global_position + Vector2(-14.0 if sprite.flip_h else 14.0, -4.0)
+						var h := BossHazard.new()
+						main.world.add_child(h)
+						var sf_spd := 285.0 if _enraged else 245.0
+						var sf_shards := 16 if _enraged else 12
+						h.setup_snowflake(main, staff_pos, dmg * 0.95, sf_spd, 0.42, 1.15, sf_shards, 1.65)
+						Sfx.play("freeze", -5.0, 0.12)
+						_spec_count += 1
+						var total_flakes := 2 if _enraged else 1
+						if _spec_count >= total_flakes:
+							_spec_cycle += 1
+							_end_special(1.35)
+						else:
+							_spec_t = 0.48
 
 		"venom_lob":
 			# Giant Scorpion: spits 2 rapid wide venom volleys toward predicted position leaving poison pools.

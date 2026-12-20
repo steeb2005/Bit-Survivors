@@ -9,6 +9,8 @@ extends Node2D
 ##   "bone_hand" — ground fissure telegraph that erupts a skeletal hand from below
 ##   "fire_pillar" — volcanic vortex telegraph that erupts a towering pillar of fire
 ##   "heal_bulb" — destructible Buer herb bulb that heals the boss until broken
+##   "snowflake" — Ice Queen spinning snowflake that charges the player and shatters into 360° ice shards
+##   "grasping_roots" — Treant ground fissure telegraph that erupts gnarled grasping roots from below
 
 var main: Node = null
 var kind := "orb"
@@ -34,6 +36,9 @@ var trail_dur := 2.2
 var trail_r := 13.0
 var max_radius := 130.0
 var ring_speed := 150.0
+var shard_count := 12
+var shard_speed := 215.0
+var _spin := 0.0
 
 var erupt_fx := true
 var erupt_sfx := true
@@ -179,6 +184,45 @@ func setup_fire_pillar(p_main: Node, pos: Vector2, p_delay: float, p_dmg: float,
 	queue_redraw()
 
 
+func setup_grasping_roots(p_main: Node, pos: Vector2, p_delay: float, p_dmg: float,
+		p_r := 26.0, p_slow_mult := 0.50, p_slow_dur := 1.5) -> void:
+	main = p_main
+	kind = "grasping_roots"
+	position = pos
+	delay = p_delay
+	damage = p_dmg
+	radius = p_r
+	color = Color(0.28, 0.88, 0.36)
+	slow_mult = p_slow_mult
+	slow_dur = p_slow_dur
+	lifetime = p_delay + 0.68
+	z_index = 2
+	queue_redraw()
+
+
+func setup_snowflake(p_main: Node, pos: Vector2, p_dmg: float, p_speed := 250.0,
+		p_wait := 0.42, p_life := 1.15, p_shards := 12, p_homing := 1.65) -> void:
+	main = p_main
+	kind = "snowflake"
+	position = pos
+	damage = p_dmg
+	radius = 15.0
+	color = Color(0.52, 0.94, 1.0)
+	core_color = Color(0.95, 0.99, 1.0)
+	vel = Vector2.ZERO
+	wait_time = p_wait
+	launch_speed = p_speed
+	lifetime = p_wait + p_life
+	homing = p_homing
+	shard_count = p_shards
+	shard_speed = 215.0
+	slow_mult = 0.62
+	slow_dur = 1.1
+	_spin = randf() * TAU
+	z_index = 6
+	queue_redraw()
+
+
 func setup_heal_bulb(p_main: Node, p_boss: Node2D, pos: Vector2, p_hp := 55.0,
 		p_heal_pct := 0.03, p_dur := 6.5) -> void:
 	main = p_main
@@ -246,6 +290,10 @@ func _physics_process(delta: float) -> void:
 			_tick_fire_pillar(delta, pl)
 		"heal_bulb":
 			_tick_heal_bulb(delta)
+		"snowflake":
+			_tick_snowflake(delta, pl)
+		"grasping_roots":
+			_tick_grasping_roots(delta, pl)
 
 
 func _tick_orb(delta: float, pl: Player) -> void:
@@ -457,6 +505,91 @@ func _tick_fire_pillar(delta: float, pl: Player) -> void:
 		queue_free()
 
 
+func _tick_grasping_roots(delta: float, pl: Player) -> void:
+	if not _erupted:
+		_redraw_t -= delta
+		if _redraw_t <= 0.0:
+			_redraw_t = 0.05
+			queue_redraw()
+		if _age < delay:
+			return
+		# Erupt gnarled grasping roots straight up from the ground!
+		_erupted = true
+		var meta: Array = DB.PROJ_SHEETS["grasping_roots"]
+		_sprite = AnimatedSprite2D.new()
+		_sprite.sprite_frames = SpriteLib.strip_frames("grasping_roots", meta[0], meta[1], meta[2], meta[3], meta[4], false)
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_sprite.offset = Vector2(0.0, -12.0)
+		_sprite.scale = Vector2.ONE * 1.55
+		_sprite.flip_h = randf() < 0.5
+		add_child(_sprite)
+		_sprite.play("fx")
+		queue_redraw()
+		if erupt_fx:
+			Fx.poof(main.fx_layer, global_position, 0.90)
+		if erupt_sfx:
+			Sfx.play("hit", -6.0, 0.14)
+		if global_position.distance_to(pl.global_position) <= radius + 4.0 and pl.invuln <= 0.0:
+			_hit_player = true
+			pl.take_damage(damage, global_position)
+			pl.apply_slow(slow_mult, slow_dur)
+		return
+	# Active snare window while the roots are fully raised (~0.30s after eruption).
+	if not _hit_player and _age <= delay + 0.30:
+		if global_position.distance_to(pl.global_position) <= radius + 4.0 and pl.invuln <= 0.0:
+			_hit_player = true
+			pl.take_damage(damage, global_position)
+			pl.apply_slow(slow_mult, slow_dur)
+	if _age >= lifetime:
+		queue_free()
+
+
+func _tick_snowflake(delta: float, pl: Player) -> void:
+	var spin_rate := 5.5 if _age < wait_time else 10.5
+	_spin += delta * spin_rate
+	queue_redraw()
+	if _age < wait_time:
+		return
+	if vel.length_squared() < 1.0:
+		var to_p := pl.global_position - global_position
+		var dir := to_p.normalized() if to_p.length_squared() > 0.001 else Vector2.RIGHT
+		vel = dir * launch_speed
+		Sfx.play("dash", -7.0, 0.14)
+	elif homing > 0.0:
+		var spd := vel.length()
+		var desired := (pl.global_position - global_position).normalized() * spd
+		vel = vel.lerp(desired, minf(1.0, homing * delta)).normalized() * spd
+	position += vel * delta
+	var dist := global_position.distance_to(pl.global_position)
+	if dist < radius + 6.0 and pl.invuln <= 0.0:
+		pl.take_damage(damage, global_position)
+		if slow_mult < 1.0 and slow_dur > 0.0:
+			pl.apply_slow(slow_mult, slow_dur)
+		_shatter_snowflake()
+		return
+	# Detonate when reaching close proximity after charging or at end of flight
+	if (_age >= wait_time + 0.25 and dist < 34.0) or _age >= lifetime or dist > 560.0:
+		_shatter_snowflake()
+
+
+func _shatter_snowflake() -> void:
+	if main != null and main.world != null:
+		var n := maxi(6, shard_count)
+		for i in n:
+			var a := _spin + TAU * float(i) / float(n)
+			var orb = get_script().new()
+			main.world.add_child(orb)
+			orb.setup_orb(main, global_position, Vector2.from_angle(a) * shard_speed,
+				damage * 0.80, Color(0.55, 0.94, 1.0), 5.0, 2.2)
+			orb.slow_mult = 0.65
+			orb.slow_dur = 1.0
+		if main.fx_layer != null:
+			Fx.shockwave(main.fx_layer, global_position, 44.0, Color(0.55, 0.94, 1.0), 0.28)
+			Fx.sparkle(main.fx_layer, global_position, 1.35)
+		Sfx.play("freeze", -4.0, 0.16)
+	queue_free()
+
+
 func _tick_heal_bulb(delta: float) -> void:
 	if not alive or _age >= lifetime or _heal_boss == null or not is_instance_valid(_heal_boss) or not _heal_boss.alive:
 		alive = false
@@ -533,6 +666,52 @@ func _draw() -> void:
 				var a := spin + TAU * float(k) / 3.0
 				var d := Vector2.from_angle(a)
 				draw_line(-d * w * 0.35, d * w, Color(1.0, 0.72, 0.22, 0.85), 1.5)
+		"grasping_roots":
+			if _erupted:
+				return
+			var p := clampf(_age / maxf(0.05, delay), 0.0, 1.0)
+			draw_circle(Vector2.ZERO, radius, Color(0.12, 0.34, 0.16, 0.20 + 0.24 * p))
+			draw_arc(Vector2.ZERO, radius, 0.0, TAU, 18, Color(0.32, 0.92, 0.42, 0.88), 1.8)
+			draw_arc(Vector2.ZERO, radius * p, 0.0, TAU, 16, Color(0.75, 1.0, 0.72, 0.82), 1.5)
+			# Cracking emerald root fissures radiating from center before roots erupt
+			var w := radius * 0.60 * (0.4 + 0.6 * p)
+			draw_line(Vector2(-w, 2.0), Vector2(-w * 0.25, -2.0), Color(0.28, 0.88, 0.42, 0.92), 1.6)
+			draw_line(Vector2(-w * 0.25, -2.0), Vector2(w * 0.30, 2.5), Color(0.65, 1.0, 0.72, 0.95), 1.6)
+			draw_line(Vector2(w * 0.30, 2.5), Vector2(w, -1.5), Color(0.28, 0.88, 0.42, 0.92), 1.6)
+		"snowflake":
+			var scale_in := clampf(_age / maxf(0.08, wait_time), 0.25, 1.0)
+			var r := radius * scale_in
+			var outline := Color(0.133, 0.094, 0.188, 0.95) # #221830
+			var ice_mid := Color(0.41, 0.78, 0.90)
+			var ice_hi := Color(0.53, 0.94, 0.98)
+			var ice_w := Color(0.94, 0.98, 1.0)
+			# Soft icy aura + charge ring during summon
+			draw_circle(Vector2.ZERO, r + 4.0, Color(0.45, 0.92, 1.0, 0.22))
+			if _age < wait_time:
+				draw_arc(Vector2.ZERO, lerpf(r * 2.1, r + 2.0, scale_in), 0.0, TAU, 20,
+					Color(0.65, 0.96, 1.0, 0.35 + 0.50 * scale_in), 1.6)
+			# Draw 6-pointed crystalline snowflake (outline pass then bright ice pass)
+			for pass_i in 2:
+				var col_arm := outline if pass_i == 0 else ice_hi
+				var col_branch := outline if pass_i == 0 else ice_mid
+				var w_arm := 4.0 if pass_i == 0 else 2.0
+				var w_br := 3.2 if pass_i == 0 else 1.4
+				for k in 6:
+					var a := _spin + TAU * float(k) / 6.0
+					var dir := Vector2.from_angle(a)
+					var tip := dir * r
+					draw_line(Vector2.ZERO, tip, col_arm, w_arm)
+					# Two pairs of crystalline V-branches along each arm
+					for frac: float in [0.52, 0.78]:
+						var base_pt: Vector2 = dir * (r * frac)
+						var blen: float = r * (0.34 if frac < 0.6 else 0.22)
+						var b1: Vector2 = base_pt + Vector2.from_angle(a + 0.62) * blen
+						var b2: Vector2 = base_pt + Vector2.from_angle(a - 0.62) * blen
+						draw_line(base_pt, b1, col_branch, w_br)
+						draw_line(base_pt, b2, col_branch, w_br)
+			# Bright white crystalline core
+			draw_circle(Vector2.ZERO, maxf(2.5, r * 0.28), ice_hi)
+			draw_circle(Vector2.ZERO, maxf(1.5, r * 0.16), ice_w)
 		"heal_bulb":
 			var pulse := 0.5 + 0.5 * sin(_age * 8.0)
 			# Emerald healing tether beam connecting bulb to Buer!

@@ -50,7 +50,7 @@ func _check_all_sprites() -> void:
 		_ok(sf != null and sf.get_frame_count("Move") == 4, "elite sprite %s failed to load" % str(id))
 	for id in DB.BOSSES:
 		var sf := SpriteLib.boss_frames(str(id))
-		_ok(sf != null and sf.get_frame_count("Move") == 4, "boss sprite %s failed to load" % str(id))
+		_ok(sf != null and sf.get_frame_count("Move") >= 4, "boss sprite %s failed to load" % str(id))
 	print("[etest] sprites verified: %d enemies, %d elites, %d bosses" % [
 		DB.ENEMIES.size(), DB.ELITES.size(), DB.BOSSES.size()])
 

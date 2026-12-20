@@ -5,10 +5,13 @@ class_name StatusSystem
 const REACTION_ICD := 0.75
 const PROC_CHANCE := 0.30
 const CHAIN_RADIUS := 95.0
-const FIRE_POP_RADIUS := 68.0
+const FIRE_POP_RADIUS := 52.0
 const VOID_WELL_RADIUS := 64.0
 const VOID_WELL_CD := 2.40
 const MAX_PLAGUE_CLOUDS := 6
+const FIRE_POP_CAP := 140.0
+const FROST_SHARD_CAP := 95.0
+const PLAGUE_TICK_CAP := 45.0
 
 static var force_proc_for_test := false
 
@@ -88,24 +91,27 @@ static func on_enemy_died(main: Node, enemy: Node2D) -> void:
 		_fire_pops_in_bucket = 0
 		_frost_shatters_in_bucket = 0
 
-	# Fire: Corpse Explosion (hollow ragged fire ring spreading Burn through packs).
-	if enemy.has_status("fire") and _fire_pops_in_bucket < 4:
+	# Fire: Corpse Explosion (hollow ragged fire ring; capped so Elites don't nuke the screen
+	# and does not infinitely re-spread Burn onto every survivor).
+	if enemy.has_status("fire") and _fire_pops_in_bucket < 2:
 		_fire_pops_in_bucket += 1
 		var max_hp_val := float(enemy.get("max_hp")) if enemy.get("max_hp") != null else 20.0
-		var pop_dmg := maxf(18.0, max_hp_val * 0.35)
-		_aoe_burst(main, pos, FIRE_POP_RADIUS, pop_dmg, 95.0, "", "fire")
+		var pop_dmg := clampf(max_hp_val * 0.20, 14.0, FIRE_POP_CAP)
+		_aoe_burst(main, pos, FIRE_POP_RADIUS, pop_dmg, 85.0, "")
 		if main.get("fx_layer") != null:
 			Fx.fire_ring(main.fx_layer, pos, FIRE_POP_RADIUS)
 		Sfx.play("bomb", -12.0, 0.25)
 
-	# Frost: Shatter into 4 piercing ice shards.
-	if enemy.has_status("frost") and _frost_shatters_in_bucket < 4:
+	# Frost: Shatter into 4 piercing ice shards (capped against Elite HP spikes).
+	if enemy.has_status("frost") and _frost_shatters_in_bucket < 3:
 		_frost_shatters_in_bucket += 1
-		_spawn_ice_shards(main, pos, maxf(12.0, float(enemy.get("max_hp")) * 0.22))
+		var f_max_hp := float(enemy.get("max_hp")) if enemy.get("max_hp") != null else 20.0
+		_spawn_ice_shards(main, pos, clampf(f_max_hp * 0.14, 10.0, FROST_SHARD_CAP))
 
-	# Poison: Burst into a lingering Plague Cloud.
+	# Poison: Burst into a lingering Plague Cloud (capped against Elite HP spikes).
 	if enemy.has_status("poison"):
-		_spawn_plague_cloud(main, pos, maxf(6.0, float(enemy.get("max_hp")) * 0.12))
+		var p_max_hp := float(enemy.get("max_hp")) if enemy.get("max_hp") != null else 20.0
+		_spawn_plague_cloud(main, pos, clampf(p_max_hp * 0.08, 5.0, PLAGUE_TICK_CAP))
 
 
 ## Returns the list of elemental statuses currently active on `target`.
@@ -149,10 +155,10 @@ static func _resolve_reaction(
 			var stacks: int = int(target.get("_poison_stacks")) if target.get("_poison_stacks") != null else 1
 			target.clear_status("fire")
 			target.clear_status("poison")
-			var burst_dmg := dmg * (mult + 0.5 * float(maxi(stacks, 1)))
-			_aoe_burst(main, pos, radius, burst_dmg, 110.0, weapon_id, "fire")
+			var burst_dmg := dmg * (mult + 0.30 * float(maxi(stacks, 1)))
+			_aoe_burst(main, pos, radius, burst_dmg, 100.0, weapon_id, "fire")
 			if main.get("fx_layer") != null:
-				Fx.explosion(main.fx_layer, pos, 1.1)
+				Fx.explosion(main.fx_layer, pos, 1.0)
 			Sfx.play("bomb", -10.0, 0.2)
 
 		"melt":
@@ -220,9 +226,9 @@ static func _spawn_ice_shards(main: Node, pos: Vector2, shard_dmg: float) -> voi
 		p.behavior = "linear"
 		p.vel = dir * 320.0
 		p.damage = shard_dmg
-		p.pierce = 2
-		p._pierce_left = 2
-		p.lifetime = 0.55
+		p.pierce = 1
+		p._pierce_left = 1
+		p.lifetime = 0.50
 		p.knockback = 45.0
 		p.rotation = dir.angle()
 		p.scale = Vector2.ONE * 0.78

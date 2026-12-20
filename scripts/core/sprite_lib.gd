@@ -169,7 +169,7 @@ static func enemy_frames(id: String) -> SpriteFrames:
 
 static func boss_frames(id: String) -> SpriteFrames:
 	var anims: Array = DB.BOSS_ANIMS
-	if id == "Crystal_Crab":
+	if id == "Crystal_Crab" or id == "Sylvan_Hydra":
 		anims = DB.BOSS_ANIMS + [{"anim": "Jump", "frames": 4, "fps": 8, "loop": false}]
 	elif id == "Cerberus":
 		anims = [
@@ -178,5 +178,12 @@ static func boss_frames(id: String) -> SpriteFrames:
 			{"anim": "Attack", "frames": 4, "fps": 8, "loop": false},
 			{"anim": "Hit", "frames": 2, "fps": 12, "loop": false},
 			{"anim": "Death", "frames": 8, "fps": 10, "loop": false},
+		]
+	elif id == "Frost_Wyrm" or id == "Wendigo":
+		anims = [
+			{"anim": "Move", "frames": 4, "fps": 4, "loop": true},
+			{"anim": "Attack", "frames": 4, "fps": 8, "loop": false},
+			{"anim": "Hit", "frames": 2, "fps": 12, "loop": false},
+			{"anim": "Death", "frames": 8, "fps": 12, "loop": false},
 		]
 	return character_frames("boss_" + id, DB.boss_sheet_path(id), DB.BOSS_CELL, anims)
