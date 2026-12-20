@@ -251,7 +251,7 @@ a coin bag.
 | FROST WYRM | Snow 11:00 | 2,900 | 30.5 | 23 | 110 | 105s | **Ice Breath** — alternates between a wide sweeping twin-stream frost breath (fast bolts + chilling bolts leaving `2.0s` frost pools + enraged 5-bolt fan) and a glacial lunge dropping frost telegraphs into a frost ring + `6`/`8` radial shards |
 | **ICE QUEEN** | Snow 15:00 | 8,800 | 32 | 33 | 200 | 95s | **Glacial Barrage** — cycles 3 cryo patterns: Blizzard Ring + rotating `6`/`8`-arm Cryo-Spiral; 3 rapid aimed `5`/`7`-shard Ice Lance fans (ricochet when enraged) + `190px` Glacial Shockwave; Hailstorm X-Cross telegraphs + `4`/`6` homing ice crystals |
 | GIANT SCORPION | Sand 5:00 | 950 | 30.5 | 15 | 65 | 115s | **Venom Lob** — predictive venom orbs that form poison pools |
-| STONE GOLEM | Sand 11:00 | 2,800 | 19 | 22 | 100 | 110s | **Seismic Slam** — alternates between 3–4 ground-pound tremors (`3–4` staggered telegraphs/slam + shockwave ring) and 2 sweeping Sandstorms |
+| SAND GOLEM | Sand 11:00 | 2,800 | 19 | 22 | 100 | 110s | **Seismic Slam** — alternates between 3–4 ground-pound tremors (`3–4` staggered telegraphs/slam + shockwave ring) and 2 sweeping Sandstorms |
 | **PHARAOH LICH** | Sand 15:00 | 9,000 | 30.5 | 34 | 200 | 95s | **Tomb Curse** — summons `6–8` Mummies + 2 staggered waves of homing golden orbs (`7` normal: 4+3; `10` enraged: 5+5) |
 | CRYSTAL WYRM | CrystalCaves 5:00 | 1,800 | 33.5 | 19 | 85 | 110s | **Prism Ricochet** — crystal shards that bounce off screen edges |
 | CRYSTAL TITAN | CrystalCaves 11:00 | 3,600 | 24 | 26 | 120 | 100s | **Shatter Spires** — alternates between a screen-spanning cascading crystal line (`8–9` spires, `368–414 px`) + flanking shard volley, and a 4-way X-shaped crystal cascade (+ ring when enraged) |
@@ -503,7 +503,7 @@ All horizontal strips, 4 frames @ 10 fps (FX @ 12 fps), from
 | aura | `Proj_Aura.png` | 96×96 | Aura field |
 | fireball | `Effects/pvfx/fireball_flight.png` | 72×32 (6f) | Fireball |
 | javelin / javelin_attack | `Proj_Javelin.png` / `Proj_Javelin_Attack.png` | 32×32 (1f) | Javelin (idle / attack phases) |
-| sandstorm | `Proj_Sandstorm.png` | 24×24 | Stone Golem sandstorm |
+| sandstorm | `Proj_Sandstorm.png` | 24×24 | Sand Golem sandstorm |
 
 FX: `hit_spark` (16²), `poof` (16²), `explosion` (32²), `level_up` (32²),
 `heal` (16²), `sparkle` (16²). Character sheets are 16×16 cells for

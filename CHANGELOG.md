@@ -1,6 +1,22 @@
 # Bit Survivors — Changelog
 
 
+### 2026-12-19 — Codixel Boss Sprite Redos, Upward Card Animations & Borders, Unique Shrine Pick VFX, Spawn HP Fix
+
+- **Codixel Boss Sprite Overhauls & Rename (`assets/sprites/Bosses/`, `scripts/data/db.gd`, `scripts/entities/boss.gd`, `TODO.md`)**:
+  - **Cerberus (`assets/sprites/Bosses/the_pyre/Boss_Cerberus.png`)**: Rebuilt (`448×240`, `56×48` 8×5) from reference with grounded 4-phase diagonal walk, low-profile charge, localized Tri-Elemental mouth glow (`Attack`), aligned hit flash, and skeleton-dissolve death.
+  - **The Wendigo (`assets/sprites/Bosses/frozen_wastes/Boss_Wendigo.png`)**: Rebuilt (`384×192`, `48×48` 8×4) in a high-contrast Glacial Frostbite snow-map palette with two independently striding legs, a ground-crouch → airborne twin-claw slash pounce (`Attack`), aligned hit flash, and frost-dissolve fallen-skull death.
+  - **Sand Golem (renamed from `Stone_Golem`, `assets/sprites/Bosses/scorched_sands/Boss_Sand_Golem.png`)**: Renamed across `db.gd`, `boss.gd`, `TODO.md`, `GAMEDATA.md`, and `README.md`; rebuilt (`256×128`, native `32×32` 8×4 matching game texel density) as a 3/4 right-facing Scorched Sandstone colossus with striding walk, overhead double-fist ground smash, aligned hit flash, and crumble-to-sand-dune death.
+  - Added a prioritized **Boss Sprite Redo Queue** in `TODO.md` after auditing all non-Crystal bosses.
+- **Upward Card Spawn Animations, Distinct Borders & Auto-Fit Text (`scripts/ui/ui_kit.gd`, `scripts/ui/levelup_menu.gd`, `scripts/ui/forge_menu.gd`, `scripts/ui/shrine_menu.gd`)**:
+  - Added pause-safe staggered upward card spawn animations (`UiKit.animate_menu_open`), full-card hover/focus lift & glow (`UiKit.bind_card_hover` with overlay button reparented onto the outer slot), and pick-confirm punch (`UiKit.animate_card_pick`) across **Level Up** (fan-up + reroll drop/respring), **Forge Anvil** (element-flashed forge rise), **Greed Obelisk** (gilded rise), and **Blood Altar** (heavy ritual rise + crimson tremor).
+  - Added `accent_color` rim and `ornament_tint` filigree overlay to `UiKit.PatchPanel` so normal Level-Up cards, Evolution cards, Forge elemental/synergy cards, Greed Obelisk, and Blood Altar each have distinct borders while keeping identical `CARD_SIZE` dimensions and `28 px` gaps.
+  - Added `UiKit.fit_card_text()` to measure real wrapped multi-line height and step down font size (floor `11 px`) so long descriptions never stretch cards taller; removed auto-focus on card 0 on open so unhovered cards stay uniform.
+- **Unique Per-Shrine Card-Pick VFX (`scripts/core/fx.gd`, `scripts/main.gd`, `scripts/entities/world_shrine.gd`)**:
+  - Removed the generic level-up-style expanding shockwave ring from shrine capture and shrine/forge close (keeping enemy knockback safety push on unpause) and replaced it with unique per-shrine bursts: **Greed** (`Fx.shrine_greed_burst` — gold pillar, spinning coin fountain & inward violet omen tendrils), **Blood** (`Fx.shrine_blood_burst` — rotating crimson hexagram, upward ritual slashes & rising droplets), and **Forge** (`Fx.shrine_forge_burst` — element-colored vertical anvil beam, bouncing sparks & inward-spiraling rune diamonds).
+- **Player Spawn Full-HP Fix (`scripts/entities/player.gd`)**: Set `hp = max_hp` after `refresh_stats()` in `_ready()` so heroes with `max_hp > 100` (e.g., Knight or Vigor shop upgrades) spawn at full health instead of immediately displaying a damaged health bar.
+
+
 ### 2026-12-17 — The Pyre (6th Map), New Pyre & Dungeon Bosses, Web Teleport Lag Fix & Map Select Scrolling
 
 - **Web (HTML5 / WebGL) Map Teleport Lag Fix (`scripts/main.gd`, `scripts/world/ground.gd`, `scripts/core/sprite_lib.gd`, `scripts/autoload/sfx.gd`, `scripts/entities/breakable_prop.gd`)**:

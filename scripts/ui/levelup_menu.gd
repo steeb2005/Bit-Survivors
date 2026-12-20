@@ -34,7 +34,7 @@ func _ready() -> void:
 	box.add_child(title)
 	_header_nodes = [fl, title]
 	_cards_box = HBoxContainer.new()
-	_cards_box.add_theme_constant_override("separation", 18)
+	_cards_box.add_theme_constant_override("separation", 28)
 	_cards_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(_cards_box)
 	var btn_row := HBoxContainer.new()
@@ -62,8 +62,7 @@ func open(choices: Array) -> void:
 	for i in choices.size():
 		var card := _make_card(choices[i], i)
 		_card_panels.append(card)
-		var slot := UiKit.wrap_card_slot(card, CARD_SIZE)
-		_cards_box.add_child(slot)
+		_cards_box.add_child(UiKit.wrap_card_slot(card, CARD_SIZE))
 	_reroll_btn.disabled = G.rerolls <= 0
 	_rerolls_label.text = L.f("levelup.rerolls_fmt", [G.rerolls])
 	UiKit.animate_menu_open(self, _dim, _header_nodes, _card_panels, "levelup", 0.6)
@@ -71,12 +70,16 @@ func open(choices: Array) -> void:
 
 func _make_card(c: Dictionary, index: int) -> PanelContainer:
 	var is_evo := G.choice_is_evo(c)
-	var panel := UiKit.panel("frame_large", 2.0, 8)
+	# pad=2 on ornament_frame_dark matches frame_large's 32px content margin (15*2+2 == 12*2+8)
+	var panel := UiKit.panel("ornament_frame_dark" if is_evo else "frame_large", 2.0, 2 if is_evo else 8)
 	panel.custom_minimum_size = CARD_SIZE
-	# Evolution cards glow gold; hovering/focusing a card brightens it.
+	# Evolution cards get an ornate golden filigree border + glow; normal cards stay classic dark.
 	var base_tint := Color(1.18, 1.05, 0.62) if is_evo else Color.WHITE
 	var hot_tint := Color(1.38, 1.26, 0.8) if is_evo else Color(1.2, 1.18, 1.06)
 	panel.tint = base_tint
+	if is_evo:
+		panel.accent_color = Color(1.0, 0.84, 0.28, 0.90)
+		panel.ornament_tint = Color(1.0, 0.86, 0.36, 0.85)
 	panel.set_meta("base_tint", base_tint)
 	panel.set_meta("hot_tint", hot_tint)
 	panel.set_meta("is_special", is_evo)
@@ -113,7 +116,7 @@ func _make_card(c: Dictionary, index: int) -> PanelContainer:
 	v.add_child(UiText.label(G.choice_title(c), 22, Color(1, 1, 1), 4))
 	var desc := UiText.label(G.choice_desc(c), 19, UiText.COL_DIM, 0)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.custom_minimum_size = Vector2(CARD_SIZE.x - 56, 0)
+	desc.custom_minimum_size = Vector2(CARD_SIZE.x - 72, 0)
 	v.add_child(desc)
 	var hint := UiText.label("[%d]" % (index + 1), 13, UiText.COL_DIM, 2)
 	v.add_child(hint)

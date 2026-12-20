@@ -68,7 +68,7 @@ func _ready() -> void:
 	_header_nodes = [fl, _title_lbl, _sub_lbl]
 
 	_cards_box = HBoxContainer.new()
-	_cards_box.add_theme_constant_override("separation", 16)
+	_cards_box.add_theme_constant_override("separation", 28)
 	_cards_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(_cards_box)
 
@@ -102,8 +102,7 @@ func open(mode: String) -> void:
 	for i in _cards.size():
 		var card := _make_card(_cards[i], i)
 		_card_panels.append(card)
-		var slot := UiKit.wrap_card_slot(card, CARD_SIZE)
-		_cards_box.add_child(slot)
+		_cards_box.add_child(UiKit.wrap_card_slot(card, CARD_SIZE))
 	var style := "blood" if mode == "blood_altar" else "greed"
 	UiKit.animate_menu_open(self, _dim, _header_nodes, _card_panels, style, 0.62)
 
@@ -382,11 +381,18 @@ func _pick_other_passive(exclude_id: String) -> String:
 # ---------------------------------------------------------------------------
 func _make_card(c: Dictionary, index: int) -> PanelContainer:
 	var is_blood := str(c.get("mode", "")) == "blood"
-	var panel := UiKit.panel("frame_large", 2.0, 8)
+	# pad=2 on ornament_frame_dark matches frame_large's 32px content margin (15*2+2 == 12*2+8)
+	var panel := UiKit.panel("ornament_frame_dark" if is_blood else "frame_large", 2.0, 2 if is_blood else 8)
 	panel.custom_minimum_size = CARD_SIZE
-	var base_tint := Color(1.12, 0.88, 0.88) if is_blood else Color(1.12, 1.05, 0.84)
-	var hot_tint := Color(1.32, 1.02, 1.02) if is_blood else Color(1.32, 1.24, 0.96)
+	var base_tint := Color(1.12, 0.82, 0.84) if is_blood else Color(1.14, 1.05, 0.80)
+	var hot_tint := Color(1.34, 0.98, 0.98) if is_blood else Color(1.34, 1.24, 0.94)
 	panel.tint = base_tint
+	if is_blood:
+		panel.accent_color = Color(0.92, 0.16, 0.22, 0.92)
+		panel.ornament_tint = Color(0.88, 0.16, 0.22, 0.72)
+	else:
+		panel.accent_color = Color(1.0, 0.82, 0.30, 0.90)
+		panel.ornament_tint = Color(1.0, 0.84, 0.34, 0.78)
 	panel.set_meta("base_tint", base_tint)
 	panel.set_meta("hot_tint", hot_tint)
 
@@ -427,7 +433,7 @@ func _make_card(c: Dictionary, index: int) -> PanelContainer:
 
 	var gdesc := UiText.label(str(c.get("gain_desc", "")), 17, UiText.COL_DIM, 0)
 	gdesc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	gdesc.custom_minimum_size = Vector2(CARD_SIZE.x - 48, 0)
+	gdesc.custom_minimum_size = Vector2(CARD_SIZE.x - 72, 0)
 	v.add_child(gdesc)
 
 	v.add_child(UiKit.divider())
@@ -443,7 +449,7 @@ func _make_card(c: Dictionary, index: int) -> PanelContainer:
 		neg_col = Color(1.0, 0.60, 0.95)
 	var nlbl := UiText.label(neg_text, 19, neg_col, 3)
 	nlbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	nlbl.custom_minimum_size = Vector2(CARD_SIZE.x - 44, 0)
+	nlbl.custom_minimum_size = Vector2(CARD_SIZE.x - 72, 0)
 	v.add_child(nlbl)
 
 	v.add_child(UiText.label("[%d]" % (index + 1), 13, UiText.COL_DIM, 2))
@@ -477,7 +483,7 @@ func _commit_pick(index: int) -> void:
 		main.apply_shrine_card(c)
 	Sfx.play("levelup", -4.0)
 	if main != null:
-		main._on_shrine_menu_closed()
+		main._on_shrine_menu_closed(_mode)
 
 
 func _on_skip() -> void:
@@ -485,7 +491,7 @@ func _on_skip() -> void:
 		return
 	Sfx.play("click", -6.0)
 	if main != null:
-		main._on_shrine_menu_closed()
+		main._on_shrine_menu_closed("")
 
 
 func close() -> void:

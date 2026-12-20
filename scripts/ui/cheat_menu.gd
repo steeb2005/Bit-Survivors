@@ -433,7 +433,7 @@ func _add_enemy_spawn_row(grid: GridContainer, eid: String, is_elite: bool) -> v
 		if main == null:
 			return
 		Sfx.play("click", -6.0)
-		main.debug_spawn_enemy_pack(eid, 1)
+		main.debug_spawn_enemy_pack(eid, 1, is_elite)
 		_refresh_state()
 	)
 	row.add_child(b1)
@@ -444,7 +444,7 @@ func _add_enemy_spawn_row(grid: GridContainer, eid: String, is_elite: bool) -> v
 		if main == null:
 			return
 		Sfx.play("click", -6.0)
-		main.debug_spawn_enemy_pack(eid, 10)
+		main.debug_spawn_enemy_pack(eid, 10, is_elite)
 		_refresh_state()
 	)
 	row.add_child(b10)

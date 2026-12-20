@@ -39,7 +39,7 @@ func _ready() -> void:
 	_header_nodes = [fl, title, sub]
 
 	_cards_box = HBoxContainer.new()
-	_cards_box.add_theme_constant_override("separation", 18)
+	_cards_box.add_theme_constant_override("separation", 28)
 	_cards_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(_cards_box)
 
@@ -62,8 +62,7 @@ func open() -> void:
 	for i in _choices.size():
 		var card := _make_card(_choices[i], i)
 		_card_panels.append(card)
-		var slot := UiKit.wrap_card_slot(card, CARD_SIZE)
-		_cards_box.add_child(slot)
+		_cards_box.add_child(UiKit.wrap_card_slot(card, CARD_SIZE))
 	UiKit.animate_menu_open(self, _dim, _header_nodes, _card_panels, "forge", 0.6)
 
 
@@ -101,12 +100,16 @@ func _make_card(elem_id: String, index: int) -> PanelContainer:
 		if not r.is_empty():
 			syn_name = str(r.get("name", ""))
 
-	var panel := UiKit.panel("frame_large", 2.0, 8)
+	# pad=2 keeps content margin identical (32px) across all Forge cards
+	var panel := UiKit.panel("ornament_frame_dark", 2.0, 2)
 	panel.custom_minimum_size = CARD_SIZE
 	var has_syn := not syn_name.is_empty()
-	var base_tint := Color(1.15, 1.05, 0.72) if has_syn else Color.WHITE
-	var hot_tint := Color(1.35, 1.24, 0.85) if has_syn else Color(1.2, 1.18, 1.06)
+	var base_tint := Color(1.15, 1.05, 0.72) if has_syn else Color(0.92 + ecol.r * 0.16, 0.92 + ecol.g * 0.16, 0.92 + ecol.b * 0.16)
+	var hot_tint := Color(1.35, 1.24, 0.85) if has_syn else Color(1.08 + ecol.r * 0.22, 1.08 + ecol.g * 0.22, 1.08 + ecol.b * 0.22)
 	panel.tint = base_tint
+	panel.accent_color = Color(ecol.r, ecol.g, ecol.b, 0.92)
+	if has_syn:
+		panel.ornament_tint = Color(1.0, 0.86, 0.36, 0.82)
 	panel.set_meta("base_tint", base_tint)
 	panel.set_meta("hot_tint", hot_tint)
 	panel.set_meta("is_special", has_syn)
@@ -154,7 +157,7 @@ func _make_card(elem_id: String, index: int) -> PanelContainer:
 	# Description
 	var desc := UiText.label(str(edata.get("desc", "")), 16, UiText.COL_DIM, 0)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.custom_minimum_size = Vector2(CARD_SIZE.x - 52, 0)
+	desc.custom_minimum_size = Vector2(CARD_SIZE.x - 72, 0)
 	v.add_child(desc)
 
 	v.add_child(UiText.label("[%d]" % (index + 1), 13, UiText.COL_DIM, 2))
@@ -190,7 +193,7 @@ func _commit_pick(index: int) -> void:
 		if main.hud != null:
 			main.hud.refresh_loadout()
 			main.hud.toast(L.f("forge.equipped_fmt", [str(DB.ELEMENTS[elem_id]["name"])]))
-		main._on_forge_closed()
+		main._on_forge_closed(elem_id)
 
 
 func _on_skip() -> void:
@@ -198,7 +201,7 @@ func _on_skip() -> void:
 		return
 	Sfx.play("click", -6.0)
 	if main != null:
-		main._on_forge_closed()
+		main._on_forge_closed("")
 
 
 func close() -> void:

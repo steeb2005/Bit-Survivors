@@ -326,11 +326,11 @@ const ENEMIES := {
 	"Biter_Plant": {"hp": 48.0, "spd": 19.0, "dmg": 13.0, "xp": 4},
 	"Mummy": {"hp": 70.0, "spd": 22.5, "dmg": 14.0, "xp": 6},
 	"Beetle": {"hp": 84.0, "spd": 24.5, "dmg": 13.0, "xp": 6},
-	"Crystal_Golem": {"hp": 112.0, "spd": 18.0, "dmg": 18.0, "xp": 8},
+	"Crystal_Golem": {"hp": 112.0, "spd": 18.0, "dmg": 18.0, "xp": 8, "scale": 1.4},
 	"Magma_Slime": {"hp": 98.0, "spd": 26.0, "dmg": 16.0, "xp": 8},
 	# Grass new
 	"Briar_Boar": {"hp": 68.0, "spd": 35.0, "dmg": 14.0, "xp": 6},
-	"Moss_Golem": {"hp": 105.0, "spd": 18.5, "dmg": 17.0, "xp": 8},
+	"Moss_Golem": {"hp": 105.0, "spd": 18.5, "dmg": 17.0, "xp": 8, "scale": 1.4},
 	# Dungeon new
 	"Crypt_Ghoul": {"hp": 11.0, "spd": 56.0, "dmg": 7.0, "xp": 2},
 	"Soul_Lantern": {"hp": 12.0, "spd": 50.5, "dmg": 11.0, "xp": 3},
@@ -343,8 +343,8 @@ const ENEMIES := {
 	"Frost_Wolf": {"hp": 18.0, "spd": 53.0, "dmg": 9.0, "xp": 2},
 	"Frozen_Draugr": {"hp": 26.0, "spd": 33.5, "dmg": 10.0, "xp": 3},
 	"Ice_Banshee": {"hp": 22.0, "spd": 38.5, "dmg": 11.0, "xp": 3, "alpha": 0.8},
-	"Yeti": {"hp": 76.0, "spd": 27.0, "dmg": 15.0, "xp": 6},
-	"Ice_Golem": {"hp": 116.0, "spd": 17.5, "dmg": 18.0, "xp": 8},
+	"Yeti": {"hp": 76.0, "spd": 27.0, "dmg": 15.0, "xp": 6, "scale": 1.4},
+	"Ice_Golem": {"hp": 116.0, "spd": 17.5, "dmg": 18.0, "xp": 8, "scale": 1.4},
 	# Sand new
 	"Dust_Sprite": {"hp": 5.0, "spd": 53.5, "dmg": 4.0, "xp": 1},
 	"Scorpion": {"hp": 11.0, "spd": 43.0, "dmg": 7.0, "xp": 2},
@@ -363,7 +363,7 @@ const ENEMIES := {
 	"Cinder_Cultist": {"hp": 26.0, "spd": 36.0, "dmg": 10.0, "xp": 3},
 	"Hell_Fiend": {"hp": 48.0, "spd": 42.0, "dmg": 13.0, "xp": 5},
 	"Chained_Tormentor": {"hp": 110.0, "spd": 19.0, "dmg": 18.0, "xp": 8},
-	"Obsidian_Golem": {"hp": 112.0, "spd": 19.5, "dmg": 18.0, "xp": 8},
+	"Obsidian_Golem": {"hp": 112.0, "spd": 19.5, "dmg": 18.0, "xp": 8, "scale": 1.4},
 	"Brimstone_Knight": {"hp": 88.0, "spd": 31.0, "dmg": 17.0, "xp": 7},
 }
 
@@ -378,7 +378,7 @@ const ELITES := {
 	"Elder_Stag": {"hp": 420.0, "spd": 33.5, "dmg": 22.0, "xp": 75, "scale": 1.5},
 	# Dungeon
 	"Blood_Acolyte": {"hp": 210.0, "spd": 37.0, "dmg": 16.0, "xp": 60, "scale": 1.45},
-	"Dread_Knight": {"hp": 480.0, "spd": 27.0, "dmg": 24.0, "xp": 80, "scale": 1.5},
+	"Dread_Knight": {"hp": 480.0, "spd": 27.0, "dmg": 24.0, "xp": 80, "scale": 1.75},
 	# Snow
 	"Frost_Warchief": {"hp": 220.0, "spd": 35.0, "dmg": 17.0, "xp": 60, "scale": 1.45},
 	"Glacier_Brute": {"hp": 500.0, "spd": 22.5, "dmg": 25.0, "xp": 85, "scale": 1.5},
@@ -389,8 +389,8 @@ const ELITES := {
 	"Geode_Shell": {"hp": 240.0, "spd": 27.0, "dmg": 16.0, "xp": 65, "scale": 1.45},
 	"Prism_Sentinel": {"hp": 520.0, "spd": 24.0, "dmg": 25.0, "xp": 85, "scale": 1.5},
 	# Hell (Ember Grounds)
-	"Hellfire_Executioner": {"hp": 260.0, "spd": 38.0, "dmg": 18.0, "xp": 70, "scale": 1.45},
-	"Brimstone_Behemoth": {"hp": 550.0, "spd": 23.0, "dmg": 26.0, "xp": 90, "scale": 1.5},
+	"Hellfire_Executioner": {"hp": 260.0, "spd": 38.0, "dmg": 18.0, "xp": 70, "scale": 1.75},
+	"Brimstone_Behemoth": {"hp": 550.0, "spd": 23.0, "dmg": 26.0, "xp": 90, "scale": 1.9},
 }
 
 # ---------------------------------------------------------------------------

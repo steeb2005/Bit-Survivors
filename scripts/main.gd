@@ -523,7 +523,6 @@ func _on_boss_hp_changed(hp: float, max_hp: float) -> void:
 func on_boss_died(b: Boss) -> void:
 	G.record_bestiary(b.id)
 	var pos := b.global_position
-	Fx.spawn(fx_layer, pos, "big_explosion", 1.0)
 	Fx.sparkle(fx_layer, pos + Vector2(0, -10), 1.5)
 	if b.is_final:
 		hud.hide_boss()
@@ -1386,12 +1385,15 @@ func open_forge_menu() -> void:
 	forge_menu.open()
 
 
-func _on_forge_closed() -> void:
+func _on_forge_closed(picked_elem_id := "") -> void:
 	if forge_menu != null:
 		forge_menu.close()
 	if not levelup_menu.visible and not pause_menu.visible and (shrine_menu == null or not shrine_menu.visible) and (cheat_menu == null or not cheat_menu.visible):
 		get_tree().paused = false
-		_levelup_shockwave()
+		_shrine_release_knockback()
+		if not picked_elem_id.is_empty() and player != null and is_instance_valid(player):
+			var ecol: Color = DB.ELEMENTS.get(picked_elem_id, {}).get("color", UiText.COL_GOLD)
+			Fx.shrine_forge_burst(fx_layer, player.global_position, ecol)
 
 
 func open_shrine_menu(mode: String) -> void:
@@ -1401,12 +1403,29 @@ func open_shrine_menu(mode: String) -> void:
 	shrine_menu.open(mode)
 
 
-func _on_shrine_menu_closed() -> void:
+func _on_shrine_menu_closed(picked_mode := "") -> void:
 	if shrine_menu != null:
 		shrine_menu.close()
 	if not levelup_menu.visible and not pause_menu.visible and (forge_menu == null or not forge_menu.visible) and (cheat_menu == null or not cheat_menu.visible):
 		get_tree().paused = false
-		_levelup_shockwave()
+		_shrine_release_knockback()
+		if player != null and is_instance_valid(player):
+			if picked_mode == "blood_altar":
+				Fx.shrine_blood_burst(fx_layer, player.global_position)
+			elif picked_mode == "greed_obelisk":
+				Fx.shrine_greed_burst(fx_layer, player.global_position)
+
+
+func _shrine_release_knockback() -> void:
+	if player == null or not is_instance_valid(player) or not player.alive:
+		return
+	const WAVE_RADIUS := 100.0
+	const WAVE_KB := 320.0
+	_grid_buf.clear()
+	grid.query_circle(player.global_position, WAVE_RADIUS, _grid_buf)
+	for e in _grid_buf:
+		if e != null and is_instance_valid(e) and e.alive and e.has_method("apply_knockback"):
+			e.apply_knockback(player.global_position, WAVE_KB)
 
 
 func remove_weapon(wid: String) -> void:
@@ -1866,16 +1885,19 @@ func debug_spawn_boss_any(id: String) -> void:
 	spawn_boss(id, 220.0)
 
 
-## Debug helper (Cheat Menu): spawn `count` enemies of type `id` near the player.
-func debug_spawn_enemy_pack(id: String, count := 1) -> void:
-	if not DB.ENEMIES.has(id) or player == null:
+## Debug helper (Cheat Menu): spawn `count` enemies (or elites) of type `id` near the player.
+func debug_spawn_enemy_pack(id: String, count := 1, is_elite := false) -> void:
+	if (not DB.ENEMIES.has(id) and not DB.ELITES.has(id)) or player == null:
 		return
-	var scale := current_section_scale()
+	var spawn_as_elite := is_elite or DB.ELITES.has(id)
+	var section := DB.section_for_minute(G.effective_run_minute(), G.current_map_id())
+	var scale := DB.section_scale(section)
+	var elite_scale := DB.section_elite_scale(section) if spawn_as_elite else {}
 	var n := maxi(1, count)
 	for i in n:
 		var a := randf() * TAU if n == 1 else (TAU * float(i) / float(n) + randf_range(-0.12, 0.12))
 		var dist := randf_range(210.0, 270.0)
-		spawn_enemy(id, player.global_position + Vector2.from_angle(a) * dist, false, 0.4, scale)
+		spawn_enemy(id, player.global_position + Vector2.from_angle(a) * dist, spawn_as_elite, 0.4, scale, elite_scale)
 
 
 ## Debug helper (Cheat Menu): trigger any timed or random map event on demand.

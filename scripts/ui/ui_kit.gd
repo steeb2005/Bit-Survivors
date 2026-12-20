@@ -109,6 +109,14 @@ class PatchPanel extends PanelContainer:
 		set(v):
 			tint = v
 			queue_redraw()
+	var accent_color := Color.TRANSPARENT:
+		set(v):
+			accent_color = v
+			queue_redraw()
+	var ornament_tint := Color.TRANSPARENT:
+		set(v):
+			ornament_tint = v
+			queue_redraw()
 
 	func _init() -> void:
 		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -131,10 +139,19 @@ class PatchPanel extends PanelContainer:
 		var t := UiKit.tex(tex_name)
 		if t == null:
 			return
+		var rect := Rect2(Vector2.ZERO, size)
 		if region.size == Vector2.ZERO:
-			UiKit.draw_patch(self, t, Rect2(Vector2.ZERO, size), margins, scl, tint)
+			UiKit.draw_patch(self, t, rect, margins, scl, tint)
 		else:
-			UiKit.draw_patch(self, t, Rect2(Vector2.ZERO, size), margins, scl, tint, region)
+			UiKit.draw_patch(self, t, rect, margins, scl, tint, region)
+		if accent_color.a > 0.0:
+			var r_in := Rect2(Vector2(4.0, 4.0), (size - Vector2(8.0, 8.0)).floor())
+			if r_in.size.x > 4.0 and r_in.size.y > 4.0:
+				draw_rect(r_in, accent_color, false, 2.0)
+		if ornament_tint.a > 0.0:
+			var orn := UiKit.tex("ornament_frame_light")
+			if orn != null:
+				UiKit.draw_patch(self, orn, rect, UiKit.MARGINS["ornament_frame_light"], 1.5, ornament_tint)
 
 
 ## Panel factory: name is a texture from the kit; margins default to the
@@ -456,21 +473,109 @@ static func flourish(name := "flourish_light") -> Deco:
 # ---------------------------------------------------------------------------
 ## Wraps a card panel inside a fixed-size slot Control so HBoxContainer layout
 ## never overwrites animated position/scale/rotation offsets.
+## Measures true content height of `card` (including wrapped multi-line Labels
+## before they enter the scene tree) and shrinks label font sizes step-by-step
+## until the card fits cleanly inside `card_size` without ever growing taller.
+static func fit_card_text(card: Control, card_size: Vector2, min_font := 11) -> void:
+	if card == null or not is_instance_valid(card):
+		return
+	var vbox: VBoxContainer = null
+	for ch in card.get_children():
+		if ch is VBoxContainer:
+			vbox = ch as VBoxContainer
+			break
+	if vbox == null:
+		return
+
+	var wrapped: Array[Label] = []
+	var all_lbls: Array[Label] = []
+	for ch in vbox.get_children():
+		if ch is Label:
+			var l := ch as Label
+			if l.label_settings != null:
+				all_lbls.append(l)
+				if l.autowrap_mode != TextServer.AUTOWRAP_OFF:
+					wrapped.append(l)
+	if all_lbls.is_empty():
+		return
+
+	var sb: StyleBox = card.get_theme_stylebox("panel")
+	var pad_v := (sb.content_margin_top + sb.content_margin_bottom) if sb != null else 64.0
+	var pad_h := (sb.content_margin_left + sb.content_margin_right) if sb != null else 64.0
+	var max_inner_h := card_size.y - pad_v
+	var sep := float(vbox.get_theme_constant("separation"))
+
+	var measure_h := func() -> float:
+		var total := 0.0
+		var vis_count := 0
+		for ch in vbox.get_children():
+			var ctrl := ch as Control
+			if ctrl == null or not ctrl.visible:
+				continue
+			vis_count += 1
+			if ctrl is Label:
+				var l := ctrl as Label
+				var ls := l.label_settings
+				var f: Font = ls.font if (ls != null and ls.font != null) else ThemeDB.fallback_font
+				var fs := ls.font_size if ls != null else 16
+				if l.autowrap_mode != TextServer.AUTOWRAP_OFF:
+					var wrap_w := l.custom_minimum_size.x if l.custom_minimum_size.x > 0.0 else (card_size.x - pad_h)
+					var sz := f.get_multiline_string_size(l.text, l.horizontal_alignment, wrap_w, fs)
+					total += ceilf(sz.y) + 4.0
+				else:
+					var sz := f.get_string_size(l.text, l.horizontal_alignment, -1, fs)
+					total += ceilf(sz.y) + 2.0
+			else:
+				total += ctrl.get_combined_minimum_size().y
+		if vis_count > 1:
+			total += sep * float(vis_count - 1)
+		return total
+
+	for _step in 14:
+		if measure_h.call() <= max_inner_h:
+			break
+		var changed := false
+		var targets: Array[Label] = wrapped if not wrapped.is_empty() else all_lbls
+		for l in targets:
+			if l.label_settings.font_size > min_font:
+				l.label_settings.font_size -= 1
+				changed = true
+		if not changed:
+			for l in all_lbls:
+				if l.label_settings.font_size > min_font:
+					l.label_settings.font_size -= 1
+					changed = true
+		if not changed:
+			break
+
+
 static func wrap_card_slot(card: Control, card_size: Vector2) -> Control:
+	fit_card_text(card, card_size, 11)
 	var slot := Control.new()
+	slot.custom_minimum_size = card_size
 	slot.mouse_filter = Control.MOUSE_FILTER_PASS
 	slot.add_child(card)
-	# Keep TOP_LEFT anchors (0,0,0,0) so setting card.size before layout never adds
-	# slot.size on top of offset_right/offset_bottom (which would double the card size!).
+	# Keep TOP_LEFT anchors (0,0,0,0) and lock exact card_size so all cards in a row
+	# always share identical dimensions and gaps regardless of border skin or text length.
 	card.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	var min_sz := card.get_combined_minimum_size()
-	var final_sz := Vector2(maxf(card_size.x, min_sz.x), maxf(card_size.y, min_sz.y))
-	slot.custom_minimum_size = final_sz
-	card.size = final_sz
-	card.pivot_offset = final_sz * 0.5
+	card.custom_minimum_size = card_size
+	card.size = card_size
+	card.pivot_offset = card_size * 0.5
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Re-lock exact card_size after first layout pass in case a PanelContainer tried to expand.
+	card.call_deferred("set_size", card_size)
 	slot.set_meta("card", card)
+	# Move the overlay button onto `slot` so it covers 100% of the card (not shrunk inside
+	# PanelContainer's 32px border margins) and stays stationary while the card lifts on hover.
 	if card.has_meta("btn"):
-		slot.set_meta("btn", card.get_meta("btn"))
+		var btn: Button = card.get_meta("btn")
+		if btn != null and is_instance_valid(btn):
+			if btn.get_parent() != null:
+				btn.get_parent().remove_child(btn)
+			slot.add_child(btn)
+			btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			btn.z_index = 2
+		slot.set_meta("btn", btn)
 	return slot
 
 
@@ -637,30 +742,11 @@ static func animate_menu_open(owner: Node, dim: ColorRect, header_nodes: Array, 
 		card.set_meta("_spawn_tw", tw)
 
 
-static func _start_card_idle(card: PatchPanel, style: String, index: int) -> void:
+static func _start_card_idle(card: PatchPanel, style: String, _index: int) -> void:
 	if not is_instance_valid(card):
 		return
 	var is_special: bool = card.has_meta("is_special") and bool(card.get_meta("is_special"))
-	if style == "greed":
-		# Subtle eerie floating bob on Greed Obelisk cards (paused smoothly when hovered)
-		var itw := card.create_tween()
-		itw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-		itw.set_loops()
-		if index > 0:
-			itw.tween_interval(float(index) * 0.15)
-		itw.tween_callback(func() -> void:
-			if not is_instance_valid(card):
-				return
-			var hot: bool = (card.has_meta("_hovered") and bool(card.get_meta("_hovered"))) or (card.has_meta("_focused") and bool(card.get_meta("_focused")))
-			if not hot and not (card.has_meta("_anim_locked") and bool(card.get_meta("_anim_locked"))):
-				var btw := card.create_tween()
-				btw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-				btw.tween_property(card, "position:y", -3.0, 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-				btw.tween_property(card, "position:y", 3.0, 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		)
-		itw.tween_interval(1.75)
-		card.set_meta("_idle_tw", itw)
-	elif is_special and (style == "levelup" or style == "forge"):
+	if is_special and (style == "levelup" or style == "forge"):
 		# Subtle golden breathing glow on Evolution / Elemental Synergy cards
 		var base_tint: Color = card.get_meta("base_tint") if card.has_meta("base_tint") else Color.WHITE
 		var pulse_tint := Color(base_tint.r * 1.14, base_tint.g * 1.12, base_tint.b * 1.05)

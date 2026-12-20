@@ -217,6 +217,7 @@ func _apply_biome(bid: String) -> void:
 		var sp := AnimatedSprite2D.new()
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sp.sprite_frames = SpriteLib.enemy_frames(eid)
+		sp.scale = _enemy_sprite_scale(eid, sp.sprite_frames)
 		sp.play("Move")
 		var wx := _cam_pos.x + randf_range(20.0, VIEW_W - 20.0)
 		var wy := _cam_pos.y + randf_range(24.0, VIEW_H - 24.0)
@@ -234,6 +235,7 @@ func _apply_biome(bid: String) -> void:
 		var b := AnimatedSprite2D.new()
 		b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		b.sprite_frames = SpriteLib.enemy_frames(flyer_id)
+		b.scale = _enemy_sprite_scale(flyer_id, b.sprite_frames)
 		b.play("Move")
 		var bx := randf_range(0.0, VIEW_W)
 		var by := randf_range(22.0, VIEW_H - 36.0)
@@ -252,6 +254,13 @@ func _apply_biome(bid: String) -> void:
 
 	if _floor_layer != null:
 		_floor_layer.queue_redraw()
+
+
+func _enemy_sprite_scale(eid: String, frames: SpriteFrames) -> Vector2:
+	var ft := frames.get_frame_texture("Move", 0)
+	var cell_norm := (float(DB.ENEMY_CELL) / float(ft.get_height())) if (ft != null and ft.get_height() > DB.ENEMY_CELL) else 1.0
+	var data_scale := float(DB.enemy_data(eid).get("scale", 1.0)) if (DB.ENEMIES.has(eid) or DB.ELITES.has(eid)) else 1.0
+	return Vector2.ONE * (cell_norm * data_scale)
 
 
 func _process(delta: float) -> void:

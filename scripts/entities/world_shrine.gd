@@ -123,10 +123,6 @@ func _trigger_entry_pressure() -> void:
 func _complete_capture() -> void:
 	captured = true
 	active = false
-	var data: Dictionary = DB.SHRINES.get(shrine_id, {})
-	if main != null and main.fx_layer != null:
-		Fx.shockwave(main.fx_layer, global_position, radius * 1.8, _color, 0.45)
-		Fx.sparkle(main.fx_layer, global_position, 1.5)
 	Sfx.play("levelup", -3.0)
 
 	match shrine_id:

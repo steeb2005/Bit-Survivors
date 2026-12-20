@@ -34,6 +34,8 @@ func _ready() -> void:
 	_weapons_node.name = "Weapons"
 	add_child(_weapons_node)
 	refresh_stats()
+	hp = max_hp
+	queue_redraw()
 	G.stats_changed.connect(refresh_stats)
 
 

@@ -9,7 +9,7 @@ A Vampire Survivors–style "bullet heaven" built in **Godot 4.7.2 (GL Compatibi
 | Icon | `assets/sprites/Weapons/Icons/Icon_Might.png` |
 | Audio | Per-map OGG soundtrack (10 8 Bit Music Loops) + procedural SFX |
 | Status | Feature complete — polish & balance ongoing |
-| Last updated | 2026-12-17 — Gauntlet Hunt mode (sectioned 5-map Monolith campaign), custom biome Monoliths, light-lance spawn/teleport + burnt rune circle, dark-gothic UI kit, live panning in-engine menu backdrop |
+| Last updated | 2026-12-19 — Codixel boss sprite redos (Cerberus, Wendigo, Sand Golem), upward animated card menus with distinct borders, unique per-shrine pick VFX, and spawn full-HP fix |
 
 ## What it is
 
@@ -32,7 +32,7 @@ From the project root, run Godot headless with one of these flags:
 | `-- --smoketest` | Full end-to-end run flow (waves, level-ups, enemies, pickups, bosses, win + death paths, shop round-trip) | `SMOKE_OK`, exit 0 |
 | `-- --weapontest` | Every weapon's level-specific mechanic verified (stats, card text, live gameplay) | `WEAPON_OK` (174 checks), exit 0 |
 | `-- --enemytest` | Spawn-era rosters, weak-id phase-out, tier scaling, rate targets, enemy cap, frame budget | `ENEMY_OK` (283 checks), exit 0 |
-| `-- --uitest` | UI regressions: title ↔ map-select round trip, map card sizing, hover-tooltip content, Codex & Shrines | `UI_OK` (74 checks), exit 0 |
+| `-- --uitest` | UI regressions: title ↔ map-select round trip, map card sizing, hover-tooltip content, Codex & Shrines | `UI_OK` (86 checks), exit 0 |
 | `-- --demofight` | Visual stress test: grant all weapons, flood enemies, runs ~12 s | quits cleanly |
 | `-- --uishot` | Captures every screen (title, shop, HUD, pause, level-up, win, lose, map select normal/hover/pressed) as PNGs to `%TEMP%\ui_shots` | exit 0 |
 
@@ -111,7 +111,7 @@ The run moves through **spawn eras** (early → mid_a → mid_b → late_a → l
 | **Grasslands** | Slime King (5:00) | Ancient Treant (8:00) | **Sylvan Hydra** |
 | **Sunken Dungeon** | The Reaper (5:00) | Vampire Lord (11:00) | **Demon Lord** |
 | **Frozen Wastes** | The Wendigo (5:00) | Frost Wyrm (11:00) | **Ice Queen** |
-| **Scorched Sands** | Giant Scorpion (5:00) | Stone Golem (11:00) | **Pharaoh Lich** |
+| **Scorched Sands** | Giant Scorpion (5:00) | Sand Golem (11:00) | **Pharaoh Lich** |
 | **Crystal Caves** | Crystal Wyrm (5:00) | Crystal Titan (11:00) | **Crystal Crab** |
 
 ## Weapons & evolutions

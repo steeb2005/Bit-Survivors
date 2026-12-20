@@ -188,3 +188,190 @@ static func synergy_burst(parent: Node, pos: Vector2, rx_id: String, fx_scale :=
 	if not DB.FX_SHEETS.has(key):
 		return
 	play_strip(parent, pos, DB.FX_SHEETS[key], fx_scale, false, 0.0, 1.0, Vector2.ZERO, Color.WHITE)
+
+
+# ---------------------------------------------------------------------------
+# Unique Per-Shrine Card-Pick VFX (replaces generic expanding shockwave ring)
+# ---------------------------------------------------------------------------
+class _ShrineBurstFx extends Node2D:
+	var kind := "greed" # "greed", "blood", "forge"
+	var col := Color(1.0, 0.85, 0.3)
+	var dur := 0.72
+	var t := 0.0
+	var bits: Array = []
+
+	func setup(k: String, c: Color) -> void:
+		kind = k
+		col = c
+		z_index = 9
+		match kind:
+			"greed":
+				dur = 0.78
+				# 14 arcing gold coins + 6 swirling violet omen wisps
+				for i in 14:
+					var ang := -PI * 0.5 + randf_range(-1.15, 1.15)
+					var spd := randf_range(70.0, 155.0)
+					bits.append({
+						"type": "coin",
+						"vx": cos(ang) * spd,
+						"vy": sin(ang) * spd - 35.0,
+						"spin": randf_range(8.0, 16.0),
+						"phase": randf() * TAU,
+					})
+				for i in 6:
+					bits.append({
+						"type": "omen",
+						"ang": TAU * float(i) / 6.0,
+						"r": randf_range(34.0, 52.0),
+					})
+			"blood":
+				dur = 0.68
+				# 6 jagged crimson ritual slashes + 12 rising blood droplets
+				for i in 6:
+					bits.append({
+						"type": "spike",
+						"ang": TAU * float(i) / 6.0 + randf_range(-0.12, 0.12),
+						"len": randf_range(34.0, 52.0),
+					})
+				for i in 12:
+					bits.append({
+						"type": "drop",
+						"x": randf_range(-34.0, 34.0),
+						"y": randf_range(-6.0, 14.0),
+						"vy": randf_range(-55.0, -110.0),
+						"sz": randf_range(2.0, 3.5),
+					})
+			"forge":
+				dur = 0.72
+				# 16 bouncing anvil sparks + 4 spiraling elemental infusion runes
+				for i in 16:
+					var ang := randf_range(-PI * 0.92, -PI * 0.08)
+					var spd := randf_range(85.0, 185.0)
+					bits.append({
+						"type": "spark",
+						"vx": cos(ang) * spd,
+						"vy": sin(ang) * spd,
+						"hot": i % 3 == 0,
+					})
+				for i in 4:
+					bits.append({
+						"type": "rune",
+						"ang": TAU * float(i) / 4.0,
+						"r0": 56.0,
+					})
+
+	func _process(delta: float) -> void:
+		t += delta
+		if t >= dur:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var u := clampf(t / dur, 0.0, 1.0)
+		var fade := 1.0 - pow(u, 1.8)
+		match kind:
+			"greed":
+				# Vertical gilded treasure beam flashing upward (no circular shockwave!)
+				if u < 0.45:
+					var bu := u / 0.45
+					var bw := (1.0 - bu) * 26.0
+					var ba := (1.0 - bu) * 0.45
+					draw_rect(Rect2(-bw * 0.5, -120.0, bw, 132.0), Color(1.0, 0.86, 0.30, ba))
+					draw_rect(Rect2(-bw * 0.2, -120.0, bw * 0.4, 132.0), Color(1.0, 0.98, 0.78, ba * 1.1))
+				# Arcing spinning gold coins + inward-curling violet omen wisps
+				for b in bits:
+					if b["type"] == "coin":
+						var x: float = float(b["vx"]) * t
+						var y: float = float(b["vy"]) * t + 0.5 * 340.0 * t * t
+						var w := maxf(1.5, absf(cos(t * float(b["spin"]) + float(b["phase"]))) * 5.0)
+						draw_rect(Rect2(x - w * 0.5, y - 2.5, w, 5.0), Color(1.0, 0.84, 0.22, fade))
+						draw_rect(Rect2(x - w * 0.25, y - 1.5, maxf(1.0, w * 0.5), 2.0), Color(1.0, 0.98, 0.75, fade))
+					else:
+						var a: float = float(b["ang"]) + u * 3.8
+						var r: float = float(b["r"]) * (1.0 - u * 0.65)
+						var p := Vector2(cos(a) * r, sin(a) * r * 0.65)
+						var tail := Vector2(cos(a - 0.35) * (r + 8.0), sin(a - 0.35) * (r + 8.0) * 0.65)
+						draw_line(tail, p, Color(0.68, 0.24, 0.96, fade * 0.85), 2.0)
+						draw_rect(Rect2(p.x - 1.5, p.y - 1.5, 3.0, 3.0), Color(0.95, 0.65, 1.0, fade))
+			"blood":
+				# Ground crimson ritual hexagram (2 rotated triangles) that contracts & burns away
+				var sr := 42.0 * (1.15 - 0.25 * u)
+				var sig_col := Color(0.92, 0.12, 0.18, fade * 0.90)
+				for tri in 2:
+					var pts := PackedVector2Array()
+					var base_a := (PI / 6.0) + float(tri) * (PI / 3.0) + u * 0.6
+					for k in 4:
+						var a := base_a + float(k % 3) * (TAU / 3.0)
+						pts.append(Vector2(cos(a) * sr, sin(a) * sr * 0.65))
+					draw_polyline(pts, sig_col, 2.0)
+				# Jagged crimson blood spikes slashing upward + rising blood droplets
+				for b in bits:
+					if b["type"] == "spike":
+						var sp_u := clampf(u * 2.2, 0.0, 1.0)
+						var a: float = float(b["ang"])
+						var r0 := 14.0
+						var r1 := r0 + float(b["len"]) * sin(sp_u * PI)
+						var p0 := Vector2(cos(a) * r0, sin(a) * r0 * 0.65)
+						var p1 := Vector2(cos(a) * r1, sin(a) * r1 * 0.65 - sp_u * 18.0)
+						draw_line(p0, p1, Color(1.0, 0.18, 0.24, fade), 2.5)
+						draw_line(p0, p1, Color(1.0, 0.72, 0.72, fade * 0.8), 1.0)
+					else:
+						var x: float = float(b["x"])
+						var y: float = float(b["y"]) + float(b["vy"]) * t
+						var sz: float = float(b["sz"])
+						draw_rect(Rect2(x - sz * 0.5, y - sz, sz, sz * 1.6), Color(0.88, 0.10, 0.18, fade))
+			"forge":
+				# Blazing vertical anvil hammer-strike beam descending onto the hero
+				if u < 0.42:
+					var bu := u / 0.42
+					var bw := (1.0 - bu) * 32.0
+					var ba := (1.0 - bu) * 0.72
+					draw_rect(Rect2(-bw * 0.5, -140.0, bw, 150.0), Color(col.r, col.g, col.b, ba))
+					draw_rect(Rect2(-bw * 0.22, -140.0, bw * 0.44, 150.0), Color(1.0, 0.98, 0.90, ba * 1.2))
+				# Hot bouncing anvil sparks + 4 elemental diamond runes spiraling INWARD to infuse the hero!
+				for b in bits:
+					if b["type"] == "spark":
+						var x: float = float(b["vx"]) * t
+						var raw_y: float = float(b["vy"]) * t + 0.5 * 420.0 * t * t
+						var y := minf(raw_y, 10.0) if raw_y < 10.0 else (10.0 - absf(raw_y - 10.0) * 0.45)
+						var sc := Color(1.0, 0.98, 0.82, fade) if bool(b["hot"]) else Color(col.r, col.g, col.b, fade)
+						draw_rect(Rect2(x - 1.5, y - 1.5, 3.0, 3.0), sc)
+					else:
+						var ru := clampf(u * 1.45, 0.0, 1.0)
+						var a: float = float(b["ang"]) + ru * TAU * 1.25
+						var r: float = float(b["r0"]) * (1.0 - ru * ru)
+						var p := Vector2(cos(a) * r, sin(a) * r * 0.75 - 6.0)
+						var d := 4.5 * (1.0 - ru * 0.4)
+						var diamond := PackedVector2Array([
+							p + Vector2(0, -d), p + Vector2(d, 0), p + Vector2(0, d), p + Vector2(-d, 0),
+						])
+						draw_colored_polygon(diamond, Color(col.r, col.g, col.b, (1.0 - ru * 0.3) * 0.95))
+						draw_rect(Rect2(p.x - 1.0, p.y - 1.0, 2.0, 2.0), Color(1.0, 1.0, 1.0, 1.0 - ru * 0.3))
+
+
+static func shrine_greed_burst(parent: Node, pos: Vector2) -> void:
+	if parent == null or not is_instance_valid(parent):
+		return
+	var fx := _ShrineBurstFx.new()
+	fx.position = pos
+	fx.setup("greed", Color(1.0, 0.84, 0.25))
+	parent.add_child(fx)
+
+
+static func shrine_blood_burst(parent: Node, pos: Vector2) -> void:
+	if parent == null or not is_instance_valid(parent):
+		return
+	var fx := _ShrineBurstFx.new()
+	fx.position = pos
+	fx.setup("blood", Color(0.92, 0.14, 0.20))
+	parent.add_child(fx)
+
+
+static func shrine_forge_burst(parent: Node, pos: Vector2, elem_col: Color) -> void:
+	if parent == null or not is_instance_valid(parent):
+		return
+	var fx := _ShrineBurstFx.new()
+	fx.position = pos
+	fx.setup("forge", elem_col)
+	parent.add_child(fx)
