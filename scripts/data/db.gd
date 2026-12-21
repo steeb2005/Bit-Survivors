@@ -49,6 +49,7 @@ const PROJ_SHEETS := {
 	"fireball": [SPRITES_DIR + "/Effects/pvfx/fireball_flight.png", 72, 32, 6, 14.3],
 	"javelin": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin.png", 32, 32, 1, 1],
 	"javelin_attack": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin_Attack.png", 32, 32, 1, 1],
+	"javelin_evo_attack": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin_Evo_Attack.png", 32, 32, 1, 1],
 	"sandstorm": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Sandstorm.png", 24, 24, 4, 12],
 	"bone_hand": [SPRITES_DIR + "/Bosses/dungeon/Effect_Skeleton_Hand.png", 32, 32, 6, 10],
 	"fire_pillar": [SPRITES_DIR + "/Bosses/the_pyre/Effect_Fire_Pillar.png", 32, 64, 6, 9],
@@ -121,6 +122,9 @@ const WEAPON_ICON_FILES := {
 	"aura": ICON_DIR + "/Icon_Aura.png",
 	"fireball": ICON_DIR + "/Icon_Fireball.png",
 	"javelin": ICON_DIR + "/Icon_Javelin.png",
+}
+const WEAPON_EVO_ICON_FILES := {
+	"javelin": ICON_DIR + "/Icon_Javelin_Evo.png",
 }
 const PASSIVE_ICON_FILES := {
 	"might": ICON_DIR + "/Icon_Might.png",
@@ -403,7 +407,7 @@ const BOSSES := {
 	"Sand_Golem": {"hp": 2800.0, "spd": 19.0, "dmg": 22.0, "xp": 100, "scale": 1.8, "r": 14.0, "title": "SAND GOLEM", "enrage": 110.0, "special": "seismic_slam"},
 	"Demon_Lord": {"hp": 9000.0, "spd": 29.0, "dmg": 34.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "DEMON LORD", "final": true, "enrage": 95.0, "special": "hellfire_cross"},
 	"Dread_Skull": {"hp": 9000.0, "spd": 30.0, "dmg": 34.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "DREAD SKULL", "final": true, "enrage": 95.0, "special": "skull_inferno"},
-	"Reaper": {"hp": 3200.0, "spd": 54.0, "dmg": 30.0, "xp": 120, "scale": 1.5, "r": 12.0, "title": "THE REAPER", "enrage": 75.0, "special": "blink_slash"},
+	"Reaper": {"hp": 950.0, "spd": 40.0, "dmg": 16.0, "xp": 65, "scale": 1.5, "r": 12.0, "title": "THE REAPER", "enrage": 115.0, "special": "blink_slash"},
 	"Vampire_Lord": {"hp": 4800.0, "spd": 33.5, "dmg": 26.0, "xp": 130, "scale": 1.8, "r": 14.0, "title": "VAMPIRE LORD", "enrage": 100.0, "special": "blood_nova"},
 	# Grass
 	"Sylvan_Hydra": {"hp": 8500.0, "spd": 32.0, "dmg": 32.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "SYLVAN HYDRA", "final": true, "enrage": 95.0, "special": "venom_volley"},
@@ -1327,7 +1331,9 @@ static func passive_icon_index(id: String) -> int:
 
 
 ## Dedicated 16x16 PNG for a weapon id ("" when unknown).
-static func weapon_icon_path(id: String) -> String:
+static func weapon_icon_path(id: String, evolved := false) -> String:
+	if evolved and WEAPON_EVO_ICON_FILES.has(id):
+		return str(WEAPON_EVO_ICON_FILES[id])
 	return str(WEAPON_ICON_FILES.get(id, ""))
 
 

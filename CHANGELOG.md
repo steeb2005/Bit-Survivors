@@ -1,6 +1,39 @@
 # Bit Survivors — Changelog
 
 
+### 2026-12-21 — All 6 Biome Map Overhauls, Collision System, Javelin Evo & Boss Sprite Upgrades, Repo Slimming & Credits UI
+
+- **Repo Size Reduction & Vercel CLI Workflow (`.gitignore`, Vercel CLI)**:
+  - Diagnosed the ~624 MB folder size: `.git/` was **465.20 MB** due to committed `exports/Web/` builds (`index.wasm` + `index.pck`).
+  - Installed Vercel CLI (`npm i -g vercel`) and updated `.gitignore` to ignore `exports/` (removing `!exports/Web/*.pck`) for direct `vercel --prod` deploys from `exports/Web/`.
+  - After history cleanup with `git-filter-repo`, `.git/` dropped from **465.20 MB → 36.56 MB** (92% smaller).
+- **Solid World Collision & Breakable Spacing (`scripts/world/ground.gd`, `scripts/entities/player.gd`)**:
+  - Added per-chunk AABB collider tracking (`_chunk_colliders`), `is_blocked()`, and smooth circle-vs-AABB sliding resolution (`resolve_circle_collision()`) wired into `Player._physics_process()` so players cannot walk through fences, walls, water/lava/crystal pools, pillars, tents, igloos, or minecarts.
+  - Added an `84 px` minimum spacing check across `main.breakables` inside `_spawn_chunk_breakable()` so breakables never stack on top of each other.
+- **All 6 Biome Map Overhauls (`assets/sprites/Tiles/`, `assets/sprites/Props/`, `assets/sprites/Maps/`, `scripts/world/ground.gd`, `scripts/ui/live_title_backdrop.gd`)**:
+  - **Grasslands (`Grass`)**: Rebuilt `Tiles_Grass_16px.png` (`64×32`), extracted 26 `grass_*.png` props (trees, bushes, flowers, mushrooms, rocks, sign, fences, cattails, ponds), added `barrel.png` breakable, and wired solid water pond + open-ended fence runs.
+  - **Dungeon (`Dungeon`)**: Rebuilt `Tiles_Dungeon_16px.png` (`64×32`) as calm carved purple-slate flagstones; extracted 18 `dungeon_*.png` assets (connected horizontal/vertical stone walls + corner joints, torches, barred windows, pillars, well, breakable crate/barrel/brazier, sparse bones/skeleton/altar/slime puddle; excluded doors, chests, stairs, levers, spikes, keys, coins). Added rare, screen-sized (`450×240 px`) prebuilt rooms & broken halls on a jittered `4×4` chunk macro-grid (`950 px` minimum spacing so rooms never line up in rows).
+  - **Scorched Sands (`Sand`)**: Rebuilt `Tiles_Sand_16px.png` (`64×32`), extracted 23 `sand_*.png` props + updated `sand_urn.png` breakable (excluded water, chests, stairs, coins); added sparse sandstone pillars/altars and rare nomad tent + campfire camps.
+  - **Frozen Wastes (`Snow`)**: Rebuilt `Tiles_Snow_16px.png` (`64×32`), added `Snow_Cobble_Path_16px.png` (`16×16`) powering 16-mask snow-dusted cobblestone trails, extracted 23 frost assets (excluded water, chests, coins), updated `ice_crystal.png` + added `snow_crate.png` breakables, and wired rare igloo/tent + campfire camps and snow-capped walls/fences.
+  - **The Pyre (`Hell`)**: Rebuilt `Tiles_Hell_16px.png` (`64×32`) with organic low-contrast charred basalt texture (removed repetitive dots/X-cracks after mockup inspection), added irregular rounded obsidian cobble `Hell_Stone_Path_16px.png` (`16×16`), extracted 21 volcanic props (lava pool/geyser/vent, lit/broken pillars, iron fence, charred trees, bones/demon skull, breakable brazier/barrel/cauldron; excluded doors, stairs, chests, gold piles, coins, cages, spikes).
+  - **Crystal Caves (`CrystalCaves`)**: Switched from procedural cave dressing to clean `Tiles_CrystalCaves_16px.png` (`64×32`) + rounded indigo cobble `Crystal_Stone_Path_16px.png` (`16×16`), extracted 29 cavern assets (fences removed on request), wired glowing pools/fountains, amethyst pillars, minecarts, and breakable crystal cache/barrel/brazier.
+  - **Backdrop & Map Select Previews**: Updated `LiveTitleBackdrop.BIOME_PROPS` + glow list across all 6 biomes, regenerated all 6 crisp `64×64` `assets/sprites/Maps/preview_*.png` thumbnails, and fixed thumbnail horizontal stretching in `scripts/ui/map_select.gd` (`STRETCH_KEEP_ASPECT_CENTERED`).
+  - Captured real in-game `1366×768` verification screenshots (`temp/map_{Grass,Dungeon,Snow,Sand,Hell}.png`).
+- **Javelin Sprites, Evo State & Dedicated Icons (`assets/sprites/Weapons/`, `scripts/weapons/weapon.gd`, `scripts/data/db.gd`, `scripts/core/sprite_lib.gd`, `scripts/ui/hud.gd`, `scripts/ui/levelup_menu.gd`, `scripts/main.gd`, `scripts/tools/weapon_mechanic_test.gd`)**:
+  - Updated `Proj_Javelin.png` (base idle), `Proj_Javelin_Attack.png` (base attacking + evolved idle), and added `Proj_Javelin_Evo_Attack.png` (evolved **Valkyrie Lance** attacking only); adjusted rotation offset `135° → 45°`.
+  - Updated `Icon_Javelin.png` and added dedicated `Icon_Javelin_Evo.png` (`WEAPON_EVO_ICON_FILES`) across HUD, level-up cards, and chest rewards.
+  - Added evo idle/attack texture checks in `weapon_mechanic_test.gd`.
+- **Boss Sprite Upgrades (`assets/sprites/Bosses/`)**:
+  - **Sand Golem (`Boss_Sand_Golem.png`)**: Rebuilt (`512×240`, `64×60` 8×4) from new 4×3 reference sheet (exact `4.5×` native grid, 10-color sandstone + cyan core palette, custom 8f sandburst/dissolve Death).
+  - **Giant Scorpion (`Boss_Giant_Scorpion.png`)**: Rebuilt (`512×240`, `64×60` 8×4) from purple + venom-green scorpion reference (attached tail on Attack F1, venom shatter 8f Death); restored original `Enemy_Scorpion.png` (`96×48` RGBA).
+  - **Pharaoh Lich (`Boss_Pharaoh_Lich.png`)**: Updated Move, Attack, and Hit rows (`512×248`, `64×62` 8×4) from new 4×4 reference while preserving the original 8-frame Death row verbatim.
+  - **Ancient Treant (`Boss_Treant.png`)**: Rebuilt (`512×240`, `64×60` 8×4) from new pixel-art reference (`42×43` native, shoulder mushrooms, emerald core, root-slam Attack, bark/leaf shatter 8f Death).
+  - **Vampire Lord (`Boss_Vampire_Lord.png`)**: Rebuilt (`480×200`, `60×50` 8×4) from new 4×4 reference (edge fringe cleaned, twin crimson cast Attack, bat-mist + crown-on-ash 8f Death).
+  - **The Wendigo (`Boss_Wendigo.png`)**: Rebuilt (`544×208`, `68×52` 8×4) from new 4×4 reference (prowling Move, wide icy claw-slash Attack, antlered skull + ice-shard 8f Death).
+- **Settings Credits Button & Modal (`scripts/ui/settings_menu.gd`)**:
+  - Added an understated flat dimmed `Credits` link tucked below **Back** in Settings opening a styled popup crediting all 5 third-party asset packs from `credits/credits.md`.
+
+
 ### 2026-12-19 — Codixel Boss Sprite Redos, Upward Card Animations & Borders, Unique Shrine Pick VFX, Spawn HP Fix
 
 - **Codixel Boss Sprite Overhauls & Rename (`assets/sprites/Bosses/`, `scripts/data/db.gd`, `scripts/entities/boss.gd`, `TODO.md`)**:

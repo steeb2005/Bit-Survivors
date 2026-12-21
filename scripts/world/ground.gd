@@ -20,16 +20,188 @@ const PROPS_DIR := "res://assets/sprites/Props/"
 const BreakablePropScript = preload("res://scripts/entities/breakable_prop.gd")
 
 const BIOME_PROPS := {
-	"Grass": [PROPS_DIR + "tree_oak.png", PROPS_DIR + "bush.png", PROPS_DIR + "bush.png"],
-	"Dungeon": [PROPS_DIR + "pillar.png", "res://assets/sprites/rocks/cleft_boulder_Yaw000.png"],
-	"Snow": [PROPS_DIR + "tree_pine.png", PROPS_DIR + "ice_spire.png"],
-	"Sand": [PROPS_DIR + "cactus.png", PROPS_DIR + "ruin_obelisk.png"],
-	"Hell": [PROPS_DIR + "hell_pillar.png", PROPS_DIR + "hell_pillar.png", PROPS_DIR + "hell_pillar_broken.png"],
+	"Grass": [
+		PROPS_DIR + "grass_tree_oak.png",
+		PROPS_DIR + "grass_tree_round.png",
+		PROPS_DIR + "grass_tree_pine.png",
+		PROPS_DIR + "grass_sapling.png",
+		PROPS_DIR + "grass_stump.png",
+		PROPS_DIR + "grass_log.png",
+		PROPS_DIR + "grass_bush.png",
+		PROPS_DIR + "grass_berry_bush.png",
+		PROPS_DIR + "grass_flower_white.png",
+		PROPS_DIR + "grass_flower_pink.png",
+		PROPS_DIR + "grass_flower_yellow.png",
+		PROPS_DIR + "grass_flower_blue.png",
+		PROPS_DIR + "grass_mushroom.png",
+		PROPS_DIR + "grass_mushrooms.png",
+		PROPS_DIR + "grass_rock_small.png",
+		PROPS_DIR + "grass_rock_med.png",
+		PROPS_DIR + "grass_rock_moss.png",
+		PROPS_DIR + "grass_sign.png",
+	],
+	"Dungeon": [
+		PROPS_DIR + "dungeon_altar.png",
+		PROPS_DIR + "dungeon_slime_puddle.png",
+		PROPS_DIR + "dungeon_skull.png",
+		PROPS_DIR + "dungeon_bones.png",
+		PROPS_DIR + "dungeon_bone_pile.png",
+		PROPS_DIR + "dungeon_skeleton.png",
+	],
+	"Snow": [
+		PROPS_DIR + "snow_pine_sm.png",
+		PROPS_DIR + "snow_pine_lg.png",
+		PROPS_DIR + "snow_tree_bare.png",
+		PROPS_DIR + "snow_stump.png",
+		PROPS_DIR + "snow_log.png",
+		PROPS_DIR + "snow_bush.png",
+		PROPS_DIR + "snow_ice_chip.png",
+		PROPS_DIR + "snow_snowman.png",
+		PROPS_DIR + "snow_sign.png",
+		PROPS_DIR + "snow_rock_sm.png",
+		PROPS_DIR + "snow_rock_md.png",
+		PROPS_DIR + "snow_rock_lg.png",
+		PROPS_DIR + "snow_bone.png",
+		PROPS_DIR + "snow_skull.png",
+		PROPS_DIR + "snow_bone_pile.png",
+	],
+	"Sand": [
+		PROPS_DIR + "sand_palm_tall.png",
+		PROPS_DIR + "sand_palm_short.png",
+		PROPS_DIR + "sand_cactus_sm.png",
+		PROPS_DIR + "sand_cactus_md.png",
+		PROPS_DIR + "sand_cactus_lg.png",
+		PROPS_DIR + "sand_cactus_bloom.png",
+		PROPS_DIR + "sand_bush_flower.png",
+		PROPS_DIR + "sand_tumbleweed.png",
+		PROPS_DIR + "sand_rock_sm.png",
+		PROPS_DIR + "sand_rock_md.png",
+		PROPS_DIR + "sand_rock_lg.png",
+		PROPS_DIR + "sand_bone.png",
+		PROPS_DIR + "sand_ox_skull.png",
+		PROPS_DIR + "sand_skeleton.png",
+		PROPS_DIR + "sand_sign.png",
+	],
+	"CrystalCaves": [
+		PROPS_DIR + "crystal_cluster_a.png",
+		PROPS_DIR + "crystal_cluster_b.png",
+		PROPS_DIR + "crystal_cluster_c.png",
+		PROPS_DIR + "crystal_aqua.png",
+		PROPS_DIR + "crystal_amethyst_lg.png",
+		PROPS_DIR + "crystal_amethyst_xl.png",
+		PROPS_DIR + "crystal_pickaxe_rock.png",
+		PROPS_DIR + "crystal_tree_a.png",
+		PROPS_DIR + "crystal_tree_b.png",
+		PROPS_DIR + "crystal_shroom_purp.png",
+		PROPS_DIR + "crystal_shroom_lg.png",
+		PROPS_DIR + "crystal_shroom_teal.png",
+		PROPS_DIR + "crystal_bush_purp.png",
+		PROPS_DIR + "crystal_bush_aqua.png",
+		PROPS_DIR + "crystal_lantern.png",
+		PROPS_DIR + "crystal_gravestone.png",
+		PROPS_DIR + "crystal_rock_pile.png",
+		PROPS_DIR + "crystal_geode_a.png",
+		PROPS_DIR + "crystal_geode_b.png",
+	],
+	"Hell": [
+		PROPS_DIR + "hell_tree_sm.png",
+		PROPS_DIR + "hell_tree_lg.png",
+		PROPS_DIR + "hell_bush_dead.png",
+		PROPS_DIR + "hell_flower_fire.png",
+		PROPS_DIR + "hell_lava_rock.png",
+		PROPS_DIR + "hell_rock_sm.png",
+		PROPS_DIR + "hell_rock_md.png",
+		PROPS_DIR + "hell_boulder_magma.png",
+		PROPS_DIR + "hell_demon_skull.png",
+		PROPS_DIR + "hell_bones.png",
+		PROPS_DIR + "hell_skeleton.png",
+		PROPS_DIR + "hell_gravestone.png",
+	],
 }
 
+const GRASS_WATER_PROPS := [
+	PROPS_DIR + "grass_pond_large.png",
+	PROPS_DIR + "grass_pond_large.png",
+	PROPS_DIR + "grass_pond_med_a.png",
+	PROPS_DIR + "grass_pond_med_b.png",
+]
+const GRASS_CATTAILS_PROP := PROPS_DIR + "grass_cattails.png"
+const GRASS_FENCE_H := PROPS_DIR + "grass_fence_h.png"
+const GRASS_FENCE_V := PROPS_DIR + "grass_fence_v.png"
+const GRASS_FENCE_GATE := PROPS_DIR + "grass_fence_gate.png"
+
+const DUNGEON_WALL_H := PROPS_DIR + "dungeon_wall_h.png"
+const DUNGEON_WALL_H_ALT := PROPS_DIR + "dungeon_wall_h_alt.png"
+const DUNGEON_WALL_BARRED := PROPS_DIR + "dungeon_wall_barred.png"
+const DUNGEON_WALL_TORCH := PROPS_DIR + "dungeon_wall_torch.png"
+const DUNGEON_WALL_CAP := PROPS_DIR + "dungeon_wall_cap.png"
+const DUNGEON_WALL_V := PROPS_DIR + "dungeon_wall_v.png"
+const DUNGEON_WALL_CORNER := PROPS_DIR + "dungeon_wall_corner.png"
+const DUNGEON_PILLARS := [
+	PROPS_DIR + "dungeon_pillar.png",
+	PROPS_DIR + "dungeon_pillar_broken.png",
+	PROPS_DIR + "dungeon_pillar_chain.png",
+]
+const DUNGEON_WELL := PROPS_DIR + "dungeon_well.png"
+const DUNGEON_BREAKABLES := [
+	PROPS_DIR + "dungeon_crate.png",
+	PROPS_DIR + "dungeon_barrel.png",
+	PROPS_DIR + "dungeon_brazier.png",
+]
+
+const SAND_TENT := PROPS_DIR + "sand_tent.png"
+const SAND_CAMPFIRE := PROPS_DIR + "sand_campfire.png"
+const SAND_RUINS := [
+	PROPS_DIR + "sand_pillar.png",
+	PROPS_DIR + "sand_pillar_broken.png",
+	PROPS_DIR + "sand_altar.png",
+]
+
+const SNOW_COBBLE_PATH := "res://assets/sprites/Tiles/Snow_Cobble_Path_16px.png"
+const SNOW_IGLOO := PROPS_DIR + "snow_igloo.png"
+const SNOW_TENT := PROPS_DIR + "snow_tent.png"
+const SNOW_CAMPFIRE := PROPS_DIR + "snow_campfire.png"
+const SNOW_WALL_H := PROPS_DIR + "snow_wall_h.png"
+const SNOW_FENCE_H := PROPS_DIR + "snow_fence_h.png"
+const SNOW_BREAKABLES := [
+	PROPS_DIR + "ice_crystal.png",
+	PROPS_DIR + "snow_crate.png",
+]
+
+const HELL_STONE_PATH := "res://assets/sprites/Tiles/Hell_Stone_Path_16px.png"
+const HELL_LAVA_FEATURES := [
+	PROPS_DIR + "hell_lava_pool.png",
+	PROPS_DIR + "hell_lava_geyser.png",
+	PROPS_DIR + "hell_volcano_vent.png",
+]
+const HELL_PILLARS := [
+	PROPS_DIR + "hell_pillar_lit.png",
+	PROPS_DIR + "hell_pillar_broken.png",
+]
+const HELL_FENCE := PROPS_DIR + "hell_fence.png"
+const HELL_BREAKABLES := [
+	PROPS_DIR + "hell_brazier.png",
+	PROPS_DIR + "hell_barrel.png",
+	PROPS_DIR + "hell_cauldron.png",
+]
+
+const CRYSTAL_STONE_PATH := "res://assets/sprites/Tiles/Crystal_Stone_Path_16px.png"
+const CRYSTAL_POOL := PROPS_DIR + "crystal_pool.png"
+const CRYSTAL_FOUNTAIN := PROPS_DIR + "crystal_fountain.png"
+const CRYSTAL_PILLARS := [
+	PROPS_DIR + "crystal_pillar_lit.png",
+	PROPS_DIR + "crystal_pillar_broken.png",
+]
+const CRYSTAL_MINECART := PROPS_DIR + "crystal_minecart.png"
+const CRYSTAL_BREAKABLES := [
+	PROPS_DIR + "crystal_cache.png",
+	PROPS_DIR + "crystal_barrel.png",
+	PROPS_DIR + "crystal_brazier.png",
+]
+
 const BIOME_BREAKABLE := {
-	"Grass": PROPS_DIR + "lantern_post.png",
-	"Dungeon": PROPS_DIR + "brazier.png",
+	"Grass": PROPS_DIR + "barrel.png",
+	"Dungeon": PROPS_DIR + "dungeon_crate.png",
 	"Snow": PROPS_DIR + "ice_crystal.png",
 	"Sand": PROPS_DIR + "sand_urn.png",
 	"CrystalCaves": PROPS_DIR + "crystal_cache.png",
@@ -97,6 +269,8 @@ var _pending_chunks: Array[Vector2i] = []
 var _pending_set: Dictionary = {}
 var _chunk_decor: Dictionary = {}   # Vector2i -> Array of decoration nodes
 var _chunk_breakables: Dictionary = {}  # Vector2i -> Array of BreakableProp
+var _chunk_colliders: Dictionary = {}   # Vector2i -> Array of Rect2 (fences & water)
+var _dungeon_room_centers: Dictionary = {}  # Vector2i -> Vector2 (prevents row/nearby repeats)
 var _last_chunk := Vector2i.ZERO
 var _has_last_chunk := false
 var _noise: FastNoiseLite
@@ -118,7 +292,7 @@ var _decor_z := 2
 
 func setup(map_id: String, p_player: Node2D, immediate := false) -> void:
 	_biome = map_id if DB.MAPS.has(map_id) else "Grass"
-	_cave = _biome == "CrystalCaves"
+	_cave = false
 	_player = p_player
 	# Match the player's z-index so y-sorting can interleave the two.
 	if p_player != null:
@@ -255,17 +429,16 @@ static func biome_texture_paths(map_id: String) -> Array[String]:
 	var biome := map_id if DB.MAPS.has(map_id) else "Grass"
 	var paths: Array[String] = []
 	if biome == "CrystalCaves":
-		paths.append(CAVE_TILESHEET)
-		for base in CAVE_CRYSTAL_YAWS.keys():
-			for yaw in CAVE_CRYSTAL_YAWS[base]:
-				paths.append(CAVE_CRYSTAL_DIR + "%s_%s.png" % [base, yaw])
-				paths.append(CAVE_CRYSTAL_GLOW_DIR + "%s_%s.png" % [base, yaw])
-		for base in CAVE_ROCK_YAWS.keys():
-			for yaw in CAVE_ROCK_YAWS[base]:
-				paths.append(CAVE_ROCK_DIR + "%s_%s.png" % [base, yaw])
-				paths.append(CAVE_ROCK_GLOW_DIR + "%s_%s.png" % [base, yaw])
-		for decal in CAVE_DECALS:
-			paths.append(CAVE_DECAL_DIR + decal + ".png")
+		paths.append(DB.SPRITES_DIR + "/Tiles/Tiles_CrystalCaves_16px.png")
+		if BIOME_PROPS.has(biome):
+			for p in BIOME_PROPS[biome]:
+				var sp := str(p)
+				if not paths.has(sp):
+					paths.append(sp)
+		for cr_p in [CRYSTAL_STONE_PATH, CRYSTAL_POOL, CRYSTAL_FOUNTAIN, CRYSTAL_MINECART] + CRYSTAL_PILLARS + CRYSTAL_BREAKABLES:
+			var scr := str(cr_p)
+			if not paths.has(scr):
+				paths.append(scr)
 	else:
 		paths.append(DB.SPRITES_DIR + "/Tiles/Tiles_%s_16px.png" % biome)
 		if BIOME_PROPS.has(biome):
@@ -273,6 +446,31 @@ static func biome_texture_paths(map_id: String) -> Array[String]:
 				var sp := str(p)
 				if not paths.has(sp):
 					paths.append(sp)
+		if biome == "Grass":
+			for gp in [GRASS_CATTAILS_PROP, GRASS_FENCE_H, GRASS_FENCE_V, GRASS_FENCE_GATE] + GRASS_WATER_PROPS:
+				var sgp := str(gp)
+				if not paths.has(sgp):
+					paths.append(sgp)
+		elif biome == "Dungeon":
+			for dp in [DUNGEON_WALL_H, DUNGEON_WALL_H_ALT, DUNGEON_WALL_BARRED, DUNGEON_WALL_TORCH, DUNGEON_WALL_CAP, DUNGEON_WALL_V, DUNGEON_WALL_CORNER, DUNGEON_WELL] + DUNGEON_PILLARS + DUNGEON_BREAKABLES:
+				var sdp := str(dp)
+				if not paths.has(sdp):
+					paths.append(sdp)
+		elif biome == "Sand":
+			for sp_p in [SAND_TENT, SAND_CAMPFIRE] + SAND_RUINS:
+				var ssp := str(sp_p)
+				if not paths.has(ssp):
+					paths.append(ssp)
+		elif biome == "Snow":
+			for sn_p in [SNOW_COBBLE_PATH, SNOW_IGLOO, SNOW_TENT, SNOW_CAMPFIRE, SNOW_WALL_H, SNOW_FENCE_H] + SNOW_BREAKABLES:
+				var ssn := str(sn_p)
+				if not paths.has(ssn):
+					paths.append(ssn)
+		elif biome == "Hell":
+			for hl_p in [HELL_STONE_PATH, HELL_FENCE] + HELL_LAVA_FEATURES + HELL_PILLARS + HELL_BREAKABLES:
+				var shl := str(hl_p)
+				if not paths.has(shl):
+					paths.append(shl)
 	if BIOME_BREAKABLE.has(biome):
 		paths.append(str(BIOME_BREAKABLE[biome]))
 	return paths
@@ -292,7 +490,7 @@ static func _get_biome_tileset(biome: String) -> TileSet:
 	ts.tile_size = Vector2i(16, 16)
 	var src := TileSetAtlasSource.new()
 	src.texture_region_size = Vector2i(16, 16)
-	if biome == "CrystalCaves":
+	if false:
 		src.texture = SpriteLib.texture(CAVE_TILESHEET)
 		for x in CAVE_VARIANTS:
 			src.create_tile(Vector2i(x, 0))
@@ -325,6 +523,19 @@ static func _get_trail_tileset(biome: String) -> TileSet:
 		return _trail_tileset_cache[biome]
 	var pal := _trail_palette_for(biome)
 	var img := Image.create(16 * 16, 32, false, Image.FORMAT_RGBA8)
+	var cobble_img: Image = null
+	if biome == "Snow":
+		var ctex: Texture2D = SpriteLib.texture(SNOW_COBBLE_PATH)
+		if ctex != null:
+			cobble_img = ctex.get_image()
+	elif biome == "Hell":
+		var htex: Texture2D = SpriteLib.texture(HELL_STONE_PATH)
+		if htex != null:
+			cobble_img = htex.get_image()
+	elif biome == "CrystalCaves":
+		var crtex: Texture2D = SpriteLib.texture(CRYSTAL_STONE_PATH)
+		if crtex != null:
+			cobble_img = crtex.get_image()
 	# Row 0: 16 autotile masks (bit 1=N, 2=E, 4=S, 8=W)
 	for mask in 16:
 		var has_n := (mask & 1) != 0
@@ -349,6 +560,32 @@ static func _get_trail_tileset(biome: String) -> TileSet:
 				if not has_s and not has_e and x > 9 and y > 9:
 					d = minf(d, 6.0 - Vector2(x - 9.5, y - 9.5).length())
 				if d <= 0.5:
+					continue
+				if cobble_img != null:
+					# Authentic cobblestone path from uploaded Frost / Pyre sheets
+					var pcol: Color = cobble_img.get_pixel(x, y)
+					if biome == "Snow":
+						if d < 1.8:
+							pcol = Color(0.92, 0.96, 1.0, 0.90)  # soft snow bank edge
+						elif d < 2.8:
+							pcol = pcol.lerp(Color(0.88, 0.93, 0.98), 0.35)
+						else:
+							pcol.a = 0.96
+					elif biome == "CrystalCaves":
+						if d < 1.8:
+							pcol = Color(0.14, 0.10, 0.20, 0.85)  # soft indigo-slate edge
+						elif d < 2.8:
+							pcol = pcol.lerp(Color(0.16, 0.12, 0.24), 0.35)
+						else:
+							pcol.a = 0.94
+					else:
+						if d < 1.8:
+							pcol = Color(0.14, 0.10, 0.12, 0.85)  # soft charred ash edge
+						elif d < 2.8:
+							pcol = pcol.lerp(Color(0.16, 0.11, 0.13), 0.35)
+						else:
+							pcol.a = 0.94
+					img.set_pixel(mask * 16 + x, y, pcol)
 					continue
 				var h := ((x * 73856093) ^ (y * 19349663) ^ (mask * 83492791)) & 15
 				var col: Color = pal[1] if h < 3 else pal[0]
@@ -406,7 +643,7 @@ static func _trail_palette_for(biome: String) -> Array[Color]:
 		"Hell":
 			return [Color(0.20, 0.12, 0.13), Color(0.15, 0.09, 0.10), Color(0.28, 0.12, 0.10), Color(0.22, 0.10, 0.09)]
 		_:
-			return [Color(0.46, 0.35, 0.24), Color(0.40, 0.30, 0.20), Color(0.24, 0.38, 0.20), Color(0.21, 0.33, 0.17)]
+			return [Color(0.75, 0.58, 0.39), Color(0.65, 0.48, 0.30), Color(0.32, 0.56, 0.28), Color(0.28, 0.50, 0.25)]
 
 
 func _trail_palette() -> Array[Color]:
@@ -459,6 +696,18 @@ func _fill_chunk(c: Vector2i) -> void:
 			var n := _noise.get_noise_2d(float(coords.x), float(coords.y))
 			if n > 0.48 and randf() < DECOR_CHANCE:
 				set_cell(coords, 0, Vector2i(randi() % 4, 1))
+	if _biome == "Grass":
+		_spawn_grass_features(c, base_x, base_y)
+	elif _biome == "Dungeon":
+		_spawn_dungeon_features(c, base_x, base_y)
+	elif _biome == "Sand":
+		_spawn_sand_features(c, base_x, base_y)
+	elif _biome == "Snow":
+		_spawn_snow_features(c, base_x, base_y)
+	elif _biome == "Hell":
+		_spawn_hell_features(c, base_x, base_y)
+	elif _biome == "CrystalCaves":
+		_spawn_crystal_features(c, base_x, base_y)
 	_spawn_biome_props(c, base_x, base_y)
 	_spawn_chunk_breakable(c, base_x, base_y)
 
@@ -529,6 +778,678 @@ func _fill_cave_chunk(c: Vector2i, base_x: int, base_y: int) -> void:
 	_spawn_chunk_breakable(c, base_x, base_y)
 
 
+## Spawn Grasslands water ponds & wooden fence runs with solid player collision.
+func _spawn_grass_features(c: Vector2i, base_x: int, base_y: int) -> void:
+	if decor_layer == null:
+		return
+	var decs: Array = _chunk_decor.get(c, [])
+	var cols: Array = _chunk_colliders.get(c, [])
+
+	# 1) Water pond (65% chance per chunk, away from trails and (0,0) spawn).
+	if randf() < 0.65:
+		for _try in 12:
+			var coords := Vector2i(base_x + randi_range(4, CHUNK - 5), base_y + randi_range(4, CHUNK - 5))
+			if _is_trail(coords):
+				continue
+			var pos := _decor_point(coords)
+			if pos.length() < 115.0:
+				continue
+			var path := str(GRASS_WATER_PROPS[randi() % GRASS_WATER_PROPS.size()])
+			var tex: Texture2D = SpriteLib.texture(path)
+			if tex == null:
+				continue
+			var s := Sprite2D.new()
+			s.texture = tex
+			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			s.position = to_local(pos)
+			s.z_index = 1  # relative to Ground (-2) -> sits at z -1 below entities
+			add_child(s)
+			decs.append(s)
+			# Tight inner water collider so the player stops cleanly at the shoreline.
+			var cw := maxf(10.0, float(tex.get_width()) - 8.0)
+			var ch := maxf(8.0, float(tex.get_height()) - 8.0)
+			cols.append(Rect2(pos - Vector2(cw * 0.5, ch * 0.5), Vector2(cw, ch)))
+			# Optional cattails reed cluster on the pond's edge.
+			if randf() < 0.65:
+				var ct_tex: Texture2D = SpriteLib.texture(GRASS_CATTAILS_PROP)
+				if ct_tex != null:
+					var cs := Sprite2D.new()
+					cs.texture = ct_tex
+					cs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					var side := -1.0 if randf() < 0.5 else 1.0
+					cs.position = pos + Vector2(side * (cw * 0.42), -ch * 0.35)
+					cs.z_index = _decor_z
+					cs.offset = Vector2(0.0, -float(ct_tex.get_height()) * 0.45)
+					decor_layer.add_child(cs)
+					decs.append(cs)
+			break
+
+	# 2) Wooden fence run (65% chance per chunk, 2-3 segments, open ends for kiting).
+	if randf() < 0.65:
+		for _try in 14:
+			var coords := Vector2i(base_x + randi_range(4, CHUNK - 5), base_y + randi_range(4, CHUNK - 5))
+			if _is_trail(coords):
+				continue
+			var pos := _decor_point(coords)
+			if pos.length() < 110.0:
+				continue
+			var horiz := randf() < 0.65
+			var segs := 2 + (randi() % 2) if horiz else 2
+			var f_rect := Rect2(pos - Vector2(float(segs) * 10.0, 5.0), Vector2(float(segs) * 20.0, 10.0)) if horiz else Rect2(pos - Vector2(5.0, float(segs) * 9.0), Vector2(10.0, float(segs) * 18.0))
+			var overlap := false
+			for existing: Rect2 in cols:
+				if existing.grow(28.0).intersects(f_rect):
+					overlap = true
+					break
+			if overlap:
+				continue
+			if horiz:
+				var tex_h: Texture2D = SpriteLib.texture(GRASS_FENCE_H)
+				var tex_g: Texture2D = SpriteLib.texture(GRASS_FENCE_GATE)
+				if tex_h == null:
+					break
+				var start_x := pos.x - float(segs - 1) * 10.0
+				var use_gate := segs == 3 and randf() < 0.4 and tex_g != null
+				for k in segs:
+					var fs := Sprite2D.new()
+					var t: Texture2D = tex_g if (use_gate and k == 1) else tex_h
+					fs.texture = t
+					fs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					fs.position = Vector2(start_x + float(k) * 20.0, pos.y)
+					fs.z_index = _decor_z
+					fs.offset = Vector2(0.0, -float(t.get_height()) * 0.42)
+					decor_layer.add_child(fs)
+					decs.append(fs)
+				cols.append(f_rect)
+			else:
+				var tex_v: Texture2D = SpriteLib.texture(GRASS_FENCE_V)
+				if tex_v == null:
+					break
+				var start_y := pos.y - float(segs - 1) * 9.0
+				for k in segs:
+					var fs := Sprite2D.new()
+					fs.texture = tex_v
+					fs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					fs.position = Vector2(pos.x, start_y + float(k) * 18.0)
+					fs.z_index = _decor_z
+					fs.offset = Vector2(0.0, -float(tex_v.get_height()) * 0.42)
+					decor_layer.add_child(fs)
+					decs.append(fs)
+				cols.append(f_rect)
+			break
+
+	_chunk_decor[c] = decs
+	if not cols.is_empty():
+		_chunk_colliders[c] = cols
+
+
+## Spawn rare, screen-sized prebuilt Dungeon halls & broken chambers (450x240px on a
+## 640x360 world view) using connected horizontal + vertical stone walls with tight
+## contiguous Rect2 colliders and wide kiting doorways.
+func _spawn_dungeon_features(c: Vector2i, base_x: int, base_y: int) -> void:
+	if decor_layer == null:
+		return
+	var decs: Array = _chunk_decor.get(c, [])
+	var cols: Array = _chunk_colliders.get(c, [])
+
+	# 1) Rare, organic grand Dungeon hall on a 4x4 chunk macro-grid (1536x1536px cell)
+	#    with jittered placement & min spacing so rooms NEVER line up in rows.
+	var is_macro_slot := (posmod(c.x, 4) == 0 and posmod(c.y, 4) == 0)
+	if is_macro_slot and randf() < 0.35:
+		var w_segs := 18  # 450px wide (~70% of 640px screen)
+		var v_segs := 10  # 240px tall (~67% of 360px screen)
+		var room_w := float(w_segs) * 25.0
+		var room_h := float(v_segs) * 24.0
+		var slot_origin := map_to_local(Vector2i(base_x + int(CHUNK / 2), base_y + int(CHUNK / 2)))
+		var center := slot_origin + Vector2(randf_range(-240.0, 240.0), randf_range(-180.0, 180.0))
+		var too_close_room := false
+		for prev_c in _dungeon_room_centers.values():
+			if (prev_c as Vector2).distance_to(center) < 950.0:
+				too_close_room = true
+				break
+		# Keep initial spawn area around (0,0) unobstructed on the opening screen.
+		if not too_close_room and center.length() >= 320.0:
+			_dungeon_room_centers[c] = center
+			var top_left := center - Vector2(room_w * 0.5, room_h * 0.5)
+			var tpl := randi() % 3  # 0=Broken Great Hall, 1=Pass-Through Chamber, 2=Ruined L-Sanctum
+			var north_cols: Array[int] = []
+			var south_cols: Array[int] = []
+			var left_rows: Array[int] = []
+			var right_rows: Array[int] = []
+			match tpl:
+				0: # Broken Great Hall: full north wall, full left wall, breached east wall, wide south doorway
+					north_cols = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+					south_cols = [0, 1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 15, 16, 17]
+					left_rows = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+					right_rows = [0, 1, 2, 3, 7, 8, 9]
+				1: # Pass-Through Chamber: wide north + south doorways (100px), breached side exits (48px)
+					north_cols = [0, 1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 15, 16, 17]
+					south_cols = [0, 1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 15, 16, 17]
+					left_rows = [0, 1, 2, 3, 6, 7, 8, 9]
+					right_rows = [0, 1, 2, 3, 6, 7, 8, 9]
+				_: # Ruined L-Sanctum: grand north & west walls, partial south/east corners, open southeast breach
+					north_cols = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+					south_cols = [0, 1, 2, 3, 4, 5]
+					left_rows = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+					right_rows = [0, 1, 2, 3]
+
+			var wall_v_tex: Texture2D = SpriteLib.texture(DUNGEON_WALL_V)
+			var corner_tex: Texture2D = SpriteLib.texture(DUNGEON_WALL_CORNER)
+			var y_north := top_left.y
+			var y_south := top_left.y + room_h
+
+			# Helper to place horizontal wall runs & build contiguous colliders
+			var place_h_row := func(row_y: float, indices: Array[int], decorate: bool) -> void:
+				var runs: Array = []
+				for idx in indices:
+					if runs.is_empty() or idx != int(runs[-1][-1]) + 1:
+						runs.append([idx])
+					else:
+						runs[-1].append(idx)
+				for run in runs:
+					var first_i := int(run[0])
+					var last_i := int(run[-1])
+					for k in run:
+						var seg_path := DUNGEON_WALL_H_ALT if (k % 2 == 1) else DUNGEON_WALL_H
+						var y_off := -9.5
+						if decorate and (k == 2 or k == 6 or k == 11 or k == 15):
+							seg_path = DUNGEON_WALL_TORCH
+							y_off = -11.5
+						elif decorate and (k == 4 or k == 13):
+							seg_path = DUNGEON_WALL_BARRED
+						var st: Texture2D = SpriteLib.texture(seg_path)
+						if st == null:
+							continue
+						var ws := Sprite2D.new()
+						ws.texture = st
+						ws.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+						ws.position = Vector2(top_left.x + 12.5 + float(k) * 25.0, row_y)
+						ws.z_index = _decor_z
+						ws.offset = Vector2(0.0, y_off)
+						decor_layer.add_child(ws)
+						decs.append(ws)
+					var x0 := top_left.x + float(first_i) * 25.0 - 4.0
+					var x1 := top_left.x + float(last_i + 1) * 25.0 + 4.0
+					cols.append(Rect2(Vector2(x0, row_y - 16.0), Vector2(x1 - x0, 16.0)))
+
+			# Helper to place vertical wall runs & build contiguous colliders
+			var place_v_col := func(col_x: float, indices: Array[int]) -> void:
+				if wall_v_tex == null:
+					return
+				var runs: Array = []
+				for idx in indices:
+					if runs.is_empty() or idx != int(runs[-1][-1]) + 1:
+						runs.append([idx])
+					else:
+						runs[-1].append(idx)
+				for run in runs:
+					var first_r := int(run[0])
+					var last_r := int(run[-1])
+					for r in run:
+						var vs := Sprite2D.new()
+						vs.texture = wall_v_tex
+						vs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+						vs.position = Vector2(col_x, top_left.y + float(r) * 24.0 + 12.0)
+						vs.z_index = _decor_z
+						vs.offset = Vector2(0.0, -12.0)
+						decor_layer.add_child(vs)
+						decs.append(vs)
+					var y0 := top_left.y + float(first_r) * 24.0
+					var y1 := top_left.y + float(last_r + 1) * 24.0
+					cols.append(Rect2(Vector2(col_x - 5.0, y0 - 8.0), Vector2(10.0, y1 - y0)))
+
+			place_v_col.call(top_left.x, left_rows)
+			place_v_col.call(top_left.x + room_w, right_rows)
+			place_h_row.call(y_north, north_cols, true)
+			place_h_row.call(y_south, south_cols, false)
+
+			# Place corner masonry joints cleanly where horizontal & vertical walls meet
+			if corner_tex != null:
+				var corner_pts: Array[Vector2] = []
+				if left_rows.has(0) and north_cols.has(0):
+					corner_pts.append(Vector2(top_left.x, y_north))
+				if right_rows.has(0) and north_cols.has(w_segs - 1):
+					corner_pts.append(Vector2(top_left.x + room_w, y_north))
+				if left_rows.has(v_segs - 1) and south_cols.has(0):
+					corner_pts.append(Vector2(top_left.x, y_south))
+				if right_rows.has(v_segs - 1) and south_cols.has(w_segs - 1):
+					corner_pts.append(Vector2(top_left.x + room_w, y_south))
+				for cp in corner_pts:
+					var cs := Sprite2D.new()
+					cs.texture = corner_tex
+					cs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					cs.position = cp
+					cs.z_index = _decor_z
+					cs.offset = Vector2(0.0, -9.5)
+					decor_layer.add_child(cs)
+					decs.append(cs)
+
+			# Place 2 symmetrical interior stone pillars to give the great hall depth & cover.
+			var pt_in: Texture2D = SpriteLib.texture(str(DUNGEON_PILLARS[0]))
+			if pt_in != null:
+				for px_off in [room_w * 0.25, room_w * 0.75]:
+					var ppos := Vector2(top_left.x + px_off, top_left.y + room_h * 0.5)
+					var ps := Sprite2D.new()
+					ps.texture = pt_in
+					ps.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					ps.position = ppos
+					ps.z_index = _decor_z
+					ps.offset = Vector2(0.0, -float(pt_in.get_height()) * 0.44)
+					decor_layer.add_child(ps)
+					decs.append(ps)
+					cols.append(Rect2(ppos - Vector2(8.0, 5.0), Vector2(16.0, 10.0)))
+
+	# 2) Sparse single stone pillar or well (45% chance per chunk, outside walls).
+	if randf() < 0.45:
+		for _try in 10:
+			var coords := Vector2i(base_x + randi_range(3, CHUNK - 4), base_y + randi_range(3, CHUNK - 4))
+			if _is_trail(coords):
+				continue
+			var pos := _decor_point(coords)
+			if pos.length() < 110.0:
+				continue
+			var is_well := randf() < 0.25
+			var p_rect := Rect2(pos - Vector2(11.0, 6.0), Vector2(22.0, 12.0)) if is_well else Rect2(pos - Vector2(8.0, 5.0), Vector2(16.0, 10.0))
+			var overlap := false
+			for existing: Rect2 in cols:
+				if existing.grow(30.0).intersects(p_rect):
+					overlap = true
+					break
+			if overlap:
+				continue
+			var pt: Texture2D = SpriteLib.texture(DUNGEON_WELL if is_well else str(DUNGEON_PILLARS[randi() % DUNGEON_PILLARS.size()]))
+			if pt == null:
+				break
+			var ps := Sprite2D.new()
+			ps.texture = pt
+			ps.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			ps.position = pos
+			ps.z_index = _decor_z
+			ps.offset = Vector2(0.0, -float(pt.get_height()) * 0.44)
+			decor_layer.add_child(ps)
+			decs.append(ps)
+			cols.append(p_rect)
+			break
+
+	_chunk_decor[c] = decs
+	if not cols.is_empty():
+		_chunk_colliders[c] = cols
+
+
+## Spawn sparse Desert landmarks (occasional sandstone pillar/altar + rare desert tent camp),
+## keeping wide open sand dunes and NO water or chests.
+func _spawn_sand_features(c: Vector2i, base_x: int, base_y: int) -> void:
+	if decor_layer == null:
+		return
+	var decs: Array = _chunk_decor.get(c, [])
+	var cols: Array = _chunk_colliders.get(c, [])
+
+	# 1) Sparse sandstone ruin pillar or carved altar (35% chance per chunk).
+	if randf() < 0.35:
+		for _try in 10:
+			var coords := Vector2i(base_x + randi_range(4, CHUNK - 5), base_y + randi_range(4, CHUNK - 5))
+			if _is_trail(coords):
+				continue
+			var pos := _decor_point(coords)
+			if pos.length() < 110.0:
+				continue
+			var r_path := str(SAND_RUINS[randi() % SAND_RUINS.size()])
+			var rt: Texture2D = SpriteLib.texture(r_path)
+			if rt == null:
+				break
+			var rs := Sprite2D.new()
+			rs.texture = rt
+			rs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			rs.position = pos
+			rs.z_index = _decor_z
+			rs.offset = Vector2(0.0, -float(rt.get_height()) * 0.44)
+			decor_layer.add_child(rs)
+			decs.append(rs)
+			var rw := 20.0 if r_path.ends_with("altar.png") else 14.0
+			cols.append(Rect2(pos - Vector2(rw * 0.5, 5.0), Vector2(rw, 10.0)))
+			break
+
+	# 2) Rare nomad campsite: desert tent (solid) + campfire nearby (22% chance per chunk).
+	if randf() < 0.22:
+		for _try in 10:
+			var coords := Vector2i(base_x + randi_range(5, CHUNK - 6), base_y + randi_range(5, CHUNK - 6))
+			if _is_trail(coords):
+				continue
+			var pos := _decor_point(coords)
+			if pos.length() < 140.0:
+				continue
+			var t_rect := Rect2(pos - Vector2(15.0, 6.0), Vector2(30.0, 12.0))
+			var overlap := false
+			for existing: Rect2 in cols:
+				if existing.grow(36.0).intersects(t_rect):
+					overlap = true
+					break
+			if overlap:
+				continue
+			var tt: Texture2D = SpriteLib.texture(SAND_TENT)
+			if tt != null:
+				var ts := Sprite2D.new()
+				ts.texture = tt
+				ts.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				ts.position = pos
+				ts.z_index = _decor_z
+				ts.offset = Vector2(0.0, -float(tt.get_height()) * 0.44)
+				decor_layer.add_child(ts)
+				decs.append(ts)
+				cols.append(t_rect)
+				var cf: Texture2D = SpriteLib.texture(SAND_CAMPFIRE)
+				if cf != null:
+					var cs := Sprite2D.new()
+					cs.texture = cf
+					cs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					cs.position = pos + Vector2(26.0, 6.0)
+					cs.z_index = _decor_z
+					cs.offset = Vector2(0.0, -float(cf.get_height()) * 0.42)
+					decor_layer.add_child(cs)
+					decs.append(cs)
+			break
+
+	_chunk_decor[c] = decs
+	if not cols.is_empty():
+		_chunk_colliders[c] = cols
+
+
+## Spawn sparse Frost landmarks (igloo/snow tent camp + low snow-capped stone wall/fence)
+## keeping wide open snowfields and NO water or chests.
+func _spawn_snow_features(c: Vector2i, base_x: int, base_y: int) -> void:
+	if decor_layer == null:
+		return
+	var decs: Array = _chunk_decor.get(c, [])
+	var cols: Array = _chunk_colliders.get(c, [])
+
+	# 1) Rare snow camp: igloo or snow tent (solid) + warm campfire nearby (22% chance).
+	if randf() < 0.22:
+		for _try in 10:
+			var coords := Vector2i(base_x + randi_range(5, CHUNK - 6), base_y + randi_range(5, CHUNK - 6))
+			if _is_trail(coords):
+				continue
+			var pos := _decor_point(coords)
+			if pos.length() < 135.0:
+				continue
+			var is_igloo := randf() < 0.50
+			var tex_s: Texture2D = SpriteLib.texture(SNOW_IGLOO if is_igloo else SNOW_TENT)
+			if tex_s != null:
+				var s := Sprite2D.new()
+				s.texture = tex_s
+				s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				s.position = pos
+				s.z_index = _decor_z
+				s.offset = Vector2(0.0, -float(tex_s.get_height()) * 0.44)
+				decor_layer.add_child(s)
+				decs.append(s)
+				cols.append(Rect2(pos - Vector2(14.0, 6.0), Vector2(28.0, 12.0)))
+				var cf: Texture2D = SpriteLib.texture(SNOW_CAMPFIRE)
+				if cf != null:
+					var cs := Sprite2D.new()
+					cs.texture = cf
+					cs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					cs.position = pos + Vector2(26.0, 6.0)
+					cs.z_index = _decor_z
+					cs.offset = Vector2(0.0, -float(cf.get_height()) * 0.42)
+					decor_layer.add_child(cs)
+					decs.append(cs)
+			break
+
+	# 2) Sparse snow-capped stone wall or wooden snow fence run (35% chance).
+	if randf() < 0.35:
+		for _try in 10:
+			var coords := Vector2i(base_x + randi_range(5, CHUNK - 6), base_y + randi_range(4, CHUNK - 5))
+			if _is_trail(coords):
+				continue
+			var pos := _decor_point(coords)
+			if pos.length() < 120.0:
+				continue
+			var is_wall := randf() < 0.50
+			var seg_w := 44.0 if is_wall else 24.0
+			var segs := 2
+			var f_rect := Rect2(pos - Vector2(float(segs) * seg_w * 0.5, 6.0), Vector2(float(segs) * seg_w, 12.0))
+			var overlap := false
+			for existing: Rect2 in cols:
+				if existing.grow(30.0).intersects(f_rect):
+					overlap = true
+					break
+			if overlap:
+				continue
+			var ft: Texture2D = SpriteLib.texture(SNOW_WALL_H if is_wall else SNOW_FENCE_H)
+			if ft != null:
+				var start_x := pos.x - float(segs - 1) * seg_w * 0.5
+				for k in segs:
+					var fs := Sprite2D.new()
+					fs.texture = ft
+					fs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					fs.position = Vector2(start_x + float(k) * seg_w, pos.y)
+					fs.z_index = _decor_z
+					fs.offset = Vector2(0.0, -float(ft.get_height()) * 0.42)
+					decor_layer.add_child(fs)
+					decs.append(fs)
+				cols.append(f_rect)
+			break
+
+	_chunk_decor[c] = decs
+	if not cols.is_empty():
+		_chunk_colliders[c] = cols
+
+
+## Spawn sparse Pyre landmarks (lava pool/geyser/volcano vent + obsidian pillar/iron fence),
+## all with solid Rect2 collision so the player doesn't walk into lava or through obsidian.
+func _spawn_hell_features(c: Vector2i, base_x: int, base_y: int) -> void:
+	if decor_layer == null:
+		return
+	var decs: Array = _chunk_decor.get(c, [])
+	var cols: Array = _chunk_colliders.get(c, [])
+
+	# 1) Lava pool, geyser, or volcano vent (45% chance per chunk, away from spawn & trails).
+	if randf() < 0.45:
+		for _try in 12:
+			var coords := Vector2i(base_x + randi_range(4, CHUNK - 5), base_y + randi_range(4, CHUNK - 5))
+			if _is_trail(coords):
+				continue
+			var pos := _decor_point(coords)
+			if pos.length() < 120.0:
+				continue
+			var l_path := str(HELL_LAVA_FEATURES[randi() % HELL_LAVA_FEATURES.size()])
+			var lt: Texture2D = SpriteLib.texture(l_path)
+			if lt == null:
+				break
+			var ls := Sprite2D.new()
+			ls.texture = lt
+			ls.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			if l_path.ends_with("lava_pool.png"):
+				ls.position = to_local(pos)
+				ls.z_index = 1  # ground-level crater below entities
+				add_child(ls)
+			else:
+				ls.position = pos
+				ls.z_index = _decor_z
+				ls.offset = Vector2(0.0, -float(lt.get_height()) * 0.42)
+				decor_layer.add_child(ls)
+			decs.append(ls)
+			var cw := maxf(14.0, float(lt.get_width()) - 8.0)
+			var ch := maxf(10.0, float(lt.get_height()) * 0.45)
+			cols.append(Rect2(pos - Vector2(cw * 0.5, ch * 0.5), Vector2(cw, ch)))
+			break
+
+	# 2) Sparse obsidian pillar or dark iron fence (40% chance per chunk).
+	if randf() < 0.40:
+		for _try in 10:
+			var coords := Vector2i(base_x + randi_range(4, CHUNK - 5), base_y + randi_range(4, CHUNK - 5))
+			if _is_trail(coords):
+				continue
+			var pos := _decor_point(coords)
+			if pos.length() < 115.0:
+				continue
+			var is_fence := randf() < 0.40
+			var f_rect := Rect2(pos - Vector2(22.0, 5.0), Vector2(44.0, 10.0)) if is_fence else Rect2(pos - Vector2(8.0, 5.0), Vector2(16.0, 10.0))
+			var overlap := false
+			for existing: Rect2 in cols:
+				if existing.grow(30.0).intersects(f_rect):
+					overlap = true
+					break
+			if overlap:
+				continue
+			var ft: Texture2D = SpriteLib.texture(HELL_FENCE if is_fence else str(HELL_PILLARS[randi() % HELL_PILLARS.size()]))
+			if ft == null:
+				break
+			var fs := Sprite2D.new()
+			fs.texture = ft
+			fs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			fs.position = pos
+			fs.z_index = _decor_z
+			fs.offset = Vector2(0.0, -float(ft.get_height()) * 0.44)
+			decor_layer.add_child(fs)
+			decs.append(fs)
+			cols.append(f_rect)
+			break
+
+	_chunk_decor[c] = decs
+	if not cols.is_empty():
+		_chunk_colliders[c] = cols
+
+
+## Spawn sparse Crystal Caves landmarks (glowing cyan pool/fountain, amethyst pillar,
+## crystal-tipped iron fence, or crystal minecart) with solid Rect2 collision.
+func _spawn_crystal_features(c: Vector2i, base_x: int, base_y: int) -> void:
+	if decor_layer == null:
+		return
+	var decs: Array = _chunk_decor.get(c, [])
+	var cols: Array = _chunk_colliders.get(c, [])
+
+	# 1) Glowing underground cyan pool or fountain (42% chance per chunk).
+	if randf() < 0.42:
+		for _try in 12:
+			var coords := Vector2i(base_x + randi_range(4, CHUNK - 5), base_y + randi_range(4, CHUNK - 5))
+			if _is_trail(coords):
+				continue
+			var pos := _decor_point(coords)
+			if pos.length() < 120.0:
+				continue
+			var is_pool := randf() < 0.55
+			var lt: Texture2D = SpriteLib.texture(CRYSTAL_POOL if is_pool else CRYSTAL_FOUNTAIN)
+			if lt == null:
+				break
+			var ls := Sprite2D.new()
+			ls.texture = lt
+			ls.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			if is_pool:
+				ls.position = to_local(pos)
+				ls.z_index = 1  # ground-level pool below entities
+				add_child(ls)
+			else:
+				ls.position = pos
+				ls.z_index = _decor_z
+				ls.offset = Vector2(0.0, -float(lt.get_height()) * 0.42)
+				decor_layer.add_child(ls)
+			decs.append(ls)
+			var cw := maxf(14.0, float(lt.get_width()) - 6.0)
+			var ch := maxf(10.0, float(lt.get_height()) * 0.48)
+			cols.append(Rect2(pos - Vector2(cw * 0.5, ch * 0.5), Vector2(cw, ch)))
+			break
+
+	# 2) Sparse amethyst pillar, crystal fence, or crystal minecart (45% chance).
+	if randf() < 0.45:
+		for _try in 10:
+			var coords := Vector2i(base_x + randi_range(4, CHUNK - 5), base_y + randi_range(4, CHUNK - 5))
+			if _is_trail(coords):
+				continue
+			var pos := _decor_point(coords)
+			if pos.length() < 115.0:
+				continue
+			var roll := randf()
+			var path: String
+			var f_rect: Rect2
+			if roll < 0.40:
+				path = CRYSTAL_MINECART
+				f_rect = Rect2(pos - Vector2(22.0, 6.0), Vector2(44.0, 12.0))
+			else:
+				path = str(CRYSTAL_PILLARS[randi() % CRYSTAL_PILLARS.size()])
+				f_rect = Rect2(pos - Vector2(8.0, 5.0), Vector2(16.0, 10.0))
+			var overlap := false
+			for existing: Rect2 in cols:
+				if existing.grow(30.0).intersects(f_rect):
+					overlap = true
+					break
+			if overlap:
+				continue
+			var ft: Texture2D = SpriteLib.texture(path)
+			if ft == null:
+				break
+			var fs := Sprite2D.new()
+			fs.texture = ft
+			fs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			fs.position = pos
+			fs.z_index = _decor_z
+			fs.offset = Vector2(0.0, -float(ft.get_height()) * 0.44)
+			decor_layer.add_child(fs)
+			decs.append(fs)
+			cols.append(f_rect)
+			break
+
+	_chunk_decor[c] = decs
+	if not cols.is_empty():
+		_chunk_colliders[c] = cols
+
+
+## Returns true if `pos` (expanded by `pad`) overlaps any solid water/fence collider.
+func is_blocked(pos: Vector2, pad := 0.0) -> bool:
+	var t := local_to_map(to_local(pos))
+	var cc := Vector2i(int(floor(float(t.x) / CHUNK)), int(floor(float(t.y) / CHUNK)))
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var arr = _chunk_colliders.get(cc + Vector2i(dx, dy))
+			if arr == null:
+				continue
+			for r: Rect2 in arr:
+				if r.grow(pad).has_point(pos):
+					return true
+	return false
+
+
+## Pushes a moving circle (`pos`, `radius`) out of nearby solid fence & water AABBs
+## so the player slides cleanly along fences and shorelines without getting stuck.
+func resolve_circle_collision(pos: Vector2, radius: float) -> Vector2:
+	if _chunk_colliders.is_empty():
+		return pos
+	var t := local_to_map(to_local(pos))
+	var cc := Vector2i(int(floor(float(t.x) / CHUNK)), int(floor(float(t.y) / CHUNK)))
+	var out := pos
+	for _iter in 2:
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var arr = _chunk_colliders.get(cc + Vector2i(dx, dy))
+				if arr == null:
+					continue
+				for r: Rect2 in arr:
+					var cx := clampf(out.x, r.position.x, r.end.x)
+					var cy := clampf(out.y, r.position.y, r.end.y)
+					var diff := out - Vector2(cx, cy)
+					var d2 := diff.length_squared()
+					if d2 < radius * radius:
+						if d2 > 0.0001:
+							var d := sqrt(d2)
+							out += (diff / d) * (radius - d)
+						else:
+							# Center is inside rect: push out via nearest edge.
+							var dl := out.x - r.position.x
+							var dr := r.end.x - out.x
+							var dt := out.y - r.position.y
+							var db := r.end.y - out.y
+							var m := minf(minf(dl, dr), minf(dt, db))
+							if m == dl:
+								out.x = r.position.x - radius
+							elif m == dr:
+								out.x = r.end.x + radius
+							elif m == dt:
+								out.y = r.position.y - radius
+							else:
+								out.y = r.end.y + radius
+	return out
+
+
 ## Spawn 2-3 sparse Y-sorted props per chunk (never on trails, well spaced)
 ## so maps have landmarks without cluttering combat.
 func _spawn_biome_props(c: Vector2i, base_x: int, base_y: int) -> void:
@@ -539,17 +1460,20 @@ func _spawn_biome_props(c: Vector2i, base_x: int, base_y: int) -> void:
 		return
 	var decs: Array = _chunk_decor.get(c, [])
 	var placed_pos: Array[Vector2] = []
-	var target_n := 2 + (randi() % 2)  # 2-3 props per 384x384 chunk
-	for _try in 18:
+	var target_n := (4 + (randi() % 3)) if (_biome in ["Grass", "Sand", "Snow", "Hell", "CrystalCaves"]) else (2 + (randi() % 2))
+	var min_sep := 54.0 if (_biome in ["Grass", "Sand", "Snow", "Hell", "CrystalCaves"]) else 88.0
+	for _try in 28:
 		if placed_pos.size() >= target_n:
 			break
 		var coords := Vector2i(base_x + randi_range(2, CHUNK - 3), base_y + randi_range(2, CHUNK - 3))
 		if _is_trail(coords):
 			continue
 		var pos := _decor_point(coords)
+		if is_blocked(pos, 18.0):
+			continue
 		var too_close := false
 		for p in placed_pos:
-			if p.distance_to(pos) < 88.0:
+			if p.distance_to(pos) < min_sep:
 				too_close = true
 				break
 		if too_close:
@@ -570,32 +1494,56 @@ func _spawn_biome_props(c: Vector2i, base_x: int, base_y: int) -> void:
 	_chunk_decor[c] = decs
 
 
-## Spawn 0-1 sparse breakable prop per chunk (70% chance) for coins/heals.
+## Spawn 0-1 sparse breakable prop per chunk (1-2 barrels in Grasslands) for coins/heals.
 func _spawn_chunk_breakable(c: Vector2i, base_x: int, base_y: int) -> void:
 	if decor_layer == null or main == null or not BIOME_BREAKABLE.has(_biome):
 		return
-	if randf() > 0.70:
+	var count := (1 + (randi() % 2)) if (_biome in ["Grass", "Dungeon", "Sand", "Snow", "Hell", "CrystalCaves"]) else (1 if randf() <= 0.70 else 0)
+	if count <= 0:
 		return
-	for _try in 8:
+	var arr: Array = _chunk_breakables.get(c, [])
+	var spawned := 0
+	for _try in 14:
+		if spawned >= count:
+			break
 		var coords := Vector2i(base_x + randi_range(3, CHUNK - 4), base_y + randi_range(3, CHUNK - 4))
 		if _is_trail(coords):
 			continue
 		var pos := _decor_point(coords)
-		# Keep spawn area near (0,0) clear on initial chunk.
-		if pos.length() < 90.0:
+		# Keep spawn area near (0,0) clear on initial chunk, and avoid ponds/fences/walls.
+		if pos.length() < 90.0 or is_blocked(pos, 14.0):
+			continue
+		# Avoid stacking breakables (barrels/crates/urns/crystals) right next to each other.
+		var too_close_b := false
+		for existing_b in main.breakables:
+			if existing_b != null and is_instance_valid(existing_b) and existing_b.global_position.distance_to(pos) < 84.0:
+				too_close_b = true
+				break
+		if too_close_b:
 			continue
 		var b: Node2D = BreakablePropScript.new()
 		decor_layer.add_child(b)
-		b.setup(main, str(BIOME_BREAKABLE[_biome]), pos)
+		var b_path := str(BIOME_BREAKABLE[_biome])
+		if _biome == "Dungeon":
+			b_path = str(DUNGEON_BREAKABLES[randi() % DUNGEON_BREAKABLES.size()])
+		elif _biome == "Snow":
+			b_path = str(SNOW_BREAKABLES[randi() % SNOW_BREAKABLES.size()])
+		elif _biome == "Hell":
+			b_path = str(HELL_BREAKABLES[randi() % HELL_BREAKABLES.size()])
+		elif _biome == "CrystalCaves":
+			b_path = str(CRYSTAL_BREAKABLES[randi() % CRYSTAL_BREAKABLES.size()])
+		b.setup(main, b_path, pos)
 		main.breakables.append(b)
-		var arr: Array = _chunk_breakables.get(c, [])
 		arr.append(b)
+		spawned += 1
+	if not arr.is_empty():
 		_chunk_breakables[c] = arr
-		break
 
 
 func _clear_chunk(c: Vector2i) -> void:
 	_filled.erase(c)
+	_chunk_colliders.erase(c)
+	_dungeon_room_centers.erase(c)
 	if _chunk_decor.has(c):
 		for n in _chunk_decor[c]:
 			if is_instance_valid(n):
@@ -632,6 +1580,8 @@ func _clear_all_decor() -> void:
 			if is_instance_valid(b):
 				b.queue_free()
 	_chunk_breakables.clear()
+	_chunk_colliders.clear()
+	_dungeon_room_centers.clear()
 
 
 # ---------------------------------------------------------------------------

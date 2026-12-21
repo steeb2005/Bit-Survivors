@@ -534,6 +534,16 @@ func _test_javelin() -> void:
 	w.refresh()
 	_check(w.stats.has("laser_dash"), "javelin evo: must grant laser_dash flag")
 	_check(float(w.stats["speed"]) >= 900.0, "javelin evo: must dash at laser speed (>=900, got %.1f)" % float(w.stats["speed"]))
+	var ej: Dictionary = w._javelins[0]
+	var esp: Sprite2D = ej["sprite"]
+	w._javelin_end_attack(ej)
+	_check(esp.texture == w._jav_tex_atk, "javelin evo: idle phase must use charged 2nd texture")
+	var evo_tgt := await _spawn_at("Toad", main.player.global_position + Vector2(60.0, 0.0))
+	w._javelin_start_attack(ej)
+	_check(esp.texture == w._jav_tex_evo_atk, "javelin evo: attack phase must use blazing 3rd lightning texture")
+	w._javelin_end_attack(ej)
+	if evo_tgt != null:
+		pass
 
 
 # ---------------------------------------------------------------------------

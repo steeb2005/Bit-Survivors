@@ -29,6 +29,11 @@ var _kb := Vector2.ZERO
 var _age := 0.0
 var _enraged := false
 var _enrage_at := 120.0
+var _enrage_vfx_t := -1.0
+var _enrage_ember_cd := 0.0
+var _enrage_draw_cd := 0.0
+var _enrage_embers: Array[Dictionary] = []
+var _enrage_rays: Array[Dictionary] = []
 var _slow_mult := 1.0
 var _slow_until := 0.0
 var _contact_cd := 0.0
@@ -77,6 +82,11 @@ func setup(p_main: Node, boss_id: String, pos: Vector2) -> void:
 	_state_t = 0.0
 	_age = 0.0
 	_enraged = G.endless and G.endless_loop >= 2
+	_enrage_vfx_t = -1.0
+	_enrage_ember_cd = 0.0
+	_enrage_draw_cd = 0.0
+	_enrage_embers.clear()
+	_enrage_rays.clear()
 	_slow_mult = 1.0
 	_slow_until = 0.0
 	_special_cd = 3.5
@@ -160,19 +170,15 @@ func _physics_process(delta: float) -> void:
 	if dying or main == null:
 		return
 	_age += delta
-	if not _enraged and _age > _enrage_at:
-		_enraged = true
-		speed *= 1.6
-		dmg *= 1.3
-		if main.hud != null:
-			main.hud.banner(L.f("banner.boss_enraged_fmt", [title]), UiText.COL_RED)
-		Sfx.play("boss_roar", -4.0)
+	if not _enraged and (_age > _enrage_at or hp <= max_hp * 0.40):
+		_trigger_enrage()
+	_tick_enrage_vfx(delta)
 	if main.is_frozen():
 		modulate = Color(0.72, 0.85, 1.25)
 		return
 	if G.run_time > _slow_until:
 		_slow_mult = 1.0
-		if not _invuln_mist and modulate != Color(1, 1, 1):
+		if not _invuln_mist and _enrage_vfx_t < 0.0 and modulate != Color(1, 1, 1):
 			modulate = Color(1, 1, 1)
 
 	var pl := G.player
@@ -225,6 +231,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	# Sustained enraged aura + dramatic 3-phase in-world Enrage VFX (replaces top banner).
+	_draw_enrage_vfx()
 	# Ground shadow while Slime King is airborne during its long leap-slam.
 	if _airborne or _leap_height > 0.5:
 		var h_frac := clampf(_leap_height / 78.0, 0.0, 1.0)
@@ -1492,3 +1500,161 @@ func _spawn_minion(enemy_id: String, pos: Vector2) -> void:
 	if main == null or main.enemies.size() >= DB.MAX_ENEMIES:
 		return
 	main.spawn_enemy(enemy_id, pos, false, 0.35, main.current_section_scale())
+
+
+# ---------------------------------------------------------------------------
+# Boss Enrage — Trigger + Unique 3-Phase In-World VFX (no top banner)
+# ---------------------------------------------------------------------------
+
+## Debug helper: force-enrage the boss (or replay the VFX if already enraged without double-stacking stats).
+func force_enrage() -> void:
+	if dying:
+		return
+	if not _enraged:
+		_trigger_enrage()
+	else:
+		_start_enrage_vfx()
+
+
+func _trigger_enrage() -> void:
+	_enraged = true
+	speed *= 1.6
+	dmg *= 1.3
+	_start_enrage_vfx()
+
+
+func _start_enrage_vfx() -> void:
+	_enrage_vfx_t = 0.0
+	_enrage_ember_cd = 0.0
+	_enrage_draw_cd = 0.0
+	_enrage_rays.clear()
+	var ray_count := 12
+	for i in ray_count:
+		var ang := (TAU * float(i) / float(ray_count)) + randf_range(-0.10, 0.10)
+		_enrage_rays.append({
+			"dir": Vector2.from_angle(ang),
+			"len": randf_range(20.0, 32.0),
+			"hot": (i % 2 == 0),
+		})
+	for i in 8:
+		var a := randf() * TAU
+		_enrage_embers.append({
+			"pos": Vector2.from_angle(a) * randf_range(4.0, 12.0),
+			"vel": Vector2(randf_range(-22.0, 22.0), randf_range(-48.0, -18.0)),
+			"t": 0.0,
+			"life": randf_range(0.40, 0.78),
+			"sz": 2.0,
+		})
+	Sfx.play("boss_roar", -2.0, 0.06)
+	queue_redraw()
+
+
+func _tick_enrage_vfx(delta: float) -> void:
+	if not _enraged and _enrage_vfx_t < 0.0:
+		return
+	if _enrage_vfx_t >= 0.0:
+		_enrage_vfx_t += delta
+		if sprite != null:
+			if _enrage_vfx_t < 0.12:
+				sprite.modulate = Color(2.4, 0.30, 0.30)
+				sprite.scale = Vector2(1.06, 0.92)
+			elif _enrage_vfx_t < 0.28:
+				sprite.modulate = Color(3.0, 3.0, 3.0)
+				var pop := lerpf(1.18, 1.04, (_enrage_vfx_t - 0.12) / 0.16)
+				sprite.scale = Vector2(pop, pop)
+			elif _enrage_vfx_t < 0.48:
+				var u := (_enrage_vfx_t - 0.28) / 0.20
+				sprite.modulate = Color(lerpf(2.2, 1.15, u), lerpf(0.35, 0.78, u), lerpf(0.35, 0.78, u))
+				sprite.scale = Vector2.ONE * lerpf(1.04, 1.0, u)
+			else:
+				sprite.scale = Vector2.ONE
+		if _enrage_vfx_t >= 0.56:
+			_enrage_vfx_t = -1.0
+			_enrage_rays.clear()
+			if sprite != null:
+				sprite.scale = Vector2.ONE
+	elif _enraged and sprite != null and not _invuln_mist:
+		var pulse := 0.5 + 0.5 * sin(_age * 7.5)
+		sprite.modulate = Color(1.0 + 0.22 * pulse, 0.80 - 0.08 * pulse, 0.80 - 0.08 * pulse)
+
+	if _enraged:
+		_enrage_ember_cd -= delta
+		if _enrage_ember_cd <= 0.0 and _enrage_embers.size() < 6:
+			_enrage_ember_cd = randf_range(0.18, 0.30)
+			_enrage_embers.append({
+				"pos": Vector2(randf_range(-10.0, 10.0), randf_range(-4.0, 6.0)),
+				"vel": Vector2(randf_range(-8.0, 8.0), randf_range(-24.0, -14.0)),
+				"t": 0.0,
+				"life": randf_range(0.40, 0.65),
+				"sz": 2.0,
+			})
+		for i in range(_enrage_embers.size() - 1, -1, -1):
+			var em: Dictionary = _enrage_embers[i]
+			em["t"] = float(em["t"]) + delta
+			em["pos"] = em["pos"] + em["vel"] * delta
+			if float(em["t"]) >= float(em["life"]):
+				_enrage_embers.remove_at(i)
+
+	if _enrage_vfx_t >= 0.0:
+		queue_redraw()
+	elif not _enrage_embers.is_empty():
+		_enrage_draw_cd -= delta
+		if _enrage_draw_cd <= 0.0:
+			_enrage_draw_cd = 0.033
+			queue_redraw()
+
+
+func _draw_enrage_vfx() -> void:
+	if not _enraged and _enrage_vfx_t < 0.0:
+		return
+
+	# Rising pixel ember sparks (snapped to 2px grid to match pixel-art style).
+	for em in _enrage_embers:
+		var lt := clampf(float(em["t"]) / maxf(0.01, float(em["life"])), 0.0, 1.0)
+		var a := (1.0 - lt) * 0.90
+		var p: Vector2 = em["pos"]
+		var px := roundf(p.x / 2.0) * 2.0
+		var py := roundf(p.y / 2.0) * 2.0
+		var sz := 2.0 if lt < 0.6 else 1.0
+		draw_rect(Rect2(px, py, sz, sz), Color(1.0, lerpf(0.75, 0.18, lt), 0.12, a))
+
+	if _enrage_vfx_t < 0.0:
+		return
+
+	var t := _enrage_vfx_t
+	var px_sz := 2.0
+
+	# Phase A (0.00 - 0.12s): Contracting pixelated crimson pressure ring.
+	if t < 0.12:
+		var p := t / 0.12
+		var r := lerpf(26.0, 14.0, p)
+		var steps := 16
+		var col := Color(1.0, 0.18, 0.18, 0.85)
+		for i in steps:
+			var pt := Vector2.from_angle(TAU * float(i) / float(steps)) * r
+			draw_rect(Rect2(roundf(pt.x / px_sz) * px_sz, roundf(pt.y / px_sz) * px_sz, px_sz, px_sz), col)
+
+	# Phase B (0.12 - 0.56s): Expanding pixelated crimson/orange spike ring.
+	if t >= 0.12 and t <= 0.56:
+		var p := (t - 0.12) / 0.44
+		var ease_out := 1.0 - pow(1.0 - p, 2.5)
+		var alpha := (1.0 - p)
+		var ring_r := lerpf(10.0, 38.0, ease_out)
+		var ring_col := Color(1.0, 0.24, 0.20, 0.90 * alpha)
+		var ring_steps := 20
+		for i in ring_steps:
+			var pt := Vector2.from_angle(TAU * float(i) / float(ring_steps)) * ring_r
+			draw_rect(Rect2(roundf(pt.x / px_sz) * px_sz, roundf(pt.y / px_sz) * px_sz, px_sz, px_sz), ring_col)
+		# Pixel-stepped radial spikes fanning outward from the ring
+		for ray in _enrage_rays:
+			var dir: Vector2 = ray["dir"]
+			var hot: bool = bool(ray["hot"])
+			var r0 := ring_r - 2.0
+			var spike_len := float(ray["len"]) * (0.55 + 0.45 * ease_out) * (1.0 - 0.45 * p)
+			var segs := maxi(2, int(spike_len / 3.0))
+			for s_i in segs:
+				var f := float(s_i) / float(segs)
+				var pt := dir * (r0 + spike_len * f)
+				var bsz := (3.0 if (f < 0.35 and p < 0.55) else 2.0)
+				var col := Color(1.0, lerpf(0.85, 0.24, f), lerpf(0.45, 0.12, f), 0.92 * alpha) if hot else Color(0.95, 0.14, 0.16, 0.85 * alpha)
+				draw_rect(Rect2(roundf(pt.x / px_sz) * px_sz, roundf(pt.y / px_sz) * px_sz, bsz, bsz), col)

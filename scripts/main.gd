@@ -375,7 +375,6 @@ func spawn_event_rush(id: String, count: int) -> void:
 
 
 func spawn_event_swarm(id: String, count: int) -> void:
-	hud.banner(L.t("banner.swarm"), UiText.COL_RED)
 	var scale := current_section_scale()
 	for i in count:
 		if enemies.size() >= DB.MAX_ENEMIES:
@@ -441,7 +440,6 @@ func spawn_event_flyby(id: String, count: int, banner_key: String) -> void:
 
 ## Two thick, tightly grouped walls of enemies closing in from opposite sides.
 func spawn_event_pincer(id: String, count_per_side: int) -> void:
-	hud.banner(L.t("banner.pincer"), UiText.COL_RED)
 	var horiz := randf() < 0.5
 	var dir := Vector2.RIGHT if horiz else Vector2.DOWN
 	var perp := dir.orthogonal()
@@ -922,7 +920,7 @@ func open_chest(pos: Vector2) -> void:
 			var kind := str(c.get("kind", ""))
 			if icon_path.is_empty():
 				if kind == "new_weapon" or kind == "weapon" or kind == "evo":
-					icon_path = DB.weapon_icon_path(str(c.get("id", "")))
+					icon_path = DB.weapon_icon_path(str(c.get("id", "")), kind == "evo")
 				elif kind == "new_passive" or kind == "passive":
 					icon_path = DB.passive_icon_path(str(c.get("id", "")))
 			if kind == "evo":
@@ -943,7 +941,7 @@ func open_chest(pos: Vector2) -> void:
 	var icon_path := ""
 	var kind := str(c.get("kind", ""))
 	if kind == "new_weapon" or kind == "weapon" or kind == "evo":
-		icon_path = DB.weapon_icon_path(str(c.get("id", "")))
+		icon_path = DB.weapon_icon_path(str(c.get("id", "")), kind == "evo")
 	elif kind == "new_passive" or kind == "passive":
 		icon_path = DB.passive_icon_path(str(c.get("id", "")))
 	hud.show_chest_reward(L.t("toast.chest") + " " + text, icon_path, kind == "evo")
