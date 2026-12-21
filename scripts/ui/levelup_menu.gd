@@ -99,7 +99,7 @@ func _make_card(c: Dictionary, index: int) -> PanelContainer:
 	var icon := TextureRect.new()
 	var icon_tex: Texture2D
 	if c["kind"] in ["weapon", "new_weapon", "evo"]:
-		icon_tex = SpriteLib.weapon_icon(c["id"])
+		icon_tex = SpriteLib.weapon_icon(c["id"], is_evo)
 	else:
 		icon_tex = SpriteLib.passive_icon(c["id"])
 	if icon_tex != null:
@@ -108,7 +108,7 @@ func _make_card(c: Dictionary, index: int) -> PanelContainer:
 	icon.custom_minimum_size = Vector2(64, 64)
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	if is_evo:
+	if is_evo and not DB.WEAPON_EVO_ICON_FILES.has(str(c["id"])):
 		icon.modulate = Color(1.4, 1.2, 0.55)
 	icon_wrap.add_child(icon)
 	v.add_child(UiText.label(G.choice_level_text(c), 17, UiText.COL_GOLD if is_evo else UiText.COL_XP, 3))

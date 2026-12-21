@@ -49,6 +49,7 @@ const PROJ_SHEETS := {
 	"fireball": [SPRITES_DIR + "/Effects/pvfx/fireball_flight.png", 72, 32, 6, 14.3],
 	"javelin": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin.png", 32, 32, 1, 1],
 	"javelin_attack": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin_Attack.png", 32, 32, 1, 1],
+	"javelin_evo_attack": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin_Evo_Attack.png", 32, 32, 1, 1],
 	"sandstorm": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Sandstorm.png", 24, 24, 4, 12],
 	"bone_hand": [SPRITES_DIR + "/Bosses/dungeon/Effect_Skeleton_Hand.png", 32, 32, 6, 10],
 	"fire_pillar": [SPRITES_DIR + "/Bosses/the_pyre/Effect_Fire_Pillar.png", 32, 64, 6, 9],
@@ -121,6 +122,9 @@ const WEAPON_ICON_FILES := {
 	"aura": ICON_DIR + "/Icon_Aura.png",
 	"fireball": ICON_DIR + "/Icon_Fireball.png",
 	"javelin": ICON_DIR + "/Icon_Javelin.png",
+}
+const WEAPON_EVO_ICON_FILES := {
+	"javelin": ICON_DIR + "/Icon_Javelin_Evo.png",
 }
 const PASSIVE_ICON_FILES := {
 	"might": ICON_DIR + "/Icon_Might.png",
@@ -1327,7 +1331,9 @@ static func passive_icon_index(id: String) -> int:
 
 
 ## Dedicated 16x16 PNG for a weapon id ("" when unknown).
-static func weapon_icon_path(id: String) -> String:
+static func weapon_icon_path(id: String, evolved := false) -> String:
+	if evolved and WEAPON_EVO_ICON_FILES.has(id):
+		return str(WEAPON_EVO_ICON_FILES[id])
 	return str(WEAPON_ICON_FILES.get(id, ""))
 
 

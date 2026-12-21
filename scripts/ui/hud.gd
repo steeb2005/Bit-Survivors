@@ -416,12 +416,13 @@ func refresh_loadout() -> void:
 	for id in G.weapons:
 		var slot := VBoxContainer.new()
 		var icon := TextureRect.new()
-		icon.texture = SpriteLib.weapon_icon(id)
+		var is_evo_w: bool = G.evolved.has(id)
+		icon.texture = SpriteLib.weapon_icon(id, is_evo_w)
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon.custom_minimum_size = Vector2(30, 30)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		if G.evolved.has(id):
+		if is_evo_w and not DB.WEAPON_EVO_ICON_FILES.has(id):
 			icon.modulate = Color(1.3, 1.15, 0.6)
 		# Hover (desktop) or tap (mobile/touch) -> tooltip with current stats.
 		icon.mouse_filter = Control.MOUSE_FILTER_STOP

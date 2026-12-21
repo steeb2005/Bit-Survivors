@@ -123,9 +123,9 @@ static func is_texture_cached(path: String) -> bool:
 	return _tex_cache.has(path)
 
 
-## Dedicated icon for a weapon id.
-static func weapon_icon(id: String) -> Texture2D:
-	return icon_texture(DB.weapon_icon_path(id))
+## Dedicated icon for a weapon id (optional evolved icon when available).
+static func weapon_icon(id: String, evolved := false) -> Texture2D:
+	return icon_texture(DB.weapon_icon_path(id, evolved))
 
 
 ## Dedicated icon for a passive id.

@@ -24,6 +24,7 @@ var _aura_pulse_t := 2.2
 var _javelins: Array = []
 var _jav_tex_idle: Texture2D = null
 var _jav_tex_atk: Texture2D = null
+var _jav_tex_evo_atk: Texture2D = null
 var _whip_back_pending := false
 var _whip_back_t := 0.0
 var _whip_back_side := -1
@@ -577,6 +578,10 @@ func _rebuild_javelins() -> void:
 		_jav_tex_idle = load(str(DB.PROJ_SHEETS["javelin"][0]))
 	if _jav_tex_atk == null:
 		_jav_tex_atk = load(str(DB.PROJ_SHEETS["javelin_attack"][0]))
+	if _jav_tex_evo_atk == null:
+		_jav_tex_evo_atk = load(str(DB.PROJ_SHEETS["javelin_evo_attack"][0]))
+	var is_laser: bool = is_evolved or stats.has("laser_dash")
+	var idle_tex: Texture2D = _jav_tex_atk if is_laser else _jav_tex_idle
 	var target_n := int(stats["count"])
 	var sc := float(stats["area"]) * float(G.stats.get("area", 1.0))
 	# Trim excess javelins if level was lowered (e.g. during tests).
@@ -590,7 +595,7 @@ func _rebuild_javelins() -> void:
 	while _javelins.size() < target_n:
 		var idx := _javelins.size()
 		var sp := Sprite2D.new()
-		sp.texture = _jav_tex_idle
+		sp.texture = idle_tex
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sp.top_level = true
 		sp.z_as_relative = false
@@ -611,11 +616,14 @@ func _rebuild_javelins() -> void:
 			"hit_ids": {},
 			"tween": null,
 		})
-	# Keep scale in sync for existing javelins.
+	# Keep scale & resting texture in sync for existing javelins.
 	for j in _javelins:
 		var sp: Sprite2D = j["sprite"]
 		if sp != null and is_instance_valid(sp):
 			sp.scale = Vector2.ONE * sc
+			if not bool(j["attacking"]):
+				sp.texture = idle_tex
+				sp.modulate = Color.WHITE
 
 
 func _javelin_reset_offset(idx: int) -> Vector2:
@@ -674,7 +682,7 @@ func _javelin_tick(delta: float) -> void:
 					_javelin_end_attack(j)
 		else:
 			# Idle / follow phase: hover around the player and wait for cooldown.
-			sp.modulate = Color(1.1, 1.35, 1.6, 1.0) if is_laser else Color.WHITE
+			sp.modulate = Color.WHITE
 			j["reset_t"] = float(j["reset_t"]) - delta
 			if float(j["reset_t"]) <= 0.0:
 				j["reset_t"] = 3.0
@@ -685,7 +693,7 @@ func _javelin_tick(delta: float) -> void:
 			if sp.global_position.distance_to(reset_pos) > 2.0:
 				sp.global_position += sp.global_position.direction_to(reset_pos) * ret_spd * delta
 			if dist_from_player > 1.0:
-				sp.rotation = sp.global_position.direction_to(player.global_position).angle() + deg_to_rad(135.0)
+				sp.rotation = sp.global_position.direction_to(player.global_position).angle() + deg_to_rad(45.0)
 			j["attack_t"] = float(j["attack_t"]) - delta
 			if float(j["attack_t"]) <= 0.0:
 				_javelin_start_attack(j)
@@ -708,7 +716,8 @@ func _javelin_start_attack(j: Dictionary) -> void:
 		targets.append(pick.global_position)
 	j["attacking"] = true
 	var sp: Sprite2D = j["sprite"]
-	sp.texture = _jav_tex_atk
+	var is_laser: bool = is_evolved or stats.has("laser_dash")
+	sp.texture = _jav_tex_evo_atk if is_laser else _jav_tex_atk
 	_javelin_begin_dash(j)
 
 
@@ -724,7 +733,7 @@ func _javelin_begin_dash(j: Dictionary) -> void:
 	j["angle"] = ang
 	if is_laser:
 		j["dash_t"] = clampf((sp.global_position.distance_to(tgt) + 120.0) / maxf(spd, 1.0), 0.14, 0.34)
-		sp.modulate = Color(1.35, 1.65, 2.0, 1.0)
+		sp.modulate = Color.WHITE
 		var area := float(stats["area"]) * float(G.stats.get("area", 1.0))
 		_javelin_spawn_laser(j, sp.global_position, area)
 	else:
@@ -735,7 +744,7 @@ func _javelin_begin_dash(j: Dictionary) -> void:
 	if prev_tw is Tween and prev_tw.is_valid():
 		prev_tw.kill()
 	var tw := create_tween()
-	var target_rot := ang.angle() + deg_to_rad(135.0)
+	var target_rot := ang.angle() + deg_to_rad(45.0)
 	var rot_dur := 0.04 if is_laser else 0.2
 	tw.tween_property(sp, "rotation", target_rot, rot_dur).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
 	j["tween"] = tw
@@ -748,8 +757,8 @@ func _javelin_end_attack(j: Dictionary) -> void:
 	var sp: Sprite2D = j["sprite"]
 	var is_laser: bool = is_evolved or stats.has("laser_dash")
 	if sp != null and is_instance_valid(sp):
-		sp.texture = _jav_tex_idle
-		sp.modulate = Color(1.1, 1.35, 1.6, 1.0) if is_laser else Color.WHITE
+		sp.texture = _jav_tex_atk if is_laser else _jav_tex_idle
+		sp.modulate = Color.WHITE
 	j["attack_t"] = float(stats["cooldown"]) * float(G.stats.get("cooldown", 1.0))
 
 
