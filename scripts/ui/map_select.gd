@@ -192,12 +192,12 @@ func _make_card(map_id: String, index: int) -> UiKit.PatchPanel:
 	gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(gem)
 	panel.set_meta("gem", gem)
-	# Preview thumbnail.
+	# Preview thumbnail (preserve 1:1 pixel aspect ratio inside the card width).
 	var thumb := TextureRect.new()
 	thumb.texture = load(str(map["preview"]))
 	thumb.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	thumb.custom_minimum_size = Vector2(104, 104)
-	thumb.stretch_mode = TextureRect.STRETCH_SCALE
+	thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(thumb)

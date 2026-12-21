@@ -177,6 +177,13 @@ func _build_quick_tab() -> ScrollContainer:
 		main.debug_spawn_next_map_boss()
 		_refresh_state()
 	)
+	_add_action_btn(fgrid, "Enrage Active Boss", func() -> void:
+		if main.active_boss != null and is_instance_valid(main.active_boss):
+			main.active_boss.force_enrage()
+			close_menu()
+		else:
+			_refresh_state()
+	)
 	_add_action_btn(fgrid, "Kill All Enemies", func() -> void:
 		main.debug_kill_all_enemies()
 		_refresh_state()
@@ -333,6 +340,12 @@ func _build_bosses_tab() -> ScrollContainer:
 	var pair := _make_scroll()
 	var sc: ScrollContainer = pair[0]
 	var v: VBoxContainer = pair[1]
+
+	_add_action_btn(v, "Enrage Active Boss (Replay VFX)", func() -> void:
+		if main.active_boss != null and is_instance_valid(main.active_boss):
+			main.active_boss.force_enrage()
+			close_menu()
+	)
 
 	var shown := {}
 	for map_id in DB.MAP_ORDER:

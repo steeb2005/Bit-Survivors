@@ -80,6 +80,8 @@ func _physics_process(delta: float) -> void:
 	if _invert_until > 0.0 and G.run_time < _invert_until:
 		input = -input
 	global_position += input * float(G.stats.get("speed", 108.0)) * _slow_mult * delta
+	if main != null and main.ground != null:
+		global_position = main.ground.resolve_circle_collision(global_position, 6.0)
 	if input.length_squared() > 0.001:
 		aim_dir = input.normalized()
 		if absf(input.x) > 0.01:

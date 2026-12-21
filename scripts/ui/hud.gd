@@ -25,6 +25,7 @@ var _elements_box: HBoxContainer
 var _boss_panel: VBoxContainer
 var _boss_name: Label
 var _boss_bar: UiKit.FillBar
+var _boss_hp_label: Label
 var _banner_root: Control
 var _banner_label: Label
 var _banner_tween: Tween
@@ -203,15 +204,21 @@ func _ready() -> void:
 	_boss_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_boss_panel.offset_left = -220
 	_boss_panel.offset_right = 220
-	_boss_panel.offset_top = -78
+	_boss_panel.offset_top = -88
 	_boss_panel.offset_bottom = -40
 	_boss_panel.visible = false
 	_boss_panel.add_theme_constant_override("separation", 5)
 	add_child(_boss_panel)
 	_boss_name = UiText.label(L.t("hud.boss"), 16, UiText.COL_RED, 3)
 	_boss_panel.add_child(_boss_name)
-	_boss_bar = UiKit.bar(0.0, 14.0, "ui_005", "ui_009")
+	_boss_bar = UiKit.bar(0.0, 24.0, "ui_005", "ui_009")
 	_boss_panel.add_child(_boss_bar)
+	_boss_hp_label = UiText.label("", 14, Color.WHITE, 3)
+	_boss_hp_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_boss_hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_hp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_boss_hp_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_bar.add_child(_boss_hp_label)
 
 	# --- Banner (center): dark ornament panel + big label ---
 	_banner_root = _make_note(32)
@@ -530,6 +537,8 @@ func show_boss(boss_title: String, hp: float, max_hp: float) -> void:
 
 func update_boss(hp: float, max_hp: float) -> void:
 	_boss_bar.ratio = clampf(hp / maxf(max_hp, 1.0), 0.0, 1.0)
+	if _boss_hp_label != null:
+		_boss_hp_label.text = "%d/%d" % [maxi(0, int(ceil(hp))), int(round(maxf(max_hp, 1.0)))]
 
 
 ## Current boss bar fill (0 = empty, 1 = full). Exposed for smoke tests.

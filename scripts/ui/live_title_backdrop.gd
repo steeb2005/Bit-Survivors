@@ -12,12 +12,36 @@ const VIEW_W := 460.0
 const VIEW_H := 260.0
 
 const BIOME_PROPS := {
-	"Grass": ["tree_oak.png", "bush.png", "lantern_post.png"],
-	"Dungeon": ["pillar.png", "brazier.png"],
-	"Snow": ["tree_pine.png", "ice_spire.png", "ice_crystal.png"],
-	"Sand": ["cactus.png", "ruin_obelisk.png", "sand_urn.png"],
-	"CrystalCaves": ["crystal_cache.png"],
-	"Hell": ["hell_pillar.png", "hell_pillar_broken.png", "ash_urn.png"],
+	"Grass": [
+		"grass_tree_oak.png", "grass_tree_round.png", "grass_tree_pine.png",
+		"grass_bush.png", "grass_berry_bush.png", "grass_stump.png",
+		"grass_fence_h.png", "grass_rock_moss.png", "barrel.png",
+	],
+	"Dungeon": [
+		"dungeon_pillar.png", "dungeon_pillar_chain.png", "dungeon_well.png",
+		"dungeon_brazier.png", "dungeon_barrel.png", "dungeon_crate.png",
+		"dungeon_altar.png", "dungeon_skeleton.png",
+	],
+	"Snow": [
+		"snow_pine_sm.png", "snow_pine_lg.png", "snow_igloo.png",
+		"snow_tent.png", "snow_campfire.png", "snow_snowman.png",
+		"ice_crystal.png", "snow_crate.png", "snow_fence_h.png",
+	],
+	"Sand": [
+		"sand_palm_tall.png", "sand_palm_short.png", "sand_cactus_lg.png",
+		"sand_cactus_bloom.png", "sand_pillar.png", "sand_altar.png",
+		"sand_tent.png", "sand_campfire.png", "sand_urn.png",
+	],
+	"CrystalCaves": [
+		"crystal_amethyst_lg.png", "crystal_aqua.png", "crystal_pillar_lit.png",
+		"crystal_fountain.png", "crystal_minecart.png", "crystal_shroom_lg.png",
+		"crystal_cache.png", "crystal_barrel.png", "crystal_brazier.png", "crystal_lantern.png",
+	],
+	"Hell": [
+		"hell_pillar_lit.png", "hell_pillar_broken.png", "hell_lava_geyser.png",
+		"hell_volcano_vent.png", "hell_brazier.png", "hell_barrel.png",
+		"hell_cauldron.png", "hell_tree_lg.png", "hell_demon_skull.png",
+	],
 }
 
 const BIOME_MOBS := {
@@ -195,7 +219,13 @@ func _apply_biome(bid: String) -> void:
 		var idx := i % prop_textures.size()
 		sp.texture = prop_textures[idx]
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		var is_light: bool = str(prop_files[idx]) in ["brazier.png", "lantern_post.png", "crystal_cache.png", "ice_crystal.png"]
+		var is_light: bool = str(prop_files[idx]) in [
+			"brazier.png", "lantern_post.png", "crystal_cache.png", "ice_crystal.png",
+			"dungeon_brazier.png", "dungeon_altar.png",
+			"snow_campfire.png", "sand_campfire.png",
+			"hell_brazier.png", "hell_pillar_lit.png", "hell_lava_geyser.png", "hell_cauldron.png",
+			"crystal_brazier.png", "crystal_lantern.png", "crystal_pillar_lit.png", "crystal_fountain.png",
+		]
 		var wx := _cam_pos.x + randf_range(0.0, VIEW_W)
 		var wy := _cam_pos.y + randf_range(18.0, VIEW_H - 18.0)
 		sp.modulate = Color(0.84, 0.86, 0.94) if not is_light else Color.WHITE

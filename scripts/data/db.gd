@@ -407,7 +407,7 @@ const BOSSES := {
 	"Sand_Golem": {"hp": 2800.0, "spd": 19.0, "dmg": 22.0, "xp": 100, "scale": 1.8, "r": 14.0, "title": "SAND GOLEM", "enrage": 110.0, "special": "seismic_slam"},
 	"Demon_Lord": {"hp": 9000.0, "spd": 29.0, "dmg": 34.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "DEMON LORD", "final": true, "enrage": 95.0, "special": "hellfire_cross"},
 	"Dread_Skull": {"hp": 9000.0, "spd": 30.0, "dmg": 34.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "DREAD SKULL", "final": true, "enrage": 95.0, "special": "skull_inferno"},
-	"Reaper": {"hp": 3200.0, "spd": 54.0, "dmg": 30.0, "xp": 120, "scale": 1.5, "r": 12.0, "title": "THE REAPER", "enrage": 75.0, "special": "blink_slash"},
+	"Reaper": {"hp": 950.0, "spd": 40.0, "dmg": 16.0, "xp": 65, "scale": 1.5, "r": 12.0, "title": "THE REAPER", "enrage": 115.0, "special": "blink_slash"},
 	"Vampire_Lord": {"hp": 4800.0, "spd": 33.5, "dmg": 26.0, "xp": 130, "scale": 1.8, "r": 14.0, "title": "VAMPIRE LORD", "enrage": 100.0, "special": "blood_nova"},
 	# Grass
 	"Sylvan_Hydra": {"hp": 8500.0, "spd": 32.0, "dmg": 32.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "SYLVAN HYDRA", "final": true, "enrage": 95.0, "special": "venom_volley"},
