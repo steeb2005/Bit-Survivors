@@ -117,7 +117,27 @@ func setup_zone(p_main: Node, pos: Vector2, p_r: float, p_dur: float, p_dmg: flo
 	color = p_col
 	slow_mult = p_slow_mult
 	slow_dur = p_slow_dur
-	z_index = 1
+	z_as_relative = false
+	z_index = -1
+	if p_col.g > 0.70 and p_col.r > 0.35 and p_col.b < 0.45:
+		var bub_frames := SpriteLib.strip_frames(
+			"acid_bubble_pool",
+			"res://assets/sprites/Weapons/Projectiles/Acid_Bubble_Pool.png",
+			8, 16, 6, 7.5, true
+		)
+		var count := clampi(int(round(p_r * 0.28)), 5, 10)
+		for i in count:
+			var a := float(i) * (TAU / float(count)) + randf_range(-0.32, 0.32)
+			var rr := p_r * sqrt(randf_range(0.08, 0.82))
+			var b := AnimatedSprite2D.new()
+			b.sprite_frames = bub_frames
+			b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			b.position = Vector2(cos(a) * rr, sin(a) * rr - 5.0)
+			b.scale = Vector2.ONE * randf_range(0.9, 1.3)
+			b.play("fx")
+			b.frame = i % 6
+			b.speed_scale = randf_range(0.75, 1.25)
+			add_child(b)
 	queue_redraw()
 
 

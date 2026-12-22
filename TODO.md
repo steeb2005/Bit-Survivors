@@ -227,36 +227,36 @@ Shared reusable archetypes: `dash`, `slam_ring`, `orb_fan`, `nova`, `lob_pool`, 
   - **Projectile:** None (melee charge hitbox).
 
 ### Frozen Wastes (`frozen_wastes`)
-- [ ] **`Elite_Frost_Warchief`** (`orb_fan` — *Frost Volley*): `0.65 s` wind-up → aimed 3-shard ice fan that briefly chills on hit (`4.8–5.8 s` cd).
+- [x] **`Elite_Frost_Warchief`** (`orb_fan` — *Frost Volley*): `0.56 s` wind-up → aimed 3-shard ice fan (`-18°/0°/+18°`, chills on hit, `4.8–5.8 s` cd).
   - **Attack sprite / VFX:** Weapon swung outward releasing a crisp cyan-white frost flash cone at the front.
   - **Projectile:** 3× pointed **jagged ice shards** (`#4ec8f0` body, `#e8fbff` leading tip, `#1c3148` outline) spinning slightly or oriented along velocity.
-- [ ] **`Elite_Glacier_Brute`** (`slam_ring` — *Ice Quake*): `0.8 s` ground circle telegraph → small cryo slam ring that chills nearby player (`5.5–6.5 s` cd).
+- [x] **`Elite_Glacier_Brute`** (`slam_ring` — *Ice Quake*): `0.72 s` overhead hammer wind-up → cryo hammer slam ring (`20→82 px`, chills player on hit, `5.5–6.5 s` cd).
   - **Attack sprite / VFX:** Overhead double-fist slam impact with spiky pale-blue ice cracks radiating outward across a small circular ring.
   - **Projectile:** None (expanding cryo ring).
 
 ### Scorched Sands (`scorched_sands`)
-- [ ] **`Elite_Anubis_Guard`** (`orb_fan` — *Cursed Bolts*): `0.7 s` staff glow → aimed 3-orb gold/violet spread (weaker `Pharaoh_Lich` echo; `5.0–6.0 s` cd).
+- [x] **`Elite_Anubis_Guard`** (`orb_fan` — *Cursed Bolts*): `0.56 s` khopesh swing wind-up → aimed 3-bolt gold/violet spread (`-18°/0°/+18°`, `5.0–6.0 s` cd).
   - **Attack sprite / VFX:** Jackal-guard raises bronze-and-violet staff; small golden sun-ring spark flashes at the staff tip.
   - **Projectile:** 3× **cursed gold/violet bolts** (`#a155e8` outer aura, `#ffcf5c` hot core, `#221830` outline) with tiny sand-spark tail pixels.
-- [ ] **`Elite_Scarab_Champion`** (`lob_pool` — *Venom Spit*): `0.75 s` landing-circle telegraph → 1 predicted lobbed glob leaving a small short-lived poison pool (weaker `Giant_Scorpion` echo; `5.5–6.5 s` cd).
+- [x] **`Elite_Scarab_Champion`** (`lob_pool` — *Venom Spit*): `0.56 s` wind-up → 1 arching acid-green venom glob bursting into a bubbling toxic puddle (`~34 px` radius, `2.8 s`, `5.5–6.5 s` cd).
   - **Attack sprite / VFX:** Mandibles open with a bubbling acid-green droplet pulsing at the mouth before launch.
   - **Projectile:** 1× arching **acid-green venom glob** (`#6bd12c` body, `#c8ff66` highlight) bursting into a small bubbling toxic puddle (`~36 px` radius, `2.5–3.0 s` duration).
 
 ### Crystal Caves (`crystal_caves`)
-- [ ] **`Elite_Geode_Shell`** (`slam_ring` — *Shell Slam*): `0.7 s` crouch telegraph → small 4-way purple shard burst + tight rock ring (weaker `Crystal_Titan` echo; `5.0–6.0 s` cd).
+- [x] **`Elite_Geode_Shell`** (`slam_ring` — *Shell Slam*): `0.62 s` crouch/jump telegraph → slams down firing a 4-way amethyst geode orb burst (`+`/`×`, `5.0–6.0 s` cd).
   - **Attack sprite / VFX:** Pulls slightly into shell as back crystals flare bright orchid/white, then slams down leaving a jagged purple-rock crack ring.
   - **Projectile:** 4× short-range **amethyst crystal shards** (`#b84dff` body, `#f2ccff` tip, `#221830` outline) fired diagonally/cardinally with the ring.
-- [ ] **`Elite_Prism_Sentinel`** (`orb_fan` — *Prism Shot*): `0.65 s` eye-charge flare → aimed 3-orb magenta/cyan spread (weaker `Crystal_Wyrm` echo; `4.5–5.5 s` cd).
+- [x] **`Elite_Prism_Sentinel`** (`beam` — *Prism Beam*): `0.65 s` eye-charge flare + thin sightline → straight refraction beam strip (`340 px`, white-cyan inner flash, `#66ffff` mid-beam, `#e066ff` jagged outer aura, `#221830` tips/sparks; `4.5–5.5 s` cd).
   - **Attack sprite / VFX:** Central cyan eye flashes bright white-cyan with a tiny diamond refraction cross just before firing.
-  - **Projectile:** 3× faceted **prism orbs** (`#e066ff` magenta rim, `#66ffff` cyan core, `#221830` outline) leaving 1–2 sparkle pixels.
+  - **Projectile:** Straight animated **refraction beam strip** (`Elite_Prism_Sentinel_Beam.png`, `384×16`, 6f `64×16`).
 
 ### The Pyre (`the_pyre`)
-- [ ] **`Elite_Brimstone_Behemoth`** (`chain_flail` — *Hellchain Spin*): `0.7 s` wind-up showing a faint dotted orbit ring at fixed radius (`~72 px`) → swings a burning iron chain ball around itself for `~2.5 s` (2–3 full revolutions), then pauses on cooldown (`5.5–6.5 s` cd).
+- [x] **`Elite_Brimstone_Behemoth`** (`chain_flail` — *Hellchain Spin*): `0.7 s` raised-arm wind-up (no orbit telegraph ring) → swings a `128 px` straight line of glowing fiery hollow ring chain links & spiked iron ball from its raised hand for `~2.5 s` (`5.5–6.5 s` cd).
   - **Attack sprite / VFX:** Twisting torso/arms swinging a taut line of dark-iron **pixel chain links** (`#3b3038` / `#5a4a52`) radiating from the body to the orbiting ball, with small ember sparks trailing behind the arc.
   - **Projectile:** Orbiting **spiked fiery iron ball** (`~14–16 px`, charred iron `#2a2026` core with glowing `#ff6a1a` / `#ffd24c` magma cracks and short flame licks), dealing contact damage during the spin.
-- [ ] **`Elite_Hellfire_Executioner`** (`dash` — *Blazing Charge*): `0.7 s` aimed line telegraph → fiery trail dash toward player (weaker `Cerberus` charge, no shockwave; `5.0–6.0 s` cd).
-  - **Attack sprite / VFX:** Executioner axe/cleaver dragged low throwing bright orange-yellow ember streaks and leaving a brief fading scorch trail behind the dash path.
-  - **Projectile:** None (melee charge hitbox + visual ember trail).
+- [x] **`Elite_Hellfire_Executioner`** (`slash` — *Hellfire Cleave*): `0.58 s` flaming crown/axe wind-up → launches a fiery crescent slash (`Elite_Hellfire_Executioner_Slash.png`, `256×32`) across the screen until off-screen with a lightweight inline ember trail (`4.5–5.5 s` cd).
+  - **Attack sprite / VFX:** Crown and axe ignite, sweeping wide fiery cleave arc across body into a low two-handed follow-through.
+  - **Projectile:** Animated **fiery crescent slash** (`32×32` 8f) leaving trailing orange-yellow scorch embers.
 
 ---
 

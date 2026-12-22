@@ -79,6 +79,7 @@ const FX_SHEETS := {
 	"syn_blight": [SPRITES_DIR + "/Effects/FX_Syn_Blight.png", 32, 32, 6, 14],
 	"syn_overload": [SPRITES_DIR + "/Effects/FX_Syn_Overload.png", 32, 32, 6, 14],
 	"stag_stomp_ring": [SPRITES_DIR + "/Effects/FX_Stag_Stomp_Ring.png", 48, 32, 8, 16],
+	"glacier_quake_ring": [SPRITES_DIR + "/Effects/FX_Glacier_Quake_Ring.png", 48, 32, 8, 15],
 }
 
 const PICKUP_SHEETS := {
@@ -387,7 +388,7 @@ const ELITES := {
 	"Dread_Knight": {"hp": 480.0, "spd": 27.0, "dmg": 24.0, "xp": 80, "scale": 1.75},
 	# Snow
 	"Frost_Warchief": {"hp": 220.0, "spd": 35.0, "dmg": 17.0, "xp": 60, "scale": 1.45},
-	"Glacier_Brute": {"hp": 500.0, "spd": 22.5, "dmg": 25.0, "xp": 85, "scale": 1.5},
+	"Glacier_Brute": {"hp": 500.0, "spd": 22.5, "dmg": 25.0, "xp": 85, "scale": 2.0},
 	# Sand
 	"Scarab_Champion": {"hp": 230.0, "spd": 30.5, "dmg": 16.0, "xp": 60, "scale": 1.45},
 	"Anubis_Guard": {"hp": 470.0, "spd": 29.0, "dmg": 24.0, "xp": 80, "scale": 1.5},
@@ -395,8 +396,8 @@ const ELITES := {
 	"Geode_Shell": {"hp": 240.0, "spd": 27.0, "dmg": 16.0, "xp": 65, "scale": 1.45},
 	"Prism_Sentinel": {"hp": 520.0, "spd": 24.0, "dmg": 25.0, "xp": 85, "scale": 1.5},
 	# Hell (Ember Grounds)
-	"Hellfire_Executioner": {"hp": 260.0, "spd": 38.0, "dmg": 18.0, "xp": 70, "scale": 1.75},
-	"Brimstone_Behemoth": {"hp": 550.0, "spd": 23.0, "dmg": 26.0, "xp": 90, "scale": 1.9},
+	"Hellfire_Executioner": {"hp": 260.0, "spd": 38.0, "dmg": 18.0, "xp": 70, "scale": 2.0},
+	"Brimstone_Behemoth": {"hp": 550.0, "spd": 23.0, "dmg": 26.0, "xp": 90, "scale": 2.3},
 }
 
 # ---------------------------------------------------------------------------
@@ -417,7 +418,7 @@ const BOSSES := {
 	"Frost_Wyrm": {"hp": 2900.0, "spd": 30.5, "dmg": 23.0, "xp": 110, "scale": 1.8, "r": 14.0, "title": "FROST WYRM", "enrage": 105.0, "special": "ice_breath"},
 	"Ice_Queen": {"hp": 8800.0, "spd": 32.0, "dmg": 33.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "ICE QUEEN", "final": true, "enrage": 95.0, "special": "glacial_barrage"},
 	# Sand
-	"Giant_Scorpion": {"hp": 950.0, "spd": 30.5, "dmg": 15.0, "xp": 65, "scale": 1.6, "r": 12.0, "title": "GIANT SCORPION", "enrage": 115.0, "special": "venom_lob"},
+	"Giant_Scorpion": {"hp": 950.0, "spd": 30.5, "dmg": 15.0, "xp": 65, "scale": 2.15, "r": 16.0, "title": "GIANT SCORPION", "enrage": 115.0, "special": "venom_lob"},
 	"Pharaoh_Lich": {"hp": 9000.0, "spd": 30.5, "dmg": 34.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "PHARAOH LICH", "final": true, "enrage": 95.0, "special": "tomb_curse"},
 	# CrystalCaves
 	"Crystal_Wyrm": {"hp": 1800.0, "spd": 33.5, "dmg": 19.0, "xp": 85, "scale": 1.7, "r": 13.0, "title": "CRYSTAL WYRM", "enrage": 110.0, "special": "prism_ricochet"},

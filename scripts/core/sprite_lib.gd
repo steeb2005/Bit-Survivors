@@ -173,6 +173,22 @@ static func enemy_frames(id: String) -> SpriteFrames:
 		anims = DB.ENEMY_ANIMS + [{"anim": "Attack", "frames": 6, "fps": 9, "loop": false}]
 	elif id == "Dread_Knight":
 		anims = DB.ENEMY_ANIMS + [{"anim": "Attack", "frames": 6, "fps": 10, "loop": false}]
+	elif id == "Frost_Warchief":
+		anims = DB.ENEMY_ANIMS + [{"anim": "Attack", "frames": 6, "fps": 10, "loop": false}]
+	elif id == "Glacier_Brute":
+		anims = DB.ENEMY_ANIMS + [{"anim": "Attack", "frames": 6, "fps": 9, "loop": false}]
+	elif id == "Anubis_Guard":
+		anims = DB.ENEMY_ANIMS + [{"anim": "Attack", "frames": 6, "fps": 10, "loop": false}]
+	elif id == "Scarab_Champion":
+		anims = DB.ENEMY_ANIMS + [{"anim": "Attack", "frames": 6, "fps": 9, "loop": false}]
+	elif id == "Geode_Shell":
+		anims = DB.ENEMY_ANIMS + [{"anim": "Attack", "frames": 6, "fps": 9, "loop": false}]
+	elif id == "Prism_Sentinel":
+		anims = DB.ENEMY_ANIMS + [{"anim": "Attack", "frames": 6, "fps": 9, "loop": false}]
+	elif id == "Brimstone_Behemoth":
+		anims = DB.ENEMY_ANIMS + [{"anim": "Attack", "frames": 6, "fps": 9, "loop": false}]
+	elif id == "Hellfire_Executioner":
+		anims = DB.ENEMY_ANIMS + [{"anim": "Attack", "frames": 6, "fps": 10, "loop": false}]
 	return character_frames("enemy_" + id, DB.enemy_sheet_path(id), DB.ENEMY_CELL, anims)
 
 

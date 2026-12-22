@@ -432,9 +432,7 @@ func spawn_flyby_flock(id: String, count: int, spd_mult := 2.25, life := 9.0) ->
 		e.make_flyby(fly_dir, spd_mult, life)
 
 
-func spawn_event_flyby(id: String, count: int, banner_key: String) -> void:
-	if not banner_key.is_empty():
-		hud.banner(L.t(banner_key), UiText.COL_RED)
+func spawn_event_flyby(id: String, count: int, _banner_key: String) -> void:
 	spawn_flyby_flock(id, count)
 
 
