@@ -152,28 +152,6 @@ Planned to give Bit Survivors a distinct mechanical identity beyond a standard S
 
 ### Phase 3: (Removed — Boss Soul / Relic Absorption scrapped; see new design direction)
 
-### Phase 4: Interactive Arena Mechanics (1 Live Mechanic per Map)
-- [ ] Add `ARENA_MECHANICS` config to `scripts/data/db.gd`.
-- [ ] Create `scripts/systems/arena_director.gd` and `scripts/entities/arena_object.gd`; add chunk fill/cull callbacks to `scripts/world/ground.gd`.
-- [ ] Add `env_vel` / `slip_vel` / `temp_might_mult` hooks to `scripts/entities/player.gd`, `scripts/entities/enemy.gd`, and `scripts/entities/projectile.gd`.
-- [ ] Add lightweight weather/darkness `CanvasLayer` shader overlay and active weather status chip to `scripts/ui/hud.gd`.
-- [ ] Implement all 5 map mechanics:
-  - [ ] **Grasslands (`Grass`):** Periodic **Wind Gusts** (pushes enemies & curves projectiles) + destructible **Beehives** (anger hornet swarm; drop Honey heal + speed boost & gold).
-  - [ ] **Sunken Dungeon (`Dungeon`):** **Creeping Darkness** + shadow surges; lightable **Torch Braziers** (push back darkness in 160 px radius + **+20% Might** aura for 25s).
-  - [ ] **Frozen Wastes (`Snow`):** Slippery **Ice Patches** (`slip_vel` inertia) + periodic **Blizzards** (builds Chill up to -30% speed); **Campfires** prevent/clear Chill and grant warmth regen.
-  - [ ] **Scorched Sands (`Sand`):** Shifting **Quicksand Pits** (inward pull + slow on player & enemies) + periodic **Sandstorms** (visibility haze + drift).
-  - [ ] **Crystal Caves (`CrystalCaves`):** **Resonant Crystals** that refract player (and on-screen boss) projectiles into 2–3 split beams + periodic **Harmonic Pulse** (+25% split beam damage).
-- [ ] Tests: extend `--enemytest` & `--smoketest` across all 5 maps verifying chunk spawn/cull, weather cycles, and object interactions.
-
-### Phase 5: In-Run Currency (Soul Shards / Essence)
-- [ ] Add `soul_shards` (resets to `0` each run, never banked into `total_gold`) + `shards_changed` signal to `scripts/autoload/game.gd` so meta-Gold stays pure and players never hesitate to spend mid-run.
-- [ ] Drop Soul Shards from Elites, Bosses, World Shrines, and special breakables/pickups (`scripts/entities/pickup.gd`, `scripts/main.gd`).
-- [ ] Add a compact Shard counter pill to `scripts/ui/hud.gd` (top-right, next to Gold/Kills) with hover/tap tooltip explaining it is run-only.
-- [ ] Add mid-run spending sinks tuned independently of meta-Gold / Greed ranks:
-  - [ ] Level-up / Forge / Shrine **rerolls & banish** using Shards.
-  - [ ] Optional **Mid-Run Merchant / Wandering Peddler** event selling weapon infusions, heals, Elemental Core swaps, or temporary buffs.
-- [ ] Add Shard test controls in `scripts/ui/cheat_menu.gd` (`[DEV] Debug`) and verify drop/spend/reset in `--smoketest` & `--uitest`.
-
 ### Cross-Cutting Polish & Dev Tools
 - [ ] Add Cheat Menu (`scripts/ui/cheat_menu.gd`) buttons for testing: Spawn Shrine, Grant Boss Soul, Trigger Map Weather, Infuse Weapon Mod.
 - [ ] Ensure mobile/touch compatibility: `MOUSE_FILTER_IGNORE` on overlays/chips, tap-to-toggle tooltips on Boss Souls, zero overlap with `TouchJoystick`.
@@ -215,15 +193,70 @@ Planned to give Bit Survivors a distinct mechanical identity beyond a standard S
 
 ### Priority 1 — Redo
 - [x] **`Boss_Wendigo.png`** (`frozen_wastes`) — Rebuilt via Codixel from reference in Glacial Frostbite snow-map palette (`384×192`, `48×48` 8×4): two-legged stalking walk, ground-crouch airborne pounce/slash, aligned hit flash, and frost-dissolve fallen-skull death.
-- [ ] **`Boss_Ice_Queen.png`** (`frozen_wastes`) — Replace flat symmetrical T-pose paper doll with a regal floating frost monarch, deeper icy palette, and expressive casting animation.
+- [x] **`Boss_Ice_Queen.png`** (`frozen_wastes`) — Replace flat symmetrical T-pose paper doll with a regal floating frost monarch, deeper icy palette, and expressive casting animation.
 - [x] **`Boss_Sand_Golem.png`** (`scorched_sands`) — Renamed from `Stone_Golem` and rebuilt via Codixel (`256×128`, native `32×32` 8×4 matching game texel density): 3/4 right-facing Scorched Sandstone colossus, striding walk, overhead double-fist ground smash, aligned hit flash, and crumble-to-sand-dune death.
-- [ ] **`Boss_Sylvan_Hydra.png`** (`grasslands`) — Separate stacked heads onto sinuous independent necks, replace flat brown disc base, and add fluid multi-head sway/attack.
-- [ ] **`Boss_Frost_Wyrm.png`** (`frozen_wastes`) — Replace rigid "J"-shaped caterpillar body with an undulating serpentine frost drake and stronger wing/breath motion.
+- [x] **`Boss_Sylvan_Hydra.png`** (`grasslands`) — Separate stacked heads onto sinuous independent necks, replace flat brown disc base, and add fluid multi-head sway/attack.
+- [x] **`Boss_Frost_Wyrm.png`** (`frozen_wastes`) — Replace rigid "J"-shaped caterpillar body with an undulating serpentine frost drake and stronger wing/breath motion.
 
 ### Priority 2 — Optional Polish
-- [ ] **`Boss_Pharaoh_Lich.png`** (`scorched_sands`) — Add livelier robe/staff motion in `Move`/`Attack` and fix the blocky/striped `Death` frames (F2–F3).
-- [ ] **`Boss_Demon_Lord.png`** (`the_pyre`) — Make silhouette less blocky and give `Move` vs `Attack` distinct, dramatic final-boss poses.
-- [ ] **`Boss_Giant_Scorpion.png`** (`scorched_sands`) — Loosen leg/pincer motion in `Move` and clean up the noisy `Death` scatter.
+- [x] **`Boss_Pharaoh_Lich.png`** (`scorched_sands`) — Add livelier robe/staff motion in `Move`/`Attack` and fix the blocky/striped `Death` frames (F2–F3).
+- [x] **`Boss_Demon_Lord.png`** (`the_pyre`) — Make silhouette less blocky and give `Move` vs `Attack` distinct, dramatic final-boss poses.
+- [x] **`Boss_Giant_Scorpion.png`** (`scorched_sands`) — Loosen leg/pincer motion in `Move` and clean up the noisy `Death` scatter.
+
+---
+
+## Elite Signature Attacks (Planned)
+Lightweight, telegraphed mini-attacks for all 12 elites driven by a single `ELITE_SPECIALS` table in `scripts/data/db.gd` + `_tick_elite_special(dt)` in `scripts/entities/enemy.gd` (only active when on-screen; staggered initial cooldown `1.5–4.0 s` so 4-elite waves never overlap on one frame; pause/slow during active boss fights).
+
+Shared reusable archetypes: `dash`, `slam_ring`, `orb_fan`, `nova`, `lob_pool`, `chain_flail`.
+
+### Grasslands (`grasslands`)
+- [x] **`Elite_Alpha_Goblin`** (`dash` — *Shank Lunge*): `0.6 s` aimed line telegraph → quick dagger lunge forward (`4.5–5.5 s` cd).
+  - **Attack sprite / VFX:** Low crouched dash pose with extended rusty dagger + brief white/yellow slash smear arc behind the blade.
+  - **Projectile:** None (melee lunge hitbox).
+- [x] **`Elite_Elder_Stag`** (`slam_ring` — *Antler Stomp*): `0.7 s` rear-up glow → small expanding green shockwave ring + brief knockback (`5.0–6.0 s` cd).
+  - **Attack sprite / VFX:** Front hooves raised, emerald glow flickering on antlers; expanding pixelated mossy-green ring with tiny leaf flecks on the ground.
+  - **Projectile:** None (expanding ground ring).
+
+### Sunken Dungeon (`dungeon`)
+- [x] **`Elite_Blood_Acolyte`** (`nova` — *Blood Pulse*): `0.55 s` cast glow → 6 crimson orbs spin outward (easing out to `~78 px`) and return back to the acolyte over `2.4 s` (`5.0–6.0 s` cd).
+  - **Attack sprite / VFX:** Arms raised / robe flaring with a dark crimson rune halo briefly beneath its feet.
+  - **Projectile:** 6× small glowing **crimson blood orbs** (`#d9264b` core, `#ff8099` center highlight, `#221830` outline) with faint trailing blood pixels.
+- [x] **`Elite_Dread_Knight`** (`dash` — *Dread Slash*): `0.48 s` swing wind-up → throws a purple crescent slash projectile a constant short range (`~115 px`, `0.66 s`, `4.5–5.5 s` cd).
+  - **Attack sprite / VFX:** Leaning forward behind a heavy dark-iron broadsword with a pale steel/violet horizontal cleave arc and stone-dust puff at feet.
+  - **Projectile:** None (melee charge hitbox).
+
+### Frozen Wastes (`frozen_wastes`)
+- [ ] **`Elite_Frost_Warchief`** (`orb_fan` — *Frost Volley*): `0.65 s` wind-up → aimed 3-shard ice fan that briefly chills on hit (`4.8–5.8 s` cd).
+  - **Attack sprite / VFX:** Weapon swung outward releasing a crisp cyan-white frost flash cone at the front.
+  - **Projectile:** 3× pointed **jagged ice shards** (`#4ec8f0` body, `#e8fbff` leading tip, `#1c3148` outline) spinning slightly or oriented along velocity.
+- [ ] **`Elite_Glacier_Brute`** (`slam_ring` — *Ice Quake*): `0.8 s` ground circle telegraph → small cryo slam ring that chills nearby player (`5.5–6.5 s` cd).
+  - **Attack sprite / VFX:** Overhead double-fist slam impact with spiky pale-blue ice cracks radiating outward across a small circular ring.
+  - **Projectile:** None (expanding cryo ring).
+
+### Scorched Sands (`scorched_sands`)
+- [ ] **`Elite_Anubis_Guard`** (`orb_fan` — *Cursed Bolts*): `0.7 s` staff glow → aimed 3-orb gold/violet spread (weaker `Pharaoh_Lich` echo; `5.0–6.0 s` cd).
+  - **Attack sprite / VFX:** Jackal-guard raises bronze-and-violet staff; small golden sun-ring spark flashes at the staff tip.
+  - **Projectile:** 3× **cursed gold/violet bolts** (`#a155e8` outer aura, `#ffcf5c` hot core, `#221830` outline) with tiny sand-spark tail pixels.
+- [ ] **`Elite_Scarab_Champion`** (`lob_pool` — *Venom Spit*): `0.75 s` landing-circle telegraph → 1 predicted lobbed glob leaving a small short-lived poison pool (weaker `Giant_Scorpion` echo; `5.5–6.5 s` cd).
+  - **Attack sprite / VFX:** Mandibles open with a bubbling acid-green droplet pulsing at the mouth before launch.
+  - **Projectile:** 1× arching **acid-green venom glob** (`#6bd12c` body, `#c8ff66` highlight) bursting into a small bubbling toxic puddle (`~36 px` radius, `2.5–3.0 s` duration).
+
+### Crystal Caves (`crystal_caves`)
+- [ ] **`Elite_Geode_Shell`** (`slam_ring` — *Shell Slam*): `0.7 s` crouch telegraph → small 4-way purple shard burst + tight rock ring (weaker `Crystal_Titan` echo; `5.0–6.0 s` cd).
+  - **Attack sprite / VFX:** Pulls slightly into shell as back crystals flare bright orchid/white, then slams down leaving a jagged purple-rock crack ring.
+  - **Projectile:** 4× short-range **amethyst crystal shards** (`#b84dff` body, `#f2ccff` tip, `#221830` outline) fired diagonally/cardinally with the ring.
+- [ ] **`Elite_Prism_Sentinel`** (`orb_fan` — *Prism Shot*): `0.65 s` eye-charge flare → aimed 3-orb magenta/cyan spread (weaker `Crystal_Wyrm` echo; `4.5–5.5 s` cd).
+  - **Attack sprite / VFX:** Central cyan eye flashes bright white-cyan with a tiny diamond refraction cross just before firing.
+  - **Projectile:** 3× faceted **prism orbs** (`#e066ff` magenta rim, `#66ffff` cyan core, `#221830` outline) leaving 1–2 sparkle pixels.
+
+### The Pyre (`the_pyre`)
+- [ ] **`Elite_Brimstone_Behemoth`** (`chain_flail` — *Hellchain Spin*): `0.7 s` wind-up showing a faint dotted orbit ring at fixed radius (`~72 px`) → swings a burning iron chain ball around itself for `~2.5 s` (2–3 full revolutions), then pauses on cooldown (`5.5–6.5 s` cd).
+  - **Attack sprite / VFX:** Twisting torso/arms swinging a taut line of dark-iron **pixel chain links** (`#3b3038` / `#5a4a52`) radiating from the body to the orbiting ball, with small ember sparks trailing behind the arc.
+  - **Projectile:** Orbiting **spiked fiery iron ball** (`~14–16 px`, charred iron `#2a2026` core with glowing `#ff6a1a` / `#ffd24c` magma cracks and short flame licks), dealing contact damage during the spin.
+- [ ] **`Elite_Hellfire_Executioner`** (`dash` — *Blazing Charge*): `0.7 s` aimed line telegraph → fiery trail dash toward player (weaker `Cerberus` charge, no shockwave; `5.0–6.0 s` cd).
+  - **Attack sprite / VFX:** Executioner axe/cleaver dragged low throwing bright orange-yellow ember streaks and leaving a brief fading scorch trail behind the dash path.
+  - **Projectile:** None (melee charge hitbox + visual ember trail).
 
 ---
 

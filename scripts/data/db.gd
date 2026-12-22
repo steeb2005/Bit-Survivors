@@ -78,6 +78,7 @@ const FX_SHEETS := {
 	"syn_singularity": [SPRITES_DIR + "/Effects/FX_Syn_Singularity.png", 32, 32, 6, 14],
 	"syn_blight": [SPRITES_DIR + "/Effects/FX_Syn_Blight.png", 32, 32, 6, 14],
 	"syn_overload": [SPRITES_DIR + "/Effects/FX_Syn_Overload.png", 32, 32, 6, 14],
+	"stag_stomp_ring": [SPRITES_DIR + "/Effects/FX_Stag_Stomp_Ring.png", 48, 32, 8, 16],
 }
 
 const PICKUP_SHEETS := {
@@ -380,7 +381,7 @@ const ENEMIES := {
 const ELITES := {
 	# Grass
 	"Alpha_Goblin": {"hp": 180.0, "spd": 45.0, "dmg": 15.0, "xp": 55, "scale": 1.45},
-	"Elder_Stag": {"hp": 420.0, "spd": 33.5, "dmg": 22.0, "xp": 75, "scale": 1.5},
+	"Elder_Stag": {"hp": 420.0, "spd": 33.5, "dmg": 22.0, "xp": 75, "scale": 2.05},
 	# Dungeon
 	"Blood_Acolyte": {"hp": 210.0, "spd": 37.0, "dmg": 16.0, "xp": 60, "scale": 1.45},
 	"Dread_Knight": {"hp": 480.0, "spd": 27.0, "dmg": 24.0, "xp": 80, "scale": 1.75},

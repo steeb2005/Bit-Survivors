@@ -40,6 +40,15 @@ const StatusSystemScript = preload("res://scripts/systems/status_system.gd")
 var _flyby_dir := Vector2.RIGHT
 var _flyby_life := 0.0
 
+# Lightweight elite signature attack state (used by elites with an "Attack" row).
+var _el_state := 0          # 0=idle, 1=telegraph, 2=dash, 3=recover
+var _el_t := 0.0
+var _el_cd := 0.0
+var _el_dir := Vector2.RIGHT
+var _el_hit_done := false
+static var _blood_orb_frames: SpriteFrames = null
+static var _dread_slash_frames: SpriteFrames = null
+
 # Elemental statuses (flat scalars, ticked at 4 Hz to stay within 300-enemy budget).
 var _burn_t := 0.0
 var _burn_dps := 0.0
@@ -123,6 +132,10 @@ func setup(p_main: Node, data: Dictionary, pos: Vector2, hp_mult: float, dmg_mul
 	_status_fx_kind = ""
 	_sep_vec = Vector2.ZERO
 	_sep_t = randf() * SEP_INTERVAL
+	_el_state = 0
+	_el_t = 0.0
+	_el_cd = randf_range(1.5, 3.2)
+	_el_hit_done = false
 	_base_scale = float(data.get("scale", 1.0)) * (1.45 if (is_elite and not dedicated_elite) else 1.0)
 	scale = Vector2.ONE * _base_scale
 	_base_alpha = float(data.get("alpha", 1.0))
@@ -339,12 +352,14 @@ func take_damage(amount: float, crit: bool, from_pos: Vector2, kb := 60.0) -> vo
 	if hp <= 0.0:
 		_die()
 		return
-	_hit_t = 0.14
-	sprite.play("Hit")
+	if _el_state == 0:
+		_hit_t = 0.14
+		sprite.play("Hit")
 
 
 func _die() -> void:
 	dying = true
+	_die_clear_elite_fx()
 	alive = false
 	if _status_fx != null:
 		_status_fx.visible = false
@@ -456,6 +471,7 @@ func _physics_process(delta: float) -> void:
 		var off_screen: bool = not main.is_in_camera_view(global_position, 28.0)
 		if off_screen and (_flyby_life <= 0.0 or (to_player.dot(_flyby_dir) < 0.0 and dist > 520.0)):
 			dying = true
+			_die_clear_elite_fx()
 			alive = false
 			main.release_enemy(self)
 			return
@@ -471,6 +487,16 @@ func _physics_process(delta: float) -> void:
 				sprite.play("Move")
 		sprite.flip_h = _flyby_dir.x < 0.0
 		return
+	# Elite signature attacks.
+	if elite:
+		if id == "Alpha_Goblin" and _tick_alpha_goblin_lunge(delta, pl, dir, dist, eff_slow, frenzy_mult):
+			return
+		elif id == "Elder_Stag" and _tick_elder_stag_stomp(delta, pl, dir, dist):
+			return
+		elif id == "Blood_Acolyte" and _tick_blood_acolyte_orbs(delta, pl, dir, dist):
+			return
+		elif id == "Dread_Knight" and _tick_dread_knight_slash(delta, pl, dir, dist):
+			return
 	# Separation from nearby enemies. The grid query is throttled (the
 	# steering vector is reused between refreshes) because it was the hot
 	# path of the whole game.
@@ -498,3 +524,298 @@ func _physics_process(delta: float) -> void:
 		if _hit_t <= 0.0 and sprite.animation == "Hit":
 			sprite.play("Move")
 	sprite.flip_h = dir.x < 0.0
+
+
+func _die_clear_elite_fx() -> void:
+	_el_state = 0
+
+
+func _spawn_blood_orb_spiral() -> void:
+	if _blood_orb_frames == null:
+		_blood_orb_frames = SpriteLib.strip_frames(
+			"blood_acolyte_orb",
+			"res://assets/sprites/Elites/dungeon/Elite_Blood_Acolyte_Orb.png",
+			12, 12, 4, 10.0, true
+		)
+	if main == null or main.fx_layer == null:
+		return
+	var base_ang := randf() * TAU
+	var ring := BloodOrbSpiral.new()
+	ring.global_position = global_position
+	ring.main_ref = main
+	ring.frames = _blood_orb_frames
+	ring.dmg = dmg * 0.90
+	ring.base_ang = base_ang
+	main.fx_layer.add_child(ring)
+
+
+func _tick_alpha_goblin_lunge(delta: float, pl: Node2D, dir: Vector2, dist: float, eff_slow: float, frenzy_mult: float) -> bool:
+	if _el_state == 0:
+		_el_cd -= delta
+		if _el_cd <= 0.0 and dist < 190.0 and main.is_in_camera_view(global_position, 12.0):
+			_el_state = 1
+			_el_t = 0.60
+			_el_dir = dir
+			_el_hit_done = false
+			sprite.flip_h = _el_dir.x < 0.0
+			sprite.play("Attack")
+			sprite.pause()
+			sprite.frame = 0
+			return true
+		return false
+	if _el_state == 1:
+		# Telegraph wind-up: hold frame 0->1 before lunging.
+		_el_t -= delta
+		if _el_t < 0.28:
+			sprite.frame = 1
+		if _el_t <= 0.0:
+			_el_state = 2
+			_el_t = 0.36
+			sprite.frame = 2
+		return true
+	if _el_state == 2:
+		# Active dash lunge: sweep frames 2->3->4.
+		_el_t -= delta
+		var p := 1.0 - clampf(_el_t / 0.36, 0.0, 1.0)
+		sprite.frame = 2 if p < 0.28 else (3 if p < 0.72 else 4)
+		var dash_spd := 230.0 * maxf(0.45, eff_slow) * frenzy_mult
+		global_position += (_el_dir * dash_spd + _kb * 0.25) * delta
+		_kb = _kb.move_toward(Vector2.ZERO, 680.0 * delta)
+		if not _el_hit_done and dist < radius + 11.0 and pl.invuln <= 0.0:
+			_el_hit_done = true
+			_contact_cd = 0.55
+			pl.take_damage(dmg * 1.25, global_position)
+		if _el_t <= 0.0:
+			_el_state = 3
+			_el_t = 0.22
+			sprite.frame = 5
+		return true
+	# State 3: brief recovery before resuming normal chase.
+	_el_t -= delta
+	if _el_t <= 0.0:
+		_el_state = 0
+		_el_cd = randf_range(4.5, 5.5)
+		sprite.play("Move")
+	return true
+
+
+func _tick_elder_stag_stomp(delta: float, pl: Node2D, dir: Vector2, dist: float) -> bool:
+	if _el_state == 0:
+		_el_cd -= delta
+		if _el_cd <= 0.0 and dist < 150.0 and main.is_in_camera_view(global_position, 12.0):
+			_el_state = 1
+			_el_t = 0.70
+			_el_hit_done = false
+			sprite.flip_h = dir.x < 0.0
+			sprite.play("Attack")
+			sprite.pause()
+			sprite.frame = 0
+			return true
+		return false
+	if _el_state == 1:
+		# Wind-up: rear up (frame 0) -> antlers glow emerald (frame 1).
+		_el_t -= delta
+		if _el_t < 0.34:
+			sprite.frame = 1
+		if _el_t <= 0.0:
+			_el_state = 2
+			_el_t = 0.50
+			sprite.frame = 2
+			Fx.spawn(main.fx_layer, global_position + Vector2(0, 12.0), "stag_stomp_ring", 3.5)
+		return true
+	if _el_state == 2:
+		# Stomp impact & expanding green shockwave (frames 2->3->4) matching FX_Stag_Stomp_Ring.
+		_el_t -= delta
+		var p := 1.0 - clampf(_el_t / 0.50, 0.0, 1.0)
+		sprite.frame = 2 if p < 0.22 else (3 if p < 0.62 else 4)
+		var ring_r := lerpf(20.0, 84.0, p)
+		if not _el_hit_done and p >= 0.20 and dist <= ring_r and pl.invuln <= 0.0:
+			_el_hit_done = true
+			_contact_cd = 0.65
+			pl.take_damage(dmg * 1.15, global_position)
+		if _el_t <= 0.0:
+			_el_state = 3
+			_el_t = 0.20
+			sprite.frame = 5
+		return true
+	# State 3: brief recovery before resuming chase.
+	_el_t -= delta
+	if _el_t <= 0.0:
+		_el_state = 0
+		_el_cd = randf_range(5.0, 6.0)
+		sprite.play("Move")
+	return true
+
+
+func _tick_blood_acolyte_orbs(delta: float, pl: Node2D, dir: Vector2, dist: float) -> bool:
+	if _el_state == 0:
+		_el_cd -= delta
+		if _el_cd <= 0.0 and dist < 210.0 and main.is_in_camera_view(global_position, 12.0):
+			_el_state = 1
+			_el_t = 0.55
+			sprite.flip_h = dir.x < 0.0
+			sprite.play("Attack")
+			sprite.pause()
+			sprite.frame = 0
+			return true
+		return false
+	if _el_state == 1:
+		# Wind-up: rune circle charges (frames 0->1->2).
+		_el_t -= delta
+		sprite.frame = 0 if _el_t > 0.36 else (1 if _el_t > 0.16 else 2)
+		if _el_t <= 0.0:
+			_el_state = 2
+			_el_t = 0.45
+			sprite.frame = 3
+			_spawn_blood_orb_spiral()
+		return true
+	if _el_state == 2:
+		# Release follow-through (frames 3->4); orbs now spiral off-screen independently.
+		_el_t -= delta
+		sprite.frame = 3 if _el_t > 0.22 else 4
+		if _el_t <= 0.0:
+			_el_state = 3
+			_el_t = 0.18
+			sprite.frame = 5
+		return true
+	# State 3: recovery back to Move.
+	_el_t -= delta
+	if _el_t <= 0.0:
+		_el_state = 0
+		_el_cd = randf_range(4.8, 5.8)
+		sprite.play("Move")
+	return true
+
+
+class BloodOrbSpiral extends Node2D:
+	var main_ref: Node = null
+	var frames: SpriteFrames = null
+	var dmg := 10.0
+	var base_ang := 0.0
+	var _t := 0.0
+	var _r := 8.0
+	var _ang := 0.0
+	var _orbs: Array[AnimatedSprite2D] = []
+
+	func _ready() -> void:
+		_ang = base_ang
+		z_index = 4
+		for i in 6:
+			var s := AnimatedSprite2D.new()
+			s.sprite_frames = frames
+			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			s.scale = Vector2.ONE * 0.62
+			s.play("fx")
+			s.frame = i % 4
+			add_child(s)
+			_orbs.append(s)
+
+	func _physics_process(delta: float) -> void:
+		_t += delta
+		# Ease-out launch speed: starts gentle near the acolyte, accelerates smoothly outward while spinning.
+		var radial_spd := lerpf(32.0, 148.0, clampf(_t / 0.85, 0.0, 1.0))
+		var spin_spd := lerpf(4.4, 2.2, clampf(_t / 1.4, 0.0, 1.0))
+		_r += radial_spd * delta
+		_ang += spin_spd * delta
+		var pl := G.player
+		var any_on_screen := false
+		for i in _orbs.size():
+			var a := _ang + float(i) * (TAU / 6.0)
+			var off := Vector2(cos(a), sin(a)) * _r
+			var wp := global_position + off
+			_orbs[i].position = off
+			if pl != null and pl.alive and pl.invuln <= 0.0 and wp.distance_to(pl.global_position) < 9.0:
+				pl.take_damage(dmg, wp)
+			if main_ref != null and main_ref.is_in_camera_view(wp, 36.0):
+				any_on_screen = true
+		if (_t > 0.6 and not any_on_screen) or _t > 6.0:
+			queue_free()
+
+
+func _spawn_dread_slash(dir: Vector2) -> void:
+	if _dread_slash_frames == null:
+		_dread_slash_frames = SpriteLib.strip_frames(
+			"dread_knight_slash",
+			"res://assets/sprites/Elites/dungeon/Elite_Dread_Knight_Slash.png",
+			32, 32, 8, 12.0, false
+		)
+	if main == null or main.fx_layer == null:
+		return
+	var sl := DreadSlashProjectile.new()
+	sl.global_position = global_position + dir * 14.0
+	sl.dir = dir.normalized()
+	sl.frames = _dread_slash_frames
+	sl.dmg = dmg * 1.15
+	main.fx_layer.add_child(sl)
+
+
+func _tick_dread_knight_slash(delta: float, pl: Node2D, dir: Vector2, dist: float) -> bool:
+	if _el_state == 0:
+		_el_cd -= delta
+		if _el_cd <= 0.0 and dist < 190.0 and main.is_in_camera_view(global_position, 12.0):
+			_el_state = 1
+			_el_t = 0.48
+			_el_dir = dir
+			sprite.flip_h = _el_dir.x < 0.0
+			sprite.play("Attack")
+			sprite.pause()
+			sprite.frame = 0
+			return true
+		return false
+	if _el_state == 1:
+		# Simplified wind-up: frames 0->1->2 before the swing release.
+		_el_t -= delta
+		sprite.frame = 0 if _el_t > 0.32 else (1 if _el_t > 0.14 else 2)
+		if _el_t <= 0.0:
+			_el_state = 2
+			_el_t = 0.24
+			sprite.frame = 3
+			_spawn_dread_slash(_el_dir)
+		return true
+	if _el_state == 2:
+		# Swing follow-through (frame 3->4).
+		_el_t -= delta
+		sprite.frame = 3 if _el_t > 0.10 else 4
+		if _el_t <= 0.0:
+			_el_state = 3
+			_el_t = 0.18
+			sprite.frame = 5
+		return true
+	# State 3: recovery back to Move.
+	_el_t -= delta
+	if _el_t <= 0.0:
+		_el_state = 0
+		_el_cd = randf_range(4.5, 5.5)
+		sprite.play("Move")
+	return true
+
+
+class DreadSlashProjectile extends Node2D:
+	var dir := Vector2.RIGHT
+	var frames: SpriteFrames = null
+	var dmg := 12.0
+	var _t := 0.0
+	var _hit := false
+	const DURATION := 0.66
+	const SPEED := 175.0 # Constant travel distance (~115 px), never crosses the whole screen.
+
+	func _ready() -> void:
+		z_index = 4
+		rotation = dir.angle()
+		var s := AnimatedSprite2D.new()
+		s.sprite_frames = frames
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		s.scale = Vector2.ONE * 1.15
+		s.play("fx")
+		add_child(s)
+
+	func _physics_process(delta: float) -> void:
+		_t += delta
+		global_position += dir * SPEED * delta
+		if not _hit and _t < DURATION * 0.85:
+			var pl := G.player
+			if pl != null and pl.alive and pl.invuln <= 0.0 and global_position.distance_to(pl.global_position) < 16.0:
+				_hit = true
+				pl.take_damage(dmg, global_position)
+		if _t >= DURATION:
+			queue_free()

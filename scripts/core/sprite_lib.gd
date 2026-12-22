@@ -164,7 +164,16 @@ static func hero_frames(id: String) -> SpriteFrames:
 
 
 static func enemy_frames(id: String) -> SpriteFrames:
-	return character_frames("enemy_" + id, DB.enemy_sheet_path(id), DB.ENEMY_CELL, DB.ENEMY_ANIMS)
+	var anims: Array = DB.ENEMY_ANIMS
+	if id == "Alpha_Goblin":
+		anims = DB.ENEMY_ANIMS + [{"anim": "Attack", "frames": 6, "fps": 10, "loop": false}]
+	elif id == "Elder_Stag":
+		anims = DB.ENEMY_ANIMS + [{"anim": "Attack", "frames": 6, "fps": 9, "loop": false}]
+	elif id == "Blood_Acolyte":
+		anims = DB.ENEMY_ANIMS + [{"anim": "Attack", "frames": 6, "fps": 9, "loop": false}]
+	elif id == "Dread_Knight":
+		anims = DB.ENEMY_ANIMS + [{"anim": "Attack", "frames": 6, "fps": 10, "loop": false}]
+	return character_frames("enemy_" + id, DB.enemy_sheet_path(id), DB.ENEMY_CELL, anims)
 
 
 static func boss_frames(id: String) -> SpriteFrames:
