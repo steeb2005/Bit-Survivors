@@ -112,7 +112,8 @@ func _physics_process(delta: float) -> void:
 			_t -= delta
 			if _t <= 0.0:
 				_fire()
-				_t = float(stats["cooldown"]) * float(G.stats.get("cooldown", 1.0))
+				var cd_mult := player.cooldown_mult() if player != null and player.has_method("cooldown_mult") else 1.0
+				_t = float(stats["cooldown"]) * float(G.stats.get("cooldown", 1.0)) * cd_mult
 
 
 # ---------------------------------------------------------------------------
@@ -289,7 +290,7 @@ func _fire_whip() -> void:
 	_whip_lash(int(sides[0]), false)
 	if sides.size() > 1:
 		_whip_back_pending = true
-		_whip_back_t = 0.16
+		_whip_back_t = 0.11
 		_whip_back_side = int(sides[1])
 
 
@@ -759,7 +760,8 @@ func _javelin_end_attack(j: Dictionary) -> void:
 	if sp != null and is_instance_valid(sp):
 		sp.texture = _jav_tex_atk if is_laser else _jav_tex_idle
 		sp.modulate = Color.WHITE
-	j["attack_t"] = float(stats["cooldown"]) * float(G.stats.get("cooldown", 1.0))
+	var cd_mult := player.cooldown_mult() if player != null and player.has_method("cooldown_mult") else 1.0
+	j["attack_t"] = float(stats["cooldown"]) * float(G.stats.get("cooldown", 1.0)) * cd_mult
 
 
 func _javelin_spawn_laser(j: Dictionary, origin: Vector2, area: float) -> void:

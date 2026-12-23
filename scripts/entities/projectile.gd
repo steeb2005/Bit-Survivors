@@ -22,6 +22,7 @@ var weapon: Node = null  # owning weapon (for lifesteal flags etc.)
 var weapon_id := ""      # owning weapon id for damage tracking
 var main: Node = null
 var sprite: AnimatedSprite2D
+var _bolt_trail: AnimatedSprite2D = null
 
 var _hits := {}          # instance_id -> time when re-hit is allowed
 var _hit_buf: Array = [] # reusable grid-query buffer (no per-frame garbage)
@@ -81,6 +82,23 @@ func setup_proj(p_main: Node, sheet_key: String, pos: Vector2) -> void:
 	else:
 		sprite.scale = Vector2.ONE
 		sprite.offset = Vector2.ZERO
+	if sheet_key == "bolt":
+		if _bolt_trail == null:
+			_bolt_trail = AnimatedSprite2D.new()
+			_bolt_trail.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			_bolt_trail.z_index = -1
+			add_child(_bolt_trail)
+		_bolt_trail.sprite_frames = SpriteLib.strip_frames(
+			"bolt_trail",
+			"res://assets/sprites/Weapons/Projectiles/Proj_Magic_Bolt_Trail.png",
+			16, 16, 4, 12.0, true
+		)
+		_bolt_trail.position = Vector2(-7.5, 0.0)
+		_bolt_trail.visible = true
+		_bolt_trail.play("fx")
+		_bolt_trail.frame = 0
+	elif _bolt_trail != null:
+		_bolt_trail.visible = false
 
 
 func _physics_process(delta: float) -> void:

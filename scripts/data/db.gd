@@ -42,7 +42,7 @@ const PROJ_SHEETS := {
 	"holy_flames": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Holy_Water_Flames.png", 16, 24, 6, 10],
 	"demon_flames": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Demon_Flames.png", 16, 24, 6, 10],
 	"lightning": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Lightning.png", 16, 32, 4, 10],
-	"whip": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Whip.png", 96, 32, 8, 28.0],
+	"whip": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Whip.png", 96, 32, 8, 44.0],
 	"orbit": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Orbit_Orb.png", 16, 16, 4, 10],
 	"bolt": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Magic_Bolt.png", 16, 16, 4, 10],
 	"aura": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Aura.png", 96, 96, 4, 8],
@@ -79,7 +79,7 @@ const FX_SHEETS := {
 	"syn_blight": [SPRITES_DIR + "/Effects/FX_Syn_Blight.png", 32, 32, 6, 14],
 	"syn_overload": [SPRITES_DIR + "/Effects/FX_Syn_Overload.png", 32, 32, 6, 14],
 	"stag_stomp_ring": [SPRITES_DIR + "/Effects/FX_Stag_Stomp_Ring.png", 48, 32, 8, 16],
-	"glacier_quake_ring": [SPRITES_DIR + "/Effects/FX_Glacier_Quake_Ring.png", 48, 32, 8, 15],
+	"glacier_quake_ring": [SPRITES_DIR + "/Effects/FX_Glacier_Quake_Ring.png", 128, 128, 8, 15],
 }
 
 const PICKUP_SHEETS := {

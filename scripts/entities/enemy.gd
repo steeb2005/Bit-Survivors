@@ -601,6 +601,7 @@ func _tick_alpha_goblin_lunge(delta: float, pl: Node2D, dir: Vector2, dist: floa
 			_el_state = 2
 			_el_t = 0.36
 			sprite.frame = 2
+			Sfx.play("elite_lunge", -6.0, 0.08)
 		return true
 	if _el_state == 2:
 		# Active dash lunge: sweep frames 2->3->4.
@@ -651,6 +652,7 @@ func _tick_elder_stag_stomp(delta: float, pl: Node2D, dir: Vector2, dist: float)
 			_el_t = 0.50
 			sprite.frame = 2
 			Fx.spawn(main.fx_layer, global_position + Vector2(0, 12.0), "stag_stomp_ring", 3.5)
+			Sfx.play("elite_stomp", -4.0, 0.08)
 		return true
 	if _el_state == 2:
 		# Stomp impact & expanding green shockwave (frames 2->3->4) matching FX_Stag_Stomp_Ring.
@@ -662,6 +664,8 @@ func _tick_elder_stag_stomp(delta: float, pl: Node2D, dir: Vector2, dist: float)
 			_el_hit_done = true
 			_contact_cd = 0.65
 			pl.take_damage(dmg * 1.15, global_position)
+			if pl.has_method("apply_root"):
+				pl.apply_root(0.65)
 		if _el_t <= 0.0:
 			_el_state = 3
 			_el_t = 0.20
@@ -697,6 +701,7 @@ func _tick_blood_acolyte_orbs(delta: float, pl: Node2D, dir: Vector2, dist: floa
 			_el_t = 0.45
 			sprite.frame = 3
 			_spawn_blood_orb_spiral()
+			Sfx.play("elite_blood_pulse", -5.0, 0.08)
 		return true
 	if _el_state == 2:
 		# Release follow-through (frames 3->4); orbs now spiral off-screen independently.
@@ -755,6 +760,8 @@ class BloodOrbSpiral extends Node2D:
 			_orbs[i].position = off
 			if pl != null and pl.alive and pl.invuln <= 0.0 and wp.distance_to(pl.global_position) < 9.0:
 				pl.take_damage(dmg, wp)
+				if pl.has_method("apply_bleed"):
+					pl.apply_bleed(3.0)
 			if main_ref != null and main_ref.is_in_camera_view(wp, 36.0):
 				any_on_screen = true
 		if (_t > 0.6 and not any_on_screen) or _t > 6.0:
@@ -800,6 +807,7 @@ func _tick_dread_knight_slash(delta: float, pl: Node2D, dir: Vector2, dist: floa
 			_el_t = 0.24
 			sprite.frame = 3
 			_spawn_dread_slash(_el_dir)
+			Sfx.play("elite_slash", -5.0, 0.08)
 		return true
 	if _el_state == 2:
 		# Swing follow-through (frame 3->4).
@@ -846,6 +854,8 @@ class DreadSlashProjectile extends Node2D:
 			if pl != null and pl.alive and pl.invuln <= 0.0 and global_position.distance_to(pl.global_position) < 16.0:
 				_hit = true
 				pl.take_damage(dmg, global_position)
+				if pl.has_method("apply_bleed"):
+					pl.apply_bleed(3.0)
 		if _t >= DURATION:
 			queue_free()
 
@@ -892,6 +902,7 @@ func _tick_frost_warchief_volley(delta: float, pl: Node2D, dir: Vector2, dist: f
 			_el_t = 0.24
 			sprite.frame = 3
 			_spawn_frost_volley(_el_dir)
+			Sfx.play("elite_ice_volley", -5.0, 0.08)
 		return true
 	if _el_state == 2:
 		# Cleave follow-through (frame 3->4).
@@ -916,20 +927,62 @@ class FrostShardProjectile extends Node2D:
 	var frames: SpriteFrames = null
 	var dmg := 10.0
 	var _t := 0.0
+	var _shattering := false
+	var _shatter_t := 0.0
+	var _spr: AnimatedSprite2D = null
+	var _chips: Array[ColorRect] = []
+	var _chip_vels: Array[Vector2] = []
 	const DURATION := 1.25
 	const SPEED := 165.0
+	const SHATTER_DUR := 0.24
 
 	func _ready() -> void:
 		z_index = 4
 		rotation = dir.angle()
-		var s := AnimatedSprite2D.new()
-		s.sprite_frames = frames
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		s.scale = Vector2.ONE * 1.1
-		s.play("fx")
-		add_child(s)
+		_spr = AnimatedSprite2D.new()
+		_spr.sprite_frames = frames
+		_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_spr.scale = Vector2.ONE * 1.1
+		_spr.play("fx")
+		add_child(_spr)
+
+	func _begin_shatter() -> void:
+		if _shattering:
+			return
+		_shattering = true
+		_shatter_t = 0.0
+		rotation = 0.0
+		_spr.visible = false
+		var cols := [
+			Color(0.95, 0.99, 1.0, 1.0),
+			Color(0.60, 0.90, 1.0, 1.0),
+			Color(0.31, 0.78, 0.94, 1.0),
+			Color(0.78, 0.95, 1.0, 1.0),
+			Color(0.18, 0.34, 0.50, 1.0),
+		]
+		for i in cols.size():
+			var r := ColorRect.new()
+			var sz := 3.0 if (i % 2 == 0) else 2.0
+			r.size = Vector2(sz + 1.0, sz)
+			r.position = -r.size * 0.5
+			r.color = cols[i]
+			r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(r)
+			_chips.append(r)
+			var a := float(i) * (TAU / float(cols.size())) + randf_range(-0.35, 0.35)
+			_chip_vels.append(Vector2.from_angle(a) * randf_range(48.0, 86.0) + dir * 24.0)
 
 	func _physics_process(delta: float) -> void:
+		if _shattering:
+			_shatter_t += delta
+			var fade := 1.0 - clampf(_shatter_t / SHATTER_DUR, 0.0, 1.0)
+			for i in _chips.size():
+				_chips[i].position += _chip_vels[i] * delta
+				_chip_vels[i].y += 140.0 * delta
+				_chips[i].modulate.a = fade
+			if _shatter_t >= SHATTER_DUR:
+				queue_free()
+			return
 		_t += delta
 		global_position += dir * SPEED * delta
 		var pl := G.player
@@ -937,16 +990,16 @@ class FrostShardProjectile extends Node2D:
 			pl.take_damage(dmg, global_position)
 			if pl.has_method("apply_slow"):
 				pl.apply_slow(0.72, 1.2)
-			queue_free()
+			_begin_shatter()
 			return
 		if _t >= DURATION:
-			queue_free()
+			_begin_shatter()
 
 
 func _tick_glacier_brute_quake(delta: float, pl: Node2D, dir: Vector2, dist: float) -> bool:
 	if _el_state == 0:
 		_el_cd -= delta
-		if _el_cd <= 0.0 and dist < 150.0 and main.is_in_camera_view(global_position, 12.0):
+		if _el_cd <= 0.0 and dist < 185.0 and main.is_in_camera_view(global_position, 12.0):
 			_el_state = 1
 			_el_t = 0.72
 			_el_hit_done = false
@@ -965,14 +1018,15 @@ func _tick_glacier_brute_quake(delta: float, pl: Node2D, dir: Vector2, dist: flo
 			_el_state = 2
 			_el_t = 0.52
 			sprite.frame = 2
-			Fx.spawn(main.fx_layer, global_position + Vector2(0, 12.0), "glacier_quake_ring", 3.3)
+			Fx.spawn(main.fx_layer, global_position + Vector2(0, 6.0), "glacier_quake_ring", 1.85)
+			Sfx.play("elite_ice_quake", -3.0, 0.06)
 		return true
 	if _el_state == 2:
 		# Hammer slam & expanding cryo shockwave (frames 2->3->4).
 		_el_t -= delta
 		var p := 1.0 - clampf(_el_t / 0.52, 0.0, 1.0)
 		sprite.frame = 2 if p < 0.24 else (3 if p < 0.64 else 4)
-		var ring_r := lerpf(20.0, 82.0, p)
+		var ring_r := lerpf(24.0, 112.0, p)
 		if not _el_hit_done and p >= 0.18 and dist <= ring_r and pl.invuln <= 0.0:
 			_el_hit_done = true
 			_contact_cd = 0.65
@@ -1035,6 +1089,7 @@ func _tick_anubis_guard_bolts(delta: float, pl: Node2D, dir: Vector2, dist: floa
 			_el_t = 0.24
 			sprite.frame = 3
 			_spawn_anubis_bolts(_el_dir)
+			Sfx.play("elite_bolt", -5.0, 0.08)
 		return true
 	if _el_state == 2:
 		# Swing release follow-through (frame 3->4).
@@ -1078,6 +1133,8 @@ class AnubisBoltProjectile extends Node2D:
 		var pl := G.player
 		if pl != null and pl.alive and pl.invuln <= 0.0 and global_position.distance_to(pl.global_position) < 9.5:
 			pl.take_damage(dmg, global_position)
+			if pl.has_method("apply_bleed"):
+				pl.apply_bleed(3.0)
 			queue_free()
 			return
 		if _t >= DURATION:
@@ -1130,6 +1187,7 @@ func _tick_scarab_champion_venom(delta: float, pl: Node2D, dir: Vector2, dist: f
 			_el_t = 0.26
 			sprite.frame = 2
 			_spawn_scarab_venom(pl.global_position)
+			Sfx.play("elite_venom", -5.0, 0.08)
 		return true
 	if _el_state == 2:
 		# Spit follow-through (frames 2->3->4).
@@ -1226,6 +1284,8 @@ class ScarabVenomLob extends Node2D:
 			if pl != null and pl.alive and pl.invuln <= 0.0 and global_position.distance_to(pl.global_position) < POOL_RADIUS:
 				_tick_cd = 0.55
 				pl.take_damage(dmg, global_position)
+				if pl.has_method("apply_poison"):
+					pl.apply_poison(2.5, 2.5)
 		if _t > POOL_DUR - 0.5:
 			var fade := clampf((POOL_DUR - _t) / 0.5, 0.0, 1.0)
 			for p in _plumes:
@@ -1288,9 +1348,12 @@ func _tick_geode_shell_slam(delta: float, pl: Node2D, dir: Vector2, dist: float)
 			sprite.frame = 3
 			sprite.modulate = Color(1.0, 1.0, 1.0)
 			_spawn_geode_burst()
+			Sfx.play("elite_stomp", -4.0, 0.14)
 			if dist <= 42.0 and pl.invuln <= 0.0:
 				_el_hit_done = true
 				pl.take_damage(dmg * 1.1, global_position)
+				if pl.has_method("apply_fragile"):
+					pl.apply_fragile(4.0)
 		return true
 	if _el_state == 2:
 		# Slam crack ring (frames 3->4).
@@ -1341,6 +1404,8 @@ class GeodeOrbProjectile extends Node2D:
 		var pl := G.player
 		if pl != null and pl.alive and pl.invuln <= 0.0 and global_position.distance_to(pl.global_position) < 10.0:
 			pl.take_damage(dmg, global_position)
+			if pl.has_method("apply_bleed"):
+				pl.apply_bleed(3.0)
 			queue_free()
 			return
 		var on_screen: bool = main_ref != null and main_ref.is_in_camera_view(global_position, 36.0)
@@ -1403,6 +1468,7 @@ func _tick_prism_sentinel_shot(delta: float, _pl: Node2D, dir: Vector2, dist: fl
 			_el_t = 0.42
 			sprite.frame = 3
 			sprite.modulate = Color(1.0, 1.0, 1.0)
+			Sfx.play("elite_prism_beam", -4.0, 0.06)
 		return true
 	if _el_state == 2:
 		# Active straight refraction beam (frames 3->4).
@@ -1490,6 +1556,8 @@ class PrismRefractionBeam extends Node2D:
 					if closest.distance_to(pl.global_position) <= HALF_WIDTH:
 						_hit_done = true
 						pl.take_damage(dmg, global_position)
+						if pl.has_method("apply_fragile"):
+							pl.apply_fragile(4.0)
 		queue_redraw()
 
 
@@ -1536,6 +1604,7 @@ func _tick_brimstone_behemoth_flail(delta: float, _pl: Node2D, dir: Vector2, dis
 			_el_state = 2
 			_el_t = 2.50
 			sprite.frame = 2
+			Sfx.play("elite_chain_flail", -4.0, 0.06)
 		return true
 	if _el_state == 2:
 		# Active Hellchain Spin (~2.5 s, twisting frames 2 <-> 3).
@@ -1655,6 +1724,8 @@ class BrimstoneChainFlail extends Node2D:
 				if closest.distance_to(pl.global_position) < hit_r:
 					_hit_cd = 0.45
 					pl.take_damage(dmg, seg_b)
+					if pl.has_method("apply_burn"):
+						pl.apply_burn(1.8, 3.5)
 		queue_redraw()
 
 
@@ -1707,6 +1778,7 @@ func _tick_hellfire_executioner_charge(delta: float, _pl: Node2D, dir: Vector2, 
 			_el_t = 0.30
 			sprite.frame = 3
 			_spawn_executioner_slash(_el_dir)
+			Sfx.play("elite_slash", -4.0, 0.06)
 		return true
 	if _el_state == 2:
 		# Sweeping cleave (3) -> low two-handed follow-through (4).
@@ -1732,9 +1804,14 @@ class HellfireSlashProjectile extends Node2D:
 	var frames: SpriteFrames = null
 	var dmg := 20.0
 	var _t := 0.0
+	var _trail_t := 0.08
+	var _trail_count := 0
 	var _hit_done := false
 	const MAX_LIFE := 6.0
 	const SPEED := 185.0
+	const TRAIL_INTERVAL := 0.18
+	const MAX_TRAIL := 6
+	const BossHazardScript = preload("res://scripts/entities/boss_hazard.gd")
 
 	func _ready() -> void:
 		z_index = 4
@@ -1746,14 +1823,32 @@ class HellfireSlashProjectile extends Node2D:
 		s.play("fx")
 		add_child(s)
 
+	func _drop_flame() -> void:
+		if main_ref == null or main_ref.fx_layer == null:
+			return
+		var z: Node2D = BossHazardScript.new()
+		main_ref.fx_layer.add_child(z)
+		z.setup_flame_zone(main_ref, global_position - dir * 8.0, 16.0, 1.8, dmg * 0.40, "demon_flames")
+		z.z_as_relative = false
+		z.z_index = -1
+
 	func _physics_process(delta: float) -> void:
 		_t += delta
 		global_position += dir * SPEED * delta
+		# Leave damaging burning patches along the flight path (matches Fireball Lv4 trail).
+		if _trail_count < MAX_TRAIL:
+			_trail_t -= delta
+			if _trail_t <= 0.0:
+				_trail_t = TRAIL_INTERVAL
+				_trail_count += 1
+				_drop_flame()
 		if not _hit_done:
 			var pl := G.player
 			if pl != null and pl.alive and pl.invuln <= 0.0 and global_position.distance_to(pl.global_position) < 20.0:
 				_hit_done = true
 				pl.take_damage(dmg, global_position)
+				if pl.has_method("apply_burn"):
+					pl.apply_burn(1.8, 3.5)
 		var on_screen: bool = main_ref != null and main_ref.is_in_camera_view(global_position, 48.0)
 		if (_t > 0.4 and not on_screen) or _t >= MAX_LIFE:
 			queue_free()

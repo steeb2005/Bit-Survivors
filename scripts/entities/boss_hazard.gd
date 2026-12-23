@@ -138,7 +138,34 @@ func setup_zone(p_main: Node, pos: Vector2, p_r: float, p_dur: float, p_dmg: flo
 			b.frame = i % 6
 			b.speed_scale = randf_range(0.75, 1.25)
 			add_child(b)
+	elif p_col.b > 0.72 and p_col.b > p_col.r + 0.18:
+		_attach_blizzard_pool_fx()
 	queue_redraw()
+
+
+func _attach_blizzard_pool_fx() -> void:
+	z_as_relative = false
+	z_index = -1
+	var bliz_frames := SpriteLib.strip_frames(
+		"blizzard_pool_fx",
+		"res://assets/sprites/Weapons/Projectiles/Blizzard_Pool.png",
+		48, 48, 8, 9.0, false
+	)
+	# Build looping vortex strip from active middle frames (2..5) after quick spawn.
+	var loop_sf := SpriteFrames.new()
+	if loop_sf.has_animation("default"):
+		loop_sf.remove_animation("default")
+	loop_sf.add_animation("fx")
+	loop_sf.set_animation_speed("fx", 8.0)
+	loop_sf.set_animation_loop("fx", true)
+	for fi in [2, 3, 4, 5]:
+		loop_sf.add_frame("fx", bliz_frames.get_frame_texture("fx", fi))
+	_sprite = AnimatedSprite2D.new()
+	_sprite.sprite_frames = loop_sf
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_sprite.scale = Vector2.ONE * maxf(1.0, (radius * 2.15) / 48.0)
+	_sprite.play("fx")
+	add_child(_sprite)
 
 
 func setup_flame_zone(p_main: Node, pos: Vector2, p_r: float, p_dur: float, p_dmg: float,
@@ -403,6 +430,8 @@ func _tick_telegraph(delta: float, pl: Player) -> void:
 		_age = 0.0
 		_tick_t = 0.55
 		_redraw_t = 0.0
+		if color.b > 0.72 and color.b > color.r + 0.18 and _sprite == null:
+			_attach_blizzard_pool_fx()
 		queue_redraw()
 	else:
 		queue_free()
@@ -511,12 +540,16 @@ func _tick_fire_pillar(delta: float, pl: Player) -> void:
 		if global_position.distance_to(pl.global_position) <= radius + 5.0 and pl.invuln <= 0.0:
 			_hit_player = true
 			pl.take_damage(damage, global_position)
+			if pl.has_method("apply_burn"):
+				pl.apply_burn(1.8, 3.5)
 		return
 	# Active roaring pillar burn window (~0.32s after eruption).
 	if not _hit_player and _age <= delay + 0.32:
 		if global_position.distance_to(pl.global_position) <= radius + 4.0 and pl.invuln <= 0.0:
 			_hit_player = true
 			pl.take_damage(damage, global_position)
+			if pl.has_method("apply_burn"):
+				pl.apply_burn(1.8, 3.5)
 	if _age >= lifetime:
 		if main != null and main.world != null:
 			var z = get_script().new()
@@ -553,6 +586,8 @@ func _tick_grasping_roots(delta: float, pl: Player) -> void:
 			_hit_player = true
 			pl.take_damage(damage, global_position)
 			pl.apply_slow(slow_mult, slow_dur)
+			if pl.has_method("apply_root"):
+				pl.apply_root(0.75)
 		return
 	# Active snare window while the roots are fully raised (~0.30s after eruption).
 	if not _hit_player and _age <= delay + 0.30:
@@ -560,6 +595,8 @@ func _tick_grasping_roots(delta: float, pl: Player) -> void:
 			_hit_player = true
 			pl.take_damage(damage, global_position)
 			pl.apply_slow(slow_mult, slow_dur)
+			if pl.has_method("apply_root"):
+				pl.apply_root(0.75)
 	if _age >= lifetime:
 		queue_free()
 

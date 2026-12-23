@@ -9,6 +9,7 @@ Source tracks (from "10 8 Bit Music Loops"):
   Track 3 -> crystal_caves.ogg   (CrystalCaves)
   Track 4 -> grasslands.ogg      (Grass)
   Track 5 -> scorched_sands.ogg  (Sand)
+  Track 6 -> the_pyre.ogg        (Hell)
 
 Run:  py -3.13 tools/import_music.py
       py -3.13 tools/import_music.py --source "D:/somewhere/10 8 Bit Music Loops"
@@ -33,6 +34,7 @@ TRACKS = {
     "crystal_caves": ("Track 3.wav", "CrystalCaves"),
     "grasslands": ("Track 4.wav", "Grass"),
     "scorched_sands": ("Track 5.wav", "Sand"),
+    "the_pyre": ("Track 6.wav", "Hell"),
 }
 
 

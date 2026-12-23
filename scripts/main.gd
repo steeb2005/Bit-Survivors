@@ -346,7 +346,6 @@ func current_section_scale() -> Dictionary:
 
 
 func spawn_event_ring(id: String, count: int) -> void:
-	hud.banner(L.f("banner.ring_fmt", [id.replace("_", " ").to_upper()]), UiText.COL_RED)
 	var scale := current_section_scale()
 	var r := maxf(300.0, view_half().length() + 40.0)
 	var ctr := view_center()
@@ -359,7 +358,6 @@ func spawn_event_ring(id: String, count: int) -> void:
 
 
 func spawn_event_rush(id: String, count: int) -> void:
-	hud.banner(L.t("banner.horde"), UiText.COL_RED)
 	var side := randi() % 4
 	var dir: Vector2 = [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN][side]
 	var perp := dir.orthogonal()
@@ -472,7 +470,6 @@ func is_blood_moon() -> bool:
 
 
 func spawn_event_elite_wave(count: int) -> void:
-	hud.banner(L.t("banner.elite_wave"), UiText.COL_RED)
 	var section: Dictionary = DB.section_for_minute(G.effective_run_minute(), G.current_map_id())
 	var dedicated: Array = section.get("dedicated_elites", [])
 	var pool: Array = DB.section_roster(section)

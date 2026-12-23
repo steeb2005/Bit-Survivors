@@ -230,7 +230,7 @@ Shared reusable archetypes: `dash`, `slam_ring`, `orb_fan`, `nova`, `lob_pool`, 
 - [x] **`Elite_Frost_Warchief`** (`orb_fan` — *Frost Volley*): `0.56 s` wind-up → aimed 3-shard ice fan (`-18°/0°/+18°`, chills on hit, `4.8–5.8 s` cd).
   - **Attack sprite / VFX:** Weapon swung outward releasing a crisp cyan-white frost flash cone at the front.
   - **Projectile:** 3× pointed **jagged ice shards** (`#4ec8f0` body, `#e8fbff` leading tip, `#1c3148` outline) spinning slightly or oriented along velocity.
-- [x] **`Elite_Glacier_Brute`** (`slam_ring` — *Ice Quake*): `0.72 s` overhead hammer wind-up → cryo hammer slam ring (`20→82 px`, chills player on hit, `5.5–6.5 s` cd).
+- [x] **`Elite_Glacier_Brute`** (`slam_ring` — *Ice Quake*): `0.72 s` overhead hammer wind-up → larger circular cryo wave ring (`24→120 px`, `FX_Glacier_Quake_Ring.png` `512×64` 8f, chills player on hit, `5.5–6.5 s` cd).
   - **Attack sprite / VFX:** Overhead double-fist slam impact with spiky pale-blue ice cracks radiating outward across a small circular ring.
   - **Projectile:** None (expanding cryo ring).
 
@@ -257,6 +257,66 @@ Shared reusable archetypes: `dash`, `slam_ring`, `orb_fan`, `nova`, `lob_pool`, 
 - [x] **`Elite_Hellfire_Executioner`** (`slash` — *Hellfire Cleave*): `0.58 s` flaming crown/axe wind-up → launches a fiery crescent slash (`Elite_Hellfire_Executioner_Slash.png`, `256×32`) across the screen until off-screen with a lightweight inline ember trail (`4.5–5.5 s` cd).
   - **Attack sprite / VFX:** Crown and axe ignite, sweeping wide fiery cleave arc across body into a low two-handed follow-through.
   - **Projectile:** Animated **fiery crescent slash** (`32×32` 8f) leaving trailing orange-yellow scorch embers.
+
+---
+
+## Player Status Effects / Debuffs (Implemented)
+Expand the player debuff system beyond the current 2 effects (`slow`, `invert` in `scripts/entities/player.gd`) with crisp **overhead `12×12` 4-frame pixel-art indicators** (now in `assets/sprites/Effects/Status/`).
+
+### Implementation Rundown
+- **State (`scripts/entities/player.gd`):** Flat scalar timers (`_slow_until`, `_invert_until`, `_poison_until`, `_burn_until`, `_bleed_until`, `_fragile_until`, `_root_until`, `_weak_until`) + staggered DoT tick accumulator (`0.5 s` interval) — zero extra per-effect nodes or allocations.
+- **Visuals:** Single reused child `AnimatedSprite2D` floating overhead (`position = Vector2(0, -18)`) showing the highest-priority active debuff icon (with optional subtle sprite `modulate` tint + `Walk` `speed_scale = 0.7` during Slow/Root + brief floating `SLOWED`/`INVERTED`/etc. pop via `DamageNumber` on initial apply).
+- **Rules / Fairness:** DoTs (`poison`, `burn`) are non-lethal (floor at `1 HP`); **no full Freeze/Stun** on the player (Root is a heavy slow `0.35×` max); `invulnerable_god` blocks all debuffs; re-applying refreshes duration without stacking infinitely.
+- **Sources:** Wired directly into existing elite attacks (`enemy.gd`), boss hazards (`boss_hazard.gd`), and weapon cooldown (`weapon.gd`).
+
+### Debuff Roster & Icons (`assets/sprites/Effects/Status/`)
+- [x] **Slow / Chill** — `0.70–0.72×` speed for `1.2–1.4 s` (`Frost_Warchief`, `Glacier_Brute`, Snow boss hazards). Icon: `assets/sprites/Effects/Status/status_slow_snowflake.png`.
+- [x] **Invert Controls** — reverses movement input (`Buer` / boss zones with `invert_dur`). Icon: `assets/sprites/Effects/Status/status_invert_arrows.png`.
+- [x] **Poison / Venom** — light DoT (`2.5 HP` / `0.5 s`, `2.5 s`, min `1 HP`). Sources: `Scarab_Champion` (and helper ready for `Sylvan_Hydra`, `Giant_Scorpion`). Icon: `assets/sprites/Effects/Status/status_poison_drop.png`.
+- [x] **Burn / Scorch** — short sharp DoT (`3.5 HP` / `0.5 s`, `1.8 s`, min `1 HP`). Sources: `Hellfire_Executioner`, `Brimstone_Behemoth`, `hell_pillar` hazards (helper ready for `Cerberus`, `Demon_Lord`, `Dread_Skull`). Icon: `assets/sprites/Effects/Status/status_burn_flame.png`.
+- [x] **Bleed / Cursed** — `+22%` damage taken & halved regen for `3 s`. Sources: `Blood_Acolyte`, `Dread_Knight`, `Anubis_Guard`. Icon: `assets/sprites/Effects/Status/status_bleed_cursed.png`.
+- [x] **Shatter / Fragile** — 1-charge debuff: next hit deals `+35%` bonus damage (clears on hit or after `4 s`). Sources: `Prism_Sentinel`, `Geode_Shell`. Icon: `assets/sprites/Effects/Status/status_fragile_crystal.png`.
+- [x] **Root / Snare (Soft)** — heavy slow (`0.35×` speed for `0.65–0.75 s`, never 0% stun). Sources: `Elder_Stag`, `grasping_roots` (`Treant`). Icon: `assets/sprites/Effects/Status/status_root_vines.png`.
+- [x] **Weakened** *(API + icon + `weapon.gd` cooldown hook wired)* — `+25%` weapon cooldown for `2.5 s`. Icon: `assets/sprites/Effects/Status/status_weakened_sword.png`.
+
+---
+
+## Weapon Evolution Icons & Projectiles (Planned)
+Give every evolved weapon a distinct icon (`WEAPON_EVO_ICON_FILES` in `scripts/data/db.gd`) and distinct projectile/VFX sheet (`WEAPON_SHEET` / evo branch in `scripts/weapons/weapon.gd`). `javelin` (`Valkyrie Lance`) already has both (`Icon_Javelin_Evo.png`, `Proj_Javelin_Evo_Attack.png`).
+
+- [ ] **Knife → Blade Storm** (`might`)
+  - *Icon:* Fanned trio of gleaming steel-blue/silver daggers with bright cyan-white wind streaks and a dark-gold hilted center blade.
+  - *Projectile:* Sleeker, slightly longer silver-cyan ghost-blade with sharp trailing speed lines so the rapid barrage feels like a relentless slicing wind.
+- [ ] **Axe → Reaper's Edge** (`luck`)
+  - *Icon:* Oversized curved crescent war-scythe/double-bearded axe head in darkened obsidian iron with a glowing spectral emerald-or-crimson edge.
+  - *Projectile:* Larger heavy spinning crescent war-axe with a glowing blade-arc motion smear as it fans outward in all directions.
+- [ ] **Lightning → Thunderstorm** (`cooldown`)
+  - *Icon:* Brooding dark-indigo storm cloud crackling with forked bright electric cyan & white-gold lightning bolts.
+  - *Projectile / VFX:* Thicker, jagged branching sky-bolt with a wider glowing ground-impact crater ring and brief secondary static forks on strike.
+- [ ] **Whip → Bloody Tear** (`armor`)
+  - *Icon:* Ornate coiled spiked whip soaked in vivid crimson with a glossy ruby tip and dark iron handle.
+  - *Projectile / VFX:* Deep crimson/magenta glowing lash arc with razor-sharp red motion smear and tiny blood-spark flecks flying off the tip on both sides.
+- [ ] **Holy Water → Blessed Font** (`max_hp`)
+  - *Icon:* Ornate golden chalice/reliquary overflowing with radiant white-gold and sky-blue consecrated water/flames.
+  - *Projectile / VFX:* Gleaming gold-trimmed flask that bursts into a wide consecrated **gold & sky-cyan** sacred flame pool (distinct from regular orange/blue flames) with rising holy sparkles.
+- [ ] **Boomerang → Twin Fangs** (`move_speed`)
+  - *Icon:* Pair of interlocking razor-curved silver/ivory & teal crescent fangs/glaives gleaming along the outer edge.
+  - *Projectile:* Larger, sharper spinning twin-crescent fang blade with a sweeping curved teal-white slipstream trail as it carves out and back.
+- [ ] **Sacred Orb → Guardian Angels** (`magnet`)
+  - *Icon:* Radiant winged golden halo/cherubic sigil framing a glowing pearl-white sacred core.
+  - *Projectile / VFX:* Faster orbiting golden-white winged sigil/halo orbs leaving soft golden shimmer trails (bright golden burst on Nova pulse).
+- [ ] **Magic Bolt → Arcane Torrent** (`growth`)
+  - *Icon:* Surging cluster of 3 overlapping sapphire-to-magenta arcane star-bolts with bright white cores and starry sparks.
+  - *Projectile:* Slightly brighter azure-to-violet arcane needle head with a longer electric-magenta vapor/sparkle trail so the high-fire-rate stream looks cohesive.
+- [ ] **Aura → Sanctuary** (`regen`)
+  - *Icon:* Ornate radiant golden cathedral rune ring/sunburst seal with a bright emerald-or-pearl healing cross/star in the center.
+  - *Projectile / VFX:* Detailed golden sacred geometric rune circle with pulsing hallowed light rays and soft floating golden motes around the rim.
+- [ ] **Fireball → Inferno** (`area`)
+  - *Icon:* Blazing solar-orange & white-hot meteor core crowned with roaring crimson flames and drifting ash embers.
+  - *Projectile / VFX:* Colossal multi-layered roaring meteor fireball (white-gold core → solar orange → crimson outline) shedding bright embers and leaving a wider, hotter scorched trail.
+- [x] **Javelin → Valkyrie Lance** (`move_speed`) *(already implemented)*
+  - *Icon:* `Icon_Javelin_Evo.png`
+  - *Projectile / VFX:* `Proj_Javelin_Evo_Attack.png`
 
 ---
 
