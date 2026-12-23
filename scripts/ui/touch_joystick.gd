@@ -2,7 +2,7 @@ class_name TouchJoystick
 extends Control
 ## Floating virtual thumbstick for mobile / touchscreen browsers.
 ## Appears wherever the player touches and drags during unpaused gameplay,
-## writing an analog movement vector to `main.player.touch_move`.
+## writing a normalized movement vector to `main.player.touch_move`.
 
 const MAX_RADIUS := 64.0
 const KNOB_RADIUS := 24.0
@@ -58,7 +58,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if dist <= DEADZONE:
 			output = Vector2.ZERO
 		else:
-			output = clamped / MAX_RADIUS
+			output = delta / dist
 		_sync_player()
 		queue_redraw()
 

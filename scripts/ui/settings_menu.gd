@@ -210,7 +210,7 @@ func _build_credits_modal() -> Control:
 	root.add_child(center)
 
 	var panel := UiKit.panel("frame_large", 2.0, 10)
-	panel.custom_minimum_size = Vector2(640, 440)
+	panel.custom_minimum_size = Vector2(640, 490)
 	center.add_child(panel)
 
 	var v := VBoxContainer.new()
@@ -233,6 +233,7 @@ func _build_credits_modal() -> Control:
 		["Crystal Caves", "pastellie", "Custom Asset License (© 2026 pastellie)"],
 		["Dark Ages UI v1.0", "Hypnobius", "Custom Asset License  ·  hypnobius.itch.io"],
 		["PVFX Foundry 1.2", "Pixel VFX Studio", "CC0 1.0 Universal"],
+		["Background Music (10 8 Bit Music Loops)", "SamPixelz", "Music Loops"],
 		["Survivors Starter Kit v1.0", "Sneznyj 3D", "Custom Asset License"],
 	]
 	for e in entries:

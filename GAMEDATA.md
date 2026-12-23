@@ -280,7 +280,7 @@ active camera bounds with a roar, banner and boss music crossfade.
 
 ## 8. Weapons & evolutions
 
-11 weapons, max **level 8**, max **6 slots**. All fire automatically.
+12 weapons, max **level 8**, max **6 slots**. All fire automatically.
 
 **Per-level scaling (every weapon):** damage **+18%/lvl**, cooldown **−5%/lvl**,
 area **+6%/lvl** (except **Aura**, which skips automatic per-level area scaling
@@ -303,11 +303,12 @@ the next level-up can offer the evolution (high weight). Evolving applies the
 | 4 | **Whip** | Melee slash beside you | 13 | 1.25 | area 1.0, kb 160 | L2 area ×1.2 · L4 **lashes in front, then cracks behind you** (flipped) · L5 area ×1.3 · L6 **2% lifesteal (capped 2.5 HP/swing)** · L7 area ×1.3 |
 | 5 | **Holy Water** | Burning ring around you | 8 / tick | 3.60 | area 1.0, pool 3.5s, tick 0.45s, kb 0 | L3 +1 count · L5 **+1 count, +1.2s duration** · L6 **slows foes inside to 82%** · L7 +1 count |
 | 6 | **Boomerang** | Out and back, re-hits | 13 | 1.65 | speed 390, pierce 99, life 3.3s, re-hit 0.50s | L3 +1 count · L5 +1 count · L6 **area ×1.3 + re-hit interval ×0.75** · L8 +1 count |
-| 7 | **Sacred Orb** | Permanent orbiting orbs | 11 / contact | — | 2 orbs, orbit r 56, spin 2.05, re-hit 0.60s | L2/L4/L6/L8 each +1 orb (→ 6 total) · L5 radius ×1.2 · L7 **orbs emit periodic nova pulses** |
+| 7 | **Aether Orb** | Permanent orbiting orbs | 11 / contact | — | 2 orbs, orbit r 56, spin 2.05, re-hit 0.60s | L2/L4/L6/L8 each +1 orb (→ 6 total) · L5 radius ×1.2 · L7 **orbs emit periodic nova pulses** |
 | 8 | **Magic Bolt** | Targets the nearest foe | 16 | 0.90 | 1 bolt, speed 250 (ease-in), pierce 2, life 2.2s | L2 +1 count · L4 +1 count · L5 **splits into shards on the first hit** · L6 +1 pierce · L8 +1 count |
-| 9 | **Aura** | Damaging field around you | 6.5 / tick | — | radius 38, tick 0.60s (no auto +6%/lvl area) | L2/L4/L8 area ×1.12 (max 3 size steps) · L3 **unleashes periodic holy bursts** (1.6× dmg every 2.2s) · L5 **slows foes inside to 70%** · L6 tick ×0.85 |
+| 9 | **Halo** | Damaging field around you | 6.5 / tick | — | radius 38, tick 0.60s (no auto +6%/lvl area) | L2/L4/L8 area ×1.12 (max 3 size steps) · L3 **unleashes periodic holy bursts** (1.6× dmg every 2.2s) · L5 **slows foes inside to 70%** · L6 tick ×0.85 |
 | 10 | **Fireball** | Piercing flame bolt | 32 | 2.15 | speed 325, pierce 2, life 1.85s, kb 110 | L3 +1 count · L4 **explodes on impact (60px)** · L5 +1 pierce · L6 area ×1.3 · L7 **leaves a burning orange-red trail behind it** |
 | 11 | **Javelin** | Hovers nearby, then dashes through foes | 18 | 4.00 | 1 dash, speed 230, kb 100 | L2 +1 dash · L3 +1 dash · L4 speed ×1.2 · L5 +1 javelin · L6 **emits a shockwave when changing targets** · L7 +1 dash · L8 dmg ×1.25 |
+| 12 | **Runestone** | Aims at foe, then ricochets randomly | 13 | 1.75 | 1 stone (0.72×), speed 340, 3 bounces, life 3.4s, kb 75, +8% dmg/bounce | L2 +1 bounce · L3 +1 count · L4 speed ×1.18, +1 bounce · L5 dmg ×1.25 · L6 **final bounce shockwave (48px)** · L7 +1 count · L8 +2 bounces, dmg ×1.2 |
 
 ### Evolutions (level 8 + linked passive rank 3+; prioritized in chests)
 
@@ -319,18 +320,19 @@ the next level-up can offer the evolution (high weight). Evolving applies the
 | Whip → **Bloody Tear** | Armor (Rk 3+) | dmg ×1.7, area ×1.3 | **Vivid crimson front-then-back lash, 3% lifesteal (capped 4 HP/swing)** |
 | Holy Water → **Blessed Font** | Max HP (Rk 3+) | dmg ×1.5, +3 count (7 pools), tick ×0.55, -1.5s duration | **Wide 205px circular ring of pools, slows enemies to 75%** |
 | Boomerang → **Twin Fangs** | Move Speed (Rk 3+) | dmg ×1.4, +3 count, speed ×1.45, life ×1.3 | **Over 2× outbound range** |
-| Sacred Orb → **Guardian Angels** | Magnet (Rk 3+) | +2 orbs, area ×1.05, spin ×1.4 | — |
+| Aether Orb → **Sacred Orb** | Magnet (Rk 3+) | +2 orbs, area ×1.05, spin ×1.4 | — |
 | Magic Bolt → **Arcane Torrent** | Growth (Rk 3+) | dmg ×1.05, cd ×0.17, +2 pierce, speed ×1.12 | **Continuous rapid overlapping stream at nearest foe** |
-| Aura → **Sanctuary** | Regen (Rk 3+) | area ×1.25, dmg ×1.4 | **Slows enemies to 45%** |
+| Halo → **Seraph's Seal** | Regen (Rk 3+) | area ×1.25, dmg ×1.4 | **Slows enemies to 45%** |
 | Fireball → **Inferno** | Area (Rk 3+) | dmg ×1.65, area ×1.75 (1.85× sprite), +3 pierce | **85 px explosion AoE + wider orange-red burning trail** |
-| Javelin → **Valkyrie Lance** | Move Speed (Rk 3+) | dmg ×1.15, +1 javelin, +1 dash, speed ×3.8, cd ×0.75 | **Laser-speed swept dashes with fading cyan/white beam trails** |
+| Javelin → **Valkyrie Lance** | Echo Ring (Rk 3+) | dmg ×1.15, +1 javelin, +1 dash, speed ×3.8, cd ×0.75 | **Laser-speed swept dashes with fading cyan/white beam trails** |
+| Runestone → **Prism Shatter** | Sun Dial (Rk 3+) | dmg ×1.45, +1 count, +4 bounces, speed ×1.25 | **Full-size seeking ricochets + overcharge burst + splits mini shards every 3rd hit** |
 
 ---
 
 ## 9. Passives
 
-10 passives, max **rank 5** each, max **6 slots**. Icons row 2 of
-`Icons_All_16px.png`.
+12 passives, max **rank 5** each, max **6 slots**. Base icons live in row 2 of
+`Icons_All_16px.png` (new passives use dedicated `Icon_*.png` files).
 
 | Passive | Effect per rank | At rank 5 |
 |---|---|---|
@@ -344,6 +346,8 @@ the next level-up can offer the evolution (high weight). Evolving applies the
 | **Area** | +10% attack area | +50% |
 | **Luck** | +3% crit chance, better drops & rerolls | +15% crit |
 | **Growth** | +8% XP gained | +40% |
+| **Sun Dial** | +15% effect & pool duration | +75% |
+| **Echo Ring** | +1 projectile/attack count at ranks 2 & 5 | +2 count |
 
 **Crit:** base 5% + 3% per Luck rank; crits roll from Luck-scaled chances and
 show bigger damage numbers.
@@ -490,30 +494,32 @@ All horizontal strips, 4 frames @ 10 fps (FX @ 12 fps), from
 
 | Sheet key | File | Cell | Used by |
 |---|---|---|---|
-| knife | `Proj_Knife.png` | 16×16 | Knife |
-| axe | `Proj_Axe.png` | 16×16 | Axe |
-| boomerang | `Proj_Boomerang.png` | 16×16 | Boomerang |
+| knife / knife_evo | `Proj_Knife.png` / `Proj_Knife_Evo.png` | 16×16 / 24×16 | Knife / Blade Storm |
+| axe / axe_evo | `Proj_Axe.png` / `Proj_Axe_Evo.png` | 16×16 / 20×20 | Axe / Reaper's Edge |
+| boomerang / boomerang_evo | `Proj_Boomerang.png` / `Proj_Boomerang_Evo.png` | 16×16 / 24×24 | Boomerang / Twin Fangs |
 | flask | `Proj_Holy_Water_Flask.png` | 16×16 | Holy Water (thrown flask) |
-| holy_flames | `Proj_Holy_Water_Flames.png` | 16×24 (6f) | Holy Water (ground pool) |
-| demon_flames | `Proj_Demon_Flames.png` | 16×24 (6f) | Fireball (burning trail) |
-| lightning | `Proj_Lightning.png` | 16×32 | Lightning strike |
-| whip | `Proj_Whip.png` | 96×32 (8f) | Whip slash |
-| orbit | `Proj_Orbit_Orb.png` | 16×16 | Sacred Orb |
-| bolt | `Proj_Magic_Bolt.png` | 16×16 | Magic Bolt |
-| aura | `Proj_Aura.png` | 96×96 | Aura field |
-| fireball | `Effects/pvfx/fireball_flight.png` | 72×32 (6f) | Fireball |
-| javelin / javelin_attack | `Proj_Javelin.png` / `Proj_Javelin_Attack.png` | 32×32 (1f) | Javelin (idle / attack phases) |
+| holy_flames / holy_flames_evo | `Proj_Holy_Water_Flames.png` / `Proj_Holy_Water_Flames_Evo.png` | 16×24 (6f) | Holy Water / Blessed Font |
+| demon_flames | `Proj_Demon_Flames.png` | 16×24 (6f) | Fireball / Inferno (burning trail) |
+| lightning / lightning_evo | `Proj_Lightning.png` / `Proj_Lightning_Evo.png` | 16×32 / 40×64 | Lightning / Thunderstorm |
+| whip / whip_evo | `Proj_Whip.png` / `Proj_Whip_Evo.png` | 96×32 (8f) | Whip / Bloody Tear |
+| orbit / orbit_evo | `Proj_Orbit_Base.png` / `Proj_Orbit_Orb.png` | 16×16 | Aether Orb / Sacred Orb |
+| bolt / bolt_evo | `Proj_Magic_Bolt.png` / `Proj_Magic_Bolt_Evo.png` | 16×16 | Magic Bolt / Arcane Torrent |
+| aura / aura_evo | `Proj_Aura_Base.png` / `Proj_Aura.png` | 96×96 | Halo / Seraph's Seal |
+| fireball / fireball_evo | `Effects/pvfx/fireball_flight.png` / `Proj_Fireball_Evo.png` | 72×32 (6f) / 44×32 (4f) | Fireball / Inferno |
+| runestone / runestone_evo | `Proj_Runestone.png` / `Proj_Runestone_Evo.png` | 16×16 / 24×24 | Runestone / Prism Shatter |
+| javelin / javelin_attack / javelin_evo_attack | `Proj_Javelin.png` / `Proj_Javelin_Attack.png` / `Proj_Javelin_Evo_Attack.png` | 32×32 (1f) | Javelin / Valkyrie Lance |
 | sandstorm | `Proj_Sandstorm.png` | 24×24 | Sand Golem sandstorm |
+
+Status icons (`assets/sprites/Effects/Status/`, 12×12 × 4f): `slow`, `invert`, `burn`, `fragile`, `poison`, `root`, `bleed`, `weak` (overhead priority `root > invert > fragile > bleed > burn > poison > weak > slow`).
 
 FX: `hit_spark` (16²), `poof` (16²), `explosion` (32²), `level_up` (32²),
 `heal` (16²), `sparkle` (16²). Character sheets are 16×16 cells for
 heroes/enemies, 32×32 for bosses, one animation per row
 (hero: Idle/Walk/Hit/Death · enemy: Move/Hit/Death · boss: Move/Attack/Hit/Death).
 
-Weapon/passive icons: `Icons_All_16px.png`, 10 columns — row 0 weapons
-(knife, axe, lightning, whip, holy_water, boomerang, orbit, bolt, aura,
-fireball), row 1 passives (might, armor, max_hp, regen, move_speed, magnet,
-cooldown, area, luck, growth).
+Weapon/passive icons: `Icons_All_16px.png` (base 10 weapons + 10 passives), plus
+dedicated `Icon_*.png` / `Icon_*_Evo.png` files for evolved weapons, `Runestone`,
+`Sun Dial`, and `Echo Ring`.
 
 ---
 
@@ -521,7 +527,7 @@ cooldown, area, luck, growth).
 
 | Input | Action |
 |---|---|
-| WASD / arrows / left stick / touch & drag | Move (floating `TouchJoystick` on touchscreens; ignores HUD buttons) |
+| WASD / arrows / left stick / touch & drag | Move (floating `TouchJoystick` on touchscreens; normalized full-speed vector past `6 px` deadzone, ignores HUD buttons) |
 | *nothing* | Weapons fire automatically |
 | `ESC` / `P` / HUD `||` | Pause menu |
 | `F4` / HUD `CHEAT` | Toggle in-run Cheat / Debug Menu |

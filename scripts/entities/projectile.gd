@@ -16,12 +16,20 @@ var explode_radius := 0.0
 var rehit := -1.0        # >= 0: can hit the same enemy again after this many seconds
 var homing_speed := 0.0
 var ricochet := false    # bounce off the arena edges instead of expiring
+var ricochet_bounces := 0
+var ricochet_overcharge := false
+var ricochet_split := false
+var ricochet_seek := false
+var _ricochet_hits := 0
 var lob_return := false  # lobbed weapon arcs back to the player after the apex
 var trail := false       # leaves burning ground behind as it travels
 var weapon: Node = null  # owning weapon (for lifesteal flags etc.)
 var weapon_id := ""      # owning weapon id for damage tracking
 var main: Node = null
 var sprite: AnimatedSprite2D
+var _bolt_trail: AnimatedSprite2D = null
+var _rico_trail: Line2D = null
+var _rico_max_pts := 9
 
 var _hits := {}          # instance_id -> time when re-hit is allowed
 var _hit_buf: Array = [] # reusable grid-query buffer (no per-frame garbage)
@@ -63,6 +71,11 @@ func setup_proj(p_main: Node, sheet_key: String, pos: Vector2) -> void:
 	# kept the previous weapon's behaviour (a knife's ricochet on a fireball,
 	# a stale `weapon` reading another weapon's stats, ...).
 	ricochet = false
+	ricochet_bounces = 0
+	ricochet_overcharge = false
+	ricochet_split = false
+	ricochet_seek = false
+	_ricochet_hits = 0
 	lob_return = false
 	trail = false
 	weapon = null
@@ -81,6 +94,62 @@ func setup_proj(p_main: Node, sheet_key: String, pos: Vector2) -> void:
 	else:
 		sprite.scale = Vector2.ONE
 		sprite.offset = Vector2.ZERO
+	if sheet_key == "bolt" or sheet_key == "bolt_evo":
+		if _bolt_trail == null:
+			_bolt_trail = AnimatedSprite2D.new()
+			_bolt_trail.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			_bolt_trail.z_index = -1
+			add_child(_bolt_trail)
+		if sheet_key == "bolt_evo":
+			_bolt_trail.sprite_frames = SpriteLib.strip_frames(
+				"bolt_trail_evo",
+				"res://assets/sprites/Weapons/Projectiles/Proj_Magic_Bolt_Trail_Evo.png",
+				20, 16, 4, 16.0, true
+			)
+			_bolt_trail.position = Vector2(-11.0, 0.0)
+		else:
+			_bolt_trail.sprite_frames = SpriteLib.strip_frames(
+				"bolt_trail",
+				"res://assets/sprites/Weapons/Projectiles/Proj_Magic_Bolt_Trail.png",
+				16, 16, 4, 12.0, true
+			)
+			_bolt_trail.position = Vector2(-7.5, 0.0)
+		_bolt_trail.visible = true
+		_bolt_trail.play("fx")
+		_bolt_trail.frame = 0
+	elif _bolt_trail != null:
+		_bolt_trail.visible = false
+	if sheet_key == "runestone" or sheet_key == "runestone_evo":
+		var is_evo_r := sheet_key == "runestone_evo"
+		if _rico_trail == null:
+			_rico_trail = Line2D.new()
+			_rico_trail.top_level = true
+			_rico_trail.z_index = 4
+			_rico_trail.joint_mode = Line2D.LINE_JOINT_SHARP
+			_rico_trail.begin_cap_mode = Line2D.LINE_CAP_ROUND
+			_rico_trail.end_cap_mode = Line2D.LINE_CAP_ROUND
+			var wc := Curve.new()
+			wc.add_point(Vector2(0.0, 0.1))
+			wc.add_point(Vector2(1.0, 1.0))
+			_rico_trail.width_curve = wc
+			add_child(_rico_trail)
+		_rico_max_pts = 14 if is_evo_r else 7
+		_rico_trail.width = 7.5 if is_evo_r else 3.0
+		var grad := Gradient.new()
+		if is_evo_r:
+			grad.set_color(0, Color(0.40, 0.96, 1.0, 0.0))
+			grad.add_point(0.55, Color(0.95, 0.36, 0.94, 0.65))
+			grad.set_color(grad.get_point_count() - 1, Color(0.75, 1.0, 1.0, 0.95))
+		else:
+			grad.set_color(0, Color(0.28, 0.58, 0.72, 0.0))
+			grad.set_color(1, Color(0.45, 0.96, 1.0, 0.85))
+		_rico_trail.gradient = grad
+		_rico_trail.clear_points()
+		_rico_trail.add_point(global_position)
+		_rico_trail.visible = true
+	elif _rico_trail != null:
+		_rico_trail.visible = false
+		_rico_trail.clear_points()
 
 
 func _physics_process(delta: float) -> void:
@@ -111,6 +180,13 @@ func _physics_process(delta: float) -> void:
 				if _trail_t <= 0.0:
 					_trail_t = 0.18
 					_drop_trail()
+		"ricochet":
+			position += vel * delta
+			_bounce_edges()
+			if _rico_trail != null:
+				_rico_trail.add_point(global_position)
+				while _rico_trail.get_point_count() > _rico_max_pts:
+					_rico_trail.remove_point(0)
 		"lob":
 			vel.y += gravity * delta
 			position += vel * delta
@@ -203,6 +279,7 @@ func _check_hits() -> void:
 		"lob": radius = 9.0
 		"boomerang": radius = 10.0
 		"homing": radius = 7.0
+		"ricochet": radius = 9.0 * scale.x
 		_: radius = 6.0
 	var found: Array = _hit_buf
 	found.clear()
@@ -221,6 +298,21 @@ func _check_hits() -> void:
 		_hits[eid] = now + rehit if rehit >= 0.0 else 1e9
 		Combat.hit(main, e, damage, global_position, knockback, 2.0, weapon_id)
 		Sfx.play("hit", -14.0, 0.15)
+		if behavior == "ricochet":
+			_ricochet_hits += 1
+			if ricochet_bounces > 0:
+				ricochet_bounces -= 1
+				damage *= 1.08
+				if ricochet_split and (_ricochet_hits % 3 == 0):
+					_spawn_prism_shard(e.global_position, eid)
+				_redirect_ricochet(e.global_position, eid)
+				return
+			if ricochet_overcharge:
+				explode_radius = 48.0
+				_explode()
+				return
+			_expire()
+			return
 		if behavior == "homing" and weapon != null and is_instance_valid(weapon) \
 				and int(weapon.stats.get("split", 0)) > 0:
 			_split_shards(e.global_position)
@@ -232,6 +324,53 @@ func _check_hits() -> void:
 			if _pierce_left <= 0:
 				_expire()
 				return
+
+
+## Runestone / Prism Shatter: evolved shards seek nearest un-hit enemy within
+## range; base Runestones bounce off in a random direction after hitting.
+func _redirect_ricochet(from_pos: Vector2, skip_eid: int) -> void:
+	var spd := maxf(220.0, vel.length())
+	if ricochet_seek:
+		_near_buf.clear()
+		main.grid.query_circle(from_pos, 260.0, _near_buf)
+		var best: Node2D = null
+		var best_d2 := INF
+		for c in _near_buf:
+			if c == null or not is_instance_valid(c) or not c.alive:
+				continue
+			var cid: int = c.get_instance_id()
+			if cid == skip_eid or _hits.has(cid):
+				continue
+			var d2 := from_pos.distance_squared_to(c.global_position)
+			if d2 < best_d2:
+				best_d2 = d2
+				best = c
+		if best != null:
+			vel = (best.global_position - from_pos).normalized() * spd
+			return
+	vel = Vector2.from_angle(randf() * TAU) * spd
+
+
+## Prism Shatter evo: spawns a small mini bouncing shard that cannot split again.
+func _spawn_prism_shard(from_pos: Vector2, skip_eid: int) -> void:
+	var dir := vel.normalized().rotated(randf_range(0.6, 1.3) * (1.0 if randi() % 2 == 0 else -1.0))
+	var s: Projectile = main.acquire_proj()
+	main.projectiles.add_child(s)
+	s.setup_proj(main, "runestone_evo", from_pos)
+	s.behavior = "ricochet"
+	s.vel = dir * maxf(280.0, vel.length() * 1.05)
+	s.damage = damage * 0.55
+	s.ricochet = true
+	s.ricochet_bounces = 2
+	s.ricochet_overcharge = false
+	s.ricochet_split = false
+	s.ricochet_seek = true
+	s.lifetime = 1.6
+	s.knockback = knockback * 0.45
+	s.scale = Vector2.ONE * 0.65
+	s._hits[skip_eid] = 1e9
+	s.weapon = null
+	s.weapon_id = weapon_id
 
 
 ## Split Bolt (Magic Bolt Lv5): on the first hit the bolt breaks into two
@@ -269,7 +408,7 @@ func _drop_trail() -> void:
 	main.world.add_child(pool)
 	pool.weapon_id = weapon_id
 	pool.setup(main, global_position, 24.0 if is_evo else 18.0, float(st["damage"]) * 0.35, 0.25,
-			0.90 if is_evo else 0.45, 0.0, 0.0, 0.0, 0.0, "demon_flames")
+			(0.90 if is_evo else 0.45) * float(G.stats.get("duration", 1.0)), 0.0, 0.0, 0.0, 0.0, "demon_flames")
 
 
 func _explode() -> void:
@@ -303,5 +442,8 @@ func _release() -> void:
 	if _dead:
 		return
 	_dead = true
+	if _rico_trail != null:
+		_rico_trail.visible = false
+		_rico_trail.clear_points()
 	if main != null:
 		main.release_proj(self)

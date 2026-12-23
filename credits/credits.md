@@ -8,6 +8,7 @@ The following third-party assets are used in **Bit Survivor**. Full copies of ea
 | **Crystal Caves** | pastellie | Custom Asset License (© 2026 pastellie) | [LICENSE_CrystalCaves.txt](LICENSE_CrystalCaves.txt) |
 | **Dark Ages UI v1.0** | Hypnobius — https://hypnobius.itch.io/ | Custom Asset License | [LICENSE_DarkAgesUi.txt](LICENSE_DarkAgesUi.txt) |
 | **PVFX Foundry 1.2** | Pixel VFX Studio | CC0 1.0 Universal | [LICENSE_PVFXFoundry.txt](LICENSE_PVFXFoundry.txt) |
+| **10 8 Bit Music Loops** (Background Music) | SamPixelz | Custom Asset License | — |
 | **Survivors Starter Kit v1.0** | Sneznyj 3D | Custom Asset License | [LICENSE_SurvivorsStarterKit.txt](LICENSE_SurvivorsStarterKit.txt) |
 
 ## Attribution Notices
@@ -16,4 +17,5 @@ The following third-party assets are used in **Bit Survivor**. Full copies of ea
 - **Crystal Caves by pastellie** — © 2026 pastellie.
 - **Dark Ages UI v1.0 by Hypnobius** — https://hypnobius.itch.io/
 - **VFX from PVFX Foundry by Pixel VFX Studio** — Dedicated under CC0 1.0 Universal.
+- **Background Music (10 8 Bit Music Loops) by SamPixelz**
 - **Survivors Starter Kit by Sneznyj 3D**

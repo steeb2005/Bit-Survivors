@@ -27,6 +27,16 @@ const SFX := {
 	"win": "res://audio/sfx/win.wav",
 	"lose": "res://audio/sfx/lose.wav",
 	"click": "res://audio/sfx/click.wav",
+	"elite_lunge": "res://audio/sfx/elite_lunge.wav",
+	"elite_stomp": "res://audio/sfx/elite_stomp.wav",
+	"elite_blood_pulse": "res://audio/sfx/elite_blood_pulse.wav",
+	"elite_slash": "res://audio/sfx/elite_slash.wav",
+	"elite_ice_volley": "res://audio/sfx/elite_ice_volley.wav",
+	"elite_ice_quake": "res://audio/sfx/elite_ice_quake.wav",
+	"elite_bolt": "res://audio/sfx/elite_bolt.wav",
+	"elite_venom": "res://audio/sfx/elite_venom.wav",
+	"elite_prism_beam": "res://audio/sfx/elite_prism_beam.wav",
+	"elite_chain_flail": "res://audio/sfx/elite_chain_flail.wav",
 }
 const MUSIC := {
 	"main": "res://audio/music/main.wav",
@@ -36,6 +46,7 @@ const MUSIC := {
 	"frozen_wastes": "res://audio/music/frozen_wastes.ogg",
 	"scorched_sands": "res://audio/music/scorched_sands.ogg",
 	"crystal_caves": "res://audio/music/crystal_caves.ogg",
+	"the_pyre": "res://audio/music/the_pyre.ogg",
 }
 ## Map id -> music entry. Every arena has its own track; the title and
 ## map-select screens stay silent, so music only starts once a map is chosen.
@@ -45,7 +56,7 @@ const MAP_MUSIC := {
 	"Snow": "frozen_wastes",
 	"Sand": "scorched_sands",
 	"CrystalCaves": "crystal_caves",
-	"Hell": "dungeon",
+	"Hell": "the_pyre",
 }
 const FALLBACK_MAP_MUSIC := "grasslands"
 const POOL_SIZE := 14

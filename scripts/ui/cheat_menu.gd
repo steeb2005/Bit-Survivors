@@ -563,6 +563,49 @@ func _build_dev_debug_tab() -> ScrollContainer:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(note)
 
+	v.add_child(_section_label("Player Status Effects / Debuffs (4 s Preview)"))
+	var dgrid := GridContainer.new()
+	dgrid.columns = 4
+	dgrid.add_theme_constant_override("h_separation", 8)
+	dgrid.add_theme_constant_override("v_separation", 8)
+	v.add_child(dgrid)
+	var debuffs := [
+		{"id": "slow", "label": "Slow / Chill"},
+		{"id": "invert", "label": "Invert"},
+		{"id": "poison", "label": "Poison"},
+		{"id": "burn", "label": "Burn"},
+		{"id": "bleed", "label": "Bleed"},
+		{"id": "fragile", "label": "Fragile"},
+		{"id": "root", "label": "Root"},
+		{"id": "weak", "label": "Weakened"},
+	]
+	for db in debuffs:
+		var did: String = db["id"]
+		var dlbl: String = db["label"]
+		_add_action_btn(dgrid, dlbl, func() -> void:
+			var pl = main.player if main != null else null
+			if pl == null:
+				return
+			if pl.invulnerable_god:
+				main.hud.toast("DEV: Disable God Mode to test debuffs")
+				return
+			match did:
+				"slow": pl.apply_slow(0.70, 4.0)
+				"invert": pl.apply_invert(4.0)
+				"poison": pl.apply_poison(4.0, 2.5)
+				"burn": pl.apply_burn(4.0, 3.5)
+				"bleed": pl.apply_bleed(4.0)
+				"fragile": pl.apply_fragile(4.0)
+				"root": pl.apply_root(4.0)
+				"weak": pl.apply_weakened(4.0)
+			main.hud.toast("DEV: Applied %s (4 s)" % dlbl)
+		)
+	_add_action_btn(v, "Clear All Debuffs", func() -> void:
+		if main != null and main.player != null and main.player.has_method("clear_statuses"):
+			main.player.clear_statuses()
+			main.hud.toast("DEV: Cleared all debuffs")
+	, "red")
+
 	v.add_child(_section_label("Phase 1 — Global Elemental Cores (Max 2, All Weapons)"))
 	var mgrid := GridContainer.new()
 	mgrid.columns = 3
