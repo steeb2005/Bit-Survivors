@@ -663,8 +663,12 @@ func is_frozen() -> bool:
 	return G.run_time < frozen_until
 
 
-func lightning_strike(pos: Vector2, damage: float, radius: float, kb: float, weapon_id := "lightning") -> void:
-	Fx.play_strip(fx_layer, pos + Vector2(0, -20), DB.PROJ_SHEETS["lightning"], 2.2 * radius / 26.0)
+func lightning_strike(pos: Vector2, damage: float, radius: float, kb: float, weapon_id := "lightning", evolved := false) -> void:
+	if evolved:
+		var sc := 1.45 * radius / 26.0
+		Fx.play_strip(fx_layer, pos + Vector2(0, -28.0 * sc), DB.PROJ_SHEETS["lightning_evo"], sc)
+	else:
+		Fx.play_strip(fx_layer, pos + Vector2(0, -20), DB.PROJ_SHEETS["lightning"], 2.2 * radius / 26.0)
 	_grid_buf.clear()
 	grid.query_circle(pos, radius, _grid_buf)
 	for e in _grid_buf:
@@ -711,13 +715,14 @@ func spawn_breakable_drop(pos: Vector2) -> void:
 		spawn_pickup("coin", 0, pos)
 
 
-func spawn_pool(pos: Vector2, weapon_id: String, wstats: Dictionary, _lvl: int, _evo: bool) -> void:
+func spawn_pool(pos: Vector2, weapon_id: String, wstats: Dictionary, _lvl: int, evo: bool) -> void:
 	var pool := GroundPool.new()
 	world.add_child(pool)
 	var area := float(wstats["area"]) * float(G.stats.get("area", 1.0))
 	var slow := float(wstats.get("slow", 0.0))
 	pool.weapon_id = weapon_id
-	pool.setup(self, pos, 34.0 * area, float(wstats["damage"]), float(wstats["interval"]), float(wstats["duration"]), float(wstats["knockback"]), slow, 0.0, 0.0)
+	var dur := float(wstats["duration"]) * float(G.stats.get("duration", 1.0))
+	pool.setup(self, pos, 34.0 * area, float(wstats["damage"]), float(wstats["interval"]), dur, float(wstats["knockback"]), slow, 0.0, 0.0, "holy_flames_evo" if evo else "holy_flames")
 
 
 func enemies_on_screen(max_n: int) -> Array:

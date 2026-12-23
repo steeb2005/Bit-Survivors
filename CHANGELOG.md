@@ -1,6 +1,29 @@
 # Bit Survivors — Changelog
 
 
+### 2026-12-23 — Player Status Effects (8/8), Evolved Weapon Art & VFX (12/12), Runestone + Sun Dial + Echo Ring, The Pyre Music & Mobile Joystick Fix
+
+- **Player Status Effects / Debuffs (8/8 Complete, `assets/sprites/Effects/Status/`, `scripts/entities/player.gd`, `scripts/weapons/weapon.gd`, `scripts/entities/enemy.gd`, `scripts/entities/boss_hazard.gd`, `scripts/ui/cheat_menu.gd`)**:
+  - Rebuilt/refined all 8 12×12 4-frame (`48×12`) status icons with crisp binary alpha (`slow`, `invert`, `burn`, `fragile`, `poison`, `root`, `bleed`, `weak`).
+  - Added flat scalar status timers, staggered `0.5 s` non-lethal DoT ticks (floor `1 HP`), `cooldown_mult()` (`+25%` while weakened, wired in `weapon.gd`), halved regen during `bleed`, 1-charge `+35%` next-hit bonus on `fragile`, `0.35×` soft snare on `root`, `Walk` `speed_scale = 0.7`, popups, subtle tints, `clear_statuses()`, and a single reused overhead `AnimatedSprite2D` (`Vector2(0, -18)`, priority `root > invert > fragile > bleed > burn > poison > weak > slow`).
+  - Wired elite/hazard debuff sources (`Elder_Stag`/`grasping_roots`, `Blood_Acolyte`/`Dread_Knight`/`Anubis_Guard`, `Scarab_Champion`, `Geode_Shell`/`Prism_Sentinel`, `Brimstone_Behemoth`/`Hellfire_Executioner`/`hell_pillar`; `Glacier_Brute` kept on `slow`).
+  - Added **Player Status Effects / Debuffs (4 s Preview)** + **Clear All Debuffs** buttons to the Cheat Menu `[DEV] Debug` tab.
+- **Audio & Credits (`audio/music/the_pyre.ogg`, `scripts/autoload/sfx.gd`, `tools/import_music.py`, `credits/credits.md`, `scripts/ui/settings_menu.gd`)**:
+  - Encoded `Track 6.wav` → `audio/music/the_pyre.ogg` (`5.55 MB`, `libvorbis -q:a 4`, tail silence trimmed) and remapped `"Hell": "the_pyre"` (was `"dungeon"`).
+  - Credited **SamPixelz** (`Background Music — 10 8 Bit Music Loops`) in `credits/credits.md` and the in-game Credits modal (`440 → 490 px`).
+- **Evolved Weapon Icons, Projectiles & VFX (12/12 Complete, `scripts/data/db.gd`, `scripts/weapons/weapon.gd`, `scripts/entities/projectile.gd`, `scripts/main.gd`, `scripts/entities/ground_pool.gd`)**:
+  - Added dedicated evolved icons and projectile/VFX strips for **Blade Storm**, **Reaper's Edge**, **Thunderstorm** (dark-indigo border stripped), **Bloody Tear** (pinkish halo stripped, softened `slash_tint`, slower lash fps), **Blessed Font**, **Twin Fangs**, **Sacred Orb** (new base `Aether Orb` assets; stopped self-axis spin), **Arcane Torrent** (flipped `+X` + trail), **Seraph's Seal** (new base `Halo` assets + mid-run aura swap), and **Inferno** (updated base borderless `Icon_Fireball.png` + widened evo strip).
+- **12th Weapon & 2 New Passives (`scripts/data/db.gd`, `scripts/weapons/weapon.gd`, `scripts/entities/projectile.gd`, `scripts/autoload/game.gd`)**:
+  - Added **Runestone → Prism Shatter** (`behavior: "ricochet"`, `Icon_Runestone*.png`, `Proj_Runestone*.png`, pooled world-space tapered `Line2D` ribbon trail, Lv6 `overcharge`, evo `prism_split`).
+  - Added **Sun Dial** (`duration`: `+15%` duration/rank, paired with **Runestone → Prism Shatter**) and **Echo Ring** (`echo`: `+1` projectile/attack count at ranks 2 & 5, max `+2`, paired with **Javelin → Valkyrie Lance** so all 12 weapons have unique 1:1 evo pairings).
+- **Base Runestone Rebalance, Shrink & Random Bounce (`scripts/data/db.gd`, `scripts/weapons/weapon.gd`, `scripts/entities/projectile.gd`)**:
+  - Lowered base **Runestone** stats (`damage: 18.0 → 13.0`, `cooldown: 1.55 → 1.75`, `pierce`/bounces `4 → 3`).
+  - Shrunk base Runestone to `0.72×` scale (trail width `4.5 → 3.0`, `max_pts` `9 → 7`) and scaled `ricochet` hit radius by `scale.x` (`9.0 * scale.x`).
+  - Added `ricochet_seek` flag (reset on pool reuse): base Runestone aims at the nearest enemy on launch then bounces in a **random direction** after hitting; evolved **Prism Shatter** (and its mini shards) continue seeking the nearest un-hit enemy within `260 px`.
+- **Mobile Touch Joystick Fix (`scripts/ui/touch_joystick.gd`)**:
+  - Fixed character slowdown when dragging closer to the floating joystick ring/center: once past `DEADZONE` (`6 px`), `output` is now normalized (`delta / dist`) for constant full movement speed while the visual thumb knob remains clamped inside `MAX_RADIUS`.
+
+
 ### 2026-12-21 — All 6 Biome Map Overhauls, Collision System, Javelin Evo & Boss Sprite Upgrades, Repo Slimming & Credits UI
 
 - **Repo Size Reduction & Vercel CLI Workflow (`.gitignore`, Vercel CLI)**:

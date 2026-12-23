@@ -62,7 +62,7 @@ func setup(p_main: Node, pos: Vector2, p_radius: float, p_damage: float, p_inter
 	_flames.clear()
 
 	var sheet_key := p_sheet_key if DB.PROJ_SHEETS.has(p_sheet_key) else "holy_flames"
-	_is_holy_pool = (sheet_key == "holy_flames")
+	_is_holy_pool = (sheet_key == "holy_flames" or sheet_key == "holy_flames_evo")
 	var meta: Array = DB.PROJ_SHEETS[sheet_key]
 	_tex = _get_tex(str(meta[0]))
 	_cell_w = float(meta[1])

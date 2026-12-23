@@ -19,6 +19,7 @@ var _orb_rehit := {}
 var _orb_rehit_clear_t := 0.0
 var _orb_nova_t := 2.8
 var _aura_sprite: AnimatedSprite2D = null
+var _aura_evo_shown := false
 var _aura_t := 0.0
 var _aura_pulse_t := 2.2
 var _javelins: Array = []
@@ -137,6 +138,8 @@ func _fire() -> void:
 			_fire_bolts()
 		"linear":
 			_fire_fireball()
+		"ricochet":
+			_fire_runestones()
 
 
 func _mod_tint(strength := 0.70) -> Color:
@@ -166,7 +169,7 @@ func _nearest_target(max_r: float) -> Node2D:
 func _fire_knives() -> void:
 	# Fires straight where the player is facing in a tight staggered line
 	# (not fanned out). Evo Blade Storm fires rapid 3-row barrages of blades.
-	var n := int(stats["count"])
+	var n := int(stats["count"]) + int(G.stats.get("echo", 0))
 	_burst_idx = 0
 	if is_evolved:
 		_spawn_knife_row()
@@ -194,7 +197,7 @@ func _spawn_single_knife(idx: int, play_sfx := true) -> void:
 	var spacing := 9.0 if is_evolved else 4.5
 	var lat := float((idx % 3) - 1) * spacing + randf_range(-2.5, 2.5)
 	var fwd := randf_range(6.0, 22.0) if is_evolved else randf_range(8.0, 16.0)
-	var p := _spawn_proj("knife", player.global_position + dir * fwd + perp * lat)
+	var p := _spawn_proj("knife_evo" if is_evolved else "knife", player.global_position + dir * fwd + perp * lat)
 	p.vel = dir * float(stats["speed"])
 	p.damage = float(stats["damage"])
 	p.pierce = int(stats["pierce"])
@@ -210,16 +213,16 @@ func _spawn_single_knife(idx: int, play_sfx := true) -> void:
 
 
 func _fire_axes() -> void:
-	var n := int(stats["count"])
+	var n := int(stats["count"]) + int(G.stats.get("echo", 0))
 	var g_area := float(G.stats.get("area", 1.0))
 	for i in n:
-		var p := _spawn_proj("axe", player.global_position + Vector2(randf_range(-6, 6), -6))
+		var p := _spawn_proj("axe_evo" if is_evolved else "axe", player.global_position + Vector2(randf_range(-6, 6), -6))
 		if is_evolved:
 			var a := TAU * float(i) / float(maxi(n, 1))
 			p.behavior = "linear"
 			p.vel = Vector2.from_angle(a) * float(stats["speed"])
 			p.gravity = 0.0
-			p.spin = 12.0
+			p.spin = 0.0
 		else:
 			p.behavior = "lob"
 			p.vel = Vector2(player.aim_dir.x * randf_range(35.0, 120.0) + randf_range(-60.0, 60.0), randf_range(-470.0, -400.0))
@@ -253,7 +256,7 @@ func _fire_lightning() -> void:
 		var e: Node2D = on_screen[i]
 		var hits := 2 if stats.has("double_strike") else 1
 		for h in hits:
-			main.lightning_strike(e.global_position, float(stats["damage"]), radius, float(stats["knockback"]))
+			main.lightning_strike(e.global_position, float(stats["damage"]), radius, float(stats["knockback"]), id, is_evolved)
 		struck.append(e)
 		# Chain Lightning (Lv5): each bolt arcs to one nearby foe it has not
 		# already hit this volley.
@@ -266,7 +269,7 @@ func _fire_lightning() -> void:
 					continue
 				if struck.has(o):
 					continue
-				main.lightning_strike(o.global_position, float(stats["damage"]) * 0.7, radius, float(stats["knockback"]))
+				main.lightning_strike(o.global_position, float(stats["damage"]) * 0.7, radius, float(stats["knockback"]), id, is_evolved)
 				struck.append(o)
 				break
 	Sfx.play("lightning", -6.0)
@@ -290,7 +293,7 @@ func _fire_whip() -> void:
 	_whip_lash(int(sides[0]), false)
 	if sides.size() > 1:
 		_whip_back_pending = true
-		_whip_back_t = 0.11
+		_whip_back_t = 0.14
 		_whip_back_side = int(sides[1])
 
 
@@ -302,7 +305,7 @@ func _whip_lash(side: int, is_back: bool) -> void:
 	var ls := float(stats.get("lifesteal", 0.0))
 	var heal_cap := 4.0 if is_evolved else 2.5
 	# Overbright white for base Whip (Proj_Whip.png is mid-grey); vivid crimson for Bloody Tear.
-	var slash_tint := Color(1.9, 0.06, 0.08, 1.0) if is_evolved else Color(1.45, 1.45, 1.5, 1.0)
+	var slash_tint := Color(1.18, 1.05, 1.05, 1.0) if is_evolved else Color(1.45, 1.45, 1.5, 1.0)
 	var flip_h: bool = side < 0
 	var flip_v: bool = is_back
 	var rect := Rect2(player.global_position + Vector2(side * off - w * 0.5, -h * 0.5), Vector2(w, h))
@@ -326,12 +329,12 @@ func _whip_lash(side: int, is_back: bool) -> void:
 	var mt := _mod_tint(0.75)
 	var final_tint := slash_tint * mt
 	Fx.play_strip(main.fx_layer, player.global_position + Vector2(0, -2.0),
-			DB.PROJ_SHEETS["whip"], w / 88.0, flip_h, 0.0, 1.0, pivot, final_tint, flip_v)
+			DB.PROJ_SHEETS["whip_evo" if is_evolved else "whip"], w / 88.0, flip_h, 0.0, 1.0, pivot, final_tint, flip_v)
 	Sfx.play("whip", -8.0, 0.08 if is_back else 0.0)
 
 
 func _fire_holy_water() -> void:
-	var n := int(stats["count"])
+	var n := int(stats["count"]) + int(G.stats.get("echo", 0))
 	var base_angle := randf() * TAU
 	var ring_r := (205.0 if is_evolved else 88.0) * clampf(float(G.stats.get("area", 1.0)), 0.9, 1.35)
 	for i in n:
@@ -356,15 +359,17 @@ func _fire_boomerangs() -> void:
 	var base_dir: Vector2 = player.aim_dir
 	if target != null:
 		base_dir = (target.global_position - player.global_position).normalized()
-	var n := int(stats["count"])
+	var n := int(stats["count"]) + int(G.stats.get("echo", 0))
 	for i in n:
 		var dir := base_dir.rotated((i - (n - 1) * 0.5) * deg_to_rad(14.0))
-		var p := _spawn_proj("boomerang", player.global_position)
+		var p := _spawn_proj("boomerang_evo" if is_evolved else "boomerang", player.global_position)
 		p.behavior = "boomerang"
+		if is_evolved:
+			p.spin = 0.0
 		p.vel = dir * float(stats["speed"])
 		p.damage = float(stats["damage"])
 		p.rehit = float(stats["interval"])
-		p.lifetime = float(stats["lifetime"])
+		p.lifetime = float(stats["lifetime"]) * float(G.stats.get("duration", 1.0))
 		p.knockback = float(stats["knockback"])
 		p.weapon = self
 	Sfx.play("shoot", -10.0, 0.2)
@@ -375,7 +380,7 @@ func _fire_bolts() -> void:
 	# rapidly (~17/sec) so each bolt overlaps the tail of the previous one.
 	_spawn_single_bolt()
 	if not is_evolved:
-		var n := int(stats["count"])
+		var n := int(stats["count"]) + int(G.stats.get("echo", 0))
 		if n > 1:
 			_burst_kind = "bolt"
 			_burst_left = n - 1
@@ -393,7 +398,7 @@ func _spawn_single_bolt() -> void:
 	# Spawn one character-length away from the player with randomized scatter in that zone.
 	var perp := Vector2(-dir.y, dir.x)
 	var spawn_pos := player.global_position + dir * randf_range(16.0, 26.0) + perp * randf_range(-10.0, 10.0)
-	var p := _spawn_proj("bolt", spawn_pos)
+	var p := _spawn_proj("bolt_evo" if is_evolved else "bolt", spawn_pos)
 	p.behavior = "homing"
 	p.homing_speed = float(stats["speed"])
 	p.vel = dir * (p.homing_speed * 0.18)
@@ -407,12 +412,40 @@ func _spawn_single_bolt() -> void:
 	Sfx.play("bolt", -14.0 if is_evolved else -10.0, 0.12 if is_evolved else 0.0)
 
 
+func _fire_runestones() -> void:
+	var target := _nearest_target(520.0)
+	var base_dir: Vector2 = player.aim_dir.normalized() if player.aim_dir.length_squared() > 0.001 else Vector2.RIGHT
+	if target != null:
+		base_dir = (target.global_position - player.global_position).normalized()
+	var n := int(stats["count"]) + int(G.stats.get("echo", 0))
+	var sheet := "runestone_evo" if is_evolved else "runestone"
+	for i in n:
+		var spread := (float(i) - float(n - 1) * 0.5) * deg_to_rad(18.0)
+		var dir := base_dir.rotated(spread)
+		var p := _spawn_proj(sheet, player.global_position + dir * 10.0)
+		p.behavior = "ricochet"
+		p.vel = dir * float(stats["speed"])
+		p.damage = float(stats["damage"])
+		p.pierce = int(stats["pierce"])
+		p._pierce_left = p.pierce
+		p.ricochet = true
+		p.ricochet_bounces = int(stats["pierce"])
+		p.ricochet_overcharge = stats.has("overcharge")
+		p.ricochet_split = stats.has("prism_split")
+		p.ricochet_seek = is_evolved
+		p.scale = Vector2.ONE * (1.0 if is_evolved else 0.72)
+		p.lifetime = float(stats["lifetime"]) * float(G.stats.get("duration", 1.0))
+		p.knockback = float(stats["knockback"])
+		p.weapon = self
+	Sfx.play("shoot", -9.0, 0.16 if is_evolved else 0.05)
+
+
 func _fire_fireball() -> void:
-	var n := int(stats["count"])
+	var n := int(stats["count"]) + int(G.stats.get("echo", 0))
 	var fb_scale := 1.85 if is_evolved else clampf(float(stats["area"]) * 0.85, 1.0, 1.35)
 	for i in n:
 		var dir := player.aim_dir.rotated((i - (n - 1) * 0.5) * deg_to_rad(10.0))
-		var p := _spawn_proj("fireball", player.global_position + dir * 10.0)
+		var p := _spawn_proj("fireball_evo" if is_evolved else "fireball", player.global_position + dir * 10.0)
 		p.behavior = "linear"
 		p.scale = Vector2.ONE * fb_scale
 		p.vel = dir * float(stats["speed"])
@@ -437,11 +470,12 @@ func _rebuild_orbs() -> void:
 		o.queue_free()
 	_orbs.clear()
 	_orb_rehit.clear()
-	var n := int(stats["count"])
+	var n := int(stats["count"]) + int(G.stats.get("echo", 0))
 	for i in n:
 		var s := AnimatedSprite2D.new()
-		var meta: Array = DB.PROJ_SHEETS["orbit"]
-		s.sprite_frames = SpriteLib.strip_frames("orbit", meta[0], meta[1], meta[2], meta[3], meta[4], true)
+		var key := "orbit_evo" if is_evolved else "orbit"
+		var meta: Array = DB.PROJ_SHEETS[key]
+		s.sprite_frames = SpriteLib.strip_frames(key, meta[0], meta[1], meta[2], meta[3], meta[4], true)
 		s.play("fx")
 		s.z_index = 4
 		var sc := 1.25 * float(stats["area"]) * float(G.stats.get("area", 1.0))
@@ -478,7 +512,7 @@ func _orbit_tick(delta: float) -> void:
 		var pos := player.global_position + Vector2.from_angle(a) * r
 		var orb: AnimatedSprite2D = _orbs[i]
 		orb.position = to_local(pos)
-		orb.rotation += 3.2 * delta
+		orb.rotation = 0.0
 		var found: Array = _buf
 		found.clear()
 		main.grid.query_circle(pos, 10.0 * float(stats["area"]) * float(G.stats.get("area", 1.0)), found)
@@ -517,17 +551,24 @@ func _orb_nova_burst() -> void:
 
 
 func _rebuild_aura() -> void:
+	var aura_key := "aura_evo" if is_evolved else "aura"
 	if _aura_sprite == null:
 		_aura_sprite = AnimatedSprite2D.new()
-		var meta: Array = DB.PROJ_SHEETS["aura"]
-		_aura_sprite.sprite_frames = SpriteLib.strip_frames("aura", meta[0], meta[1], meta[2], meta[3], meta[4], true)
+		var meta: Array = DB.PROJ_SHEETS[aura_key]
+		_aura_sprite.sprite_frames = SpriteLib.strip_frames(aura_key, meta[0], meta[1], meta[2], meta[3], meta[4], true)
 		_aura_sprite.play("fx")
 		_aura_sprite.modulate = Color(1, 1, 1, 0.55)
+		_aura_evo_shown = is_evolved
 		# Absolute z -1 sits strictly above Ground (-2) and below World entities
 		# (enemies at 0, pickups at 1, player/boss/props at 2).
 		_aura_sprite.z_as_relative = false
 		_aura_sprite.z_index = -1
 		add_child(_aura_sprite)
+	elif _aura_evo_shown != is_evolved:
+		_aura_evo_shown = is_evolved
+		var meta: Array = DB.PROJ_SHEETS[aura_key]
+		_aura_sprite.sprite_frames = SpriteLib.strip_frames(aura_key, meta[0], meta[1], meta[2], meta[3], meta[4], true)
+		_aura_sprite.play("fx")
 
 
 func _aura_tick(delta: float) -> void:
@@ -565,8 +606,8 @@ func _aura_tick(delta: float) -> void:
 		if stats.has("slow") and e.has_method("apply_slow"):
 			# Holy Ground (Lv5): foes inside the field trudge along.
 			e.apply_slow(float(stats["slow"]), 0.7)
-	# Gentle pulse so the field reads as active.
-	var pulse := 0.45 + 0.15 * absf(sin(G.run_time * 3.0))
+	# Gentle pulse so the field reads as active (base Halo stays bright and crisp over tiles).
+	var pulse := (0.55 + 0.18 * absf(sin(G.run_time * 3.0))) if is_evolved else (0.78 + 0.17 * absf(sin(G.run_time * 3.0)))
 	var mt := _mod_tint(0.75)
 	_aura_sprite.modulate = Color(mt.r, mt.g, mt.b, pulse)
 

@@ -284,39 +284,61 @@ Expand the player debuff system beyond the current 2 effects (`slow`, `invert` i
 ## Weapon Evolution Icons & Projectiles (Planned)
 Give every evolved weapon a distinct icon (`WEAPON_EVO_ICON_FILES` in `scripts/data/db.gd`) and distinct projectile/VFX sheet (`WEAPON_SHEET` / evo branch in `scripts/weapons/weapon.gd`). `javelin` (`Valkyrie Lance`) already has both (`Icon_Javelin_Evo.png`, `Proj_Javelin_Evo_Attack.png`).
 
-- [ ] **Knife → Blade Storm** (`might`)
-  - *Icon:* Fanned trio of gleaming steel-blue/silver daggers with bright cyan-white wind streaks and a dark-gold hilted center blade.
-  - *Projectile:* Sleeker, slightly longer silver-cyan ghost-blade with sharp trailing speed lines so the rapid barrage feels like a relentless slicing wind.
-- [ ] **Axe → Reaper's Edge** (`luck`)
-  - *Icon:* Oversized curved crescent war-scythe/double-bearded axe head in darkened obsidian iron with a glowing spectral emerald-or-crimson edge.
-  - *Projectile:* Larger heavy spinning crescent war-axe with a glowing blade-arc motion smear as it fans outward in all directions.
-- [ ] **Lightning → Thunderstorm** (`cooldown`)
-  - *Icon:* Brooding dark-indigo storm cloud crackling with forked bright electric cyan & white-gold lightning bolts.
-  - *Projectile / VFX:* Thicker, jagged branching sky-bolt with a wider glowing ground-impact crater ring and brief secondary static forks on strike.
-- [ ] **Whip → Bloody Tear** (`armor`)
-  - *Icon:* Ornate coiled spiked whip soaked in vivid crimson with a glossy ruby tip and dark iron handle.
-  - *Projectile / VFX:* Deep crimson/magenta glowing lash arc with razor-sharp red motion smear and tiny blood-spark flecks flying off the tip on both sides.
-- [ ] **Holy Water → Blessed Font** (`max_hp`)
-  - *Icon:* Ornate golden chalice/reliquary overflowing with radiant white-gold and sky-blue consecrated water/flames.
-  - *Projectile / VFX:* Gleaming gold-trimmed flask that bursts into a wide consecrated **gold & sky-cyan** sacred flame pool (distinct from regular orange/blue flames) with rising holy sparkles.
-- [ ] **Boomerang → Twin Fangs** (`move_speed`)
-  - *Icon:* Pair of interlocking razor-curved silver/ivory & teal crescent fangs/glaives gleaming along the outer edge.
-  - *Projectile:* Larger, sharper spinning twin-crescent fang blade with a sweeping curved teal-white slipstream trail as it carves out and back.
-- [ ] **Sacred Orb → Guardian Angels** (`magnet`)
-  - *Icon:* Radiant winged golden halo/cherubic sigil framing a glowing pearl-white sacred core.
-  - *Projectile / VFX:* Faster orbiting golden-white winged sigil/halo orbs leaving soft golden shimmer trails (bright golden burst on Nova pulse).
-- [ ] **Magic Bolt → Arcane Torrent** (`growth`)
-  - *Icon:* Surging cluster of 3 overlapping sapphire-to-magenta arcane star-bolts with bright white cores and starry sparks.
-  - *Projectile:* Slightly brighter azure-to-violet arcane needle head with a longer electric-magenta vapor/sparkle trail so the high-fire-rate stream looks cohesive.
-- [ ] **Aura → Sanctuary** (`regen`)
-  - *Icon:* Ornate radiant golden cathedral rune ring/sunburst seal with a bright emerald-or-pearl healing cross/star in the center.
-  - *Projectile / VFX:* Detailed golden sacred geometric rune circle with pulsing hallowed light rays and soft floating golden motes around the rim.
-- [ ] **Fireball → Inferno** (`area`)
-  - *Icon:* Blazing solar-orange & white-hot meteor core crowned with roaring crimson flames and drifting ash embers.
-  - *Projectile / VFX:* Colossal multi-layered roaring meteor fireball (white-gold core → solar orange → crimson outline) shedding bright embers and leaving a wider, hotter scorched trail.
+- [x] **Knife → Blade Storm** (`might`) *(implemented)*
+  - *Icon:* `assets/sprites/Weapons/Icons/Icon_Knife_Evo.png` (`32×32`, borderless fanned trio of silver daggers with gold hilts and cyan wind).
+  - *Projectile:* `assets/sprites/Weapons/Projectiles/Proj_Knife_Evo.png` (`96×16`, 4× `24×16` frames with escalating cyan wind slipstream at `18 fps`).
+- [x] **Axe → Reaper's Edge** (`luck`) *(implemented)*
+  - *Icon:* `assets/sprites/Weapons/Icons/Icon_Axe_Evo.png` (`32×32`, borderless crimson/ruby/gold double-bladed war axe).
+  - *Projectile:* `assets/sprites/Weapons/Projectiles/Proj_Axe_Evo.png` (`80×20`, 4× `20×20` spinning frames at `14 fps`).
+- [x] **Lightning → Thunderstorm** (`cooldown`) *(implemented)*
+  - *Icon:* `assets/sprites/Weapons/Icons/Icon_Lightning_Evo.png` (`32×32`, borderless brooding dark-indigo storm cloud crackling with cyan & white-gold bolts).
+  - *Projectile / VFX:* `assets/sprites/Weapons/Projectiles/Proj_Lightning_Evo.png` (`160×64`, 4× `40×64` branching sky-bolt with pulsing ground-impact crater ring at `14 fps`).
+- [x] **Whip → Bloody Tear** (`armor`) *(implemented)*
+  - *Icon:* `assets/sprites/Weapons/Icons/Icon_Whip_Evo.png` (`32×32`, borderless coiled thorny crimson whip with ruby tip & gold trim).
+  - *Projectile / VFX:* `assets/sprites/Weapons/Projectiles/Proj_Whip_Evo.png` (`768×32`, 8× `96×32` crimson lash frames at `44 fps`, native color tint).
+- [x] **Holy Water → Blessed Font** (`max_hp`) *(implemented)*
+  - *Icon:* `assets/sprites/Weapons/Icons/Icon_Holy_Water_Evo.png` (`32×32`, borderless golden chalice overflowing with sky-blue & gold sacred flames).
+  - *Projectile / VFX:* `assets/sprites/Weapons/Projectiles/Proj_Holy_Water_Flames_Evo.png` (`96×24`, 6× `16×24` gold/white/cyan consecrated flame frames at `12 fps`).
+- [x] **Boomerang → Twin Fangs** (`move_speed`) *(implemented)*
+  - *Icon:* `assets/sprites/Weapons/Icons/Icon_Boomerang_Evo.png` (`32×32`, borderless silver/ivory & cyan double crescent fangs with hollow gold core).
+  - *Projectile:* `assets/sprites/Weapons/Projectiles/Proj_Boomerang_Evo.png` (`96×24`, 4× `24×24` spinning frames with curved cyan slipstream trails at `14 fps`).
+- [x] **Aether Orb → Sacred Orb** (`magnet`) *(implemented)*
+  - *Base (new):* `assets/sprites/Weapons/Icons/Icon_Orbit_Base.png` (`16×16`) & `Proj_Orbit_Base.png` (`64×16`, 4× `16×16` smooth violet orb with orbiting motes at `8 fps`).
+  - *Evo (existing promoted):* `assets/sprites/Weapons/Icons/Icon_Orbit_Orb.png` & `Proj_Orbit_Orb.png` (ornate deep-purple runic sigil orb).
+- [x] **Magic Bolt → Arcane Torrent** (`growth`) *(implemented)*
+  - *Icon:* `assets/sprites/Weapons/Icons/Icon_Magic_Bolt_Evo.png` (`32×32`, borderless trio of magenta/cyan arcane star-bolts).
+  - *Projectile:* `assets/sprites/Weapons/Projectiles/Proj_Magic_Bolt_Evo.png` (`64×16`, 4× `16×16` cyan-to-white arrow head) + `Proj_Magic_Bolt_Trail_Evo.png` (`80×16`, 4× `20×16` electric-magenta sparkle vapor trail).
+- [x] **Halo → Seraph's Seal** (`regen`) *(implemented)*
+  - *Base (new):* `assets/sprites/Weapons/Icons/Icon_Aura_Base.png` (`32×32`, golden ring) & `Proj_Aura_Base.png` (`384×96`, 4× `96×96` golden rune circle with rotating glyphs at `8 fps`).
+  - *Evo (existing promoted):* `assets/sprites/Weapons/Icons/Icon_Aura_Evo.png` (`32×32`, golden ring with radiant emerald-white star core) & existing `Proj_Aura.png`.
+- [x] **Fireball → Inferno** (`area`) *(implemented)*
+  - *Icon:* `assets/sprites/Weapons/Icons/Icon_Fireball_Evo.png` (`32×32`, borderless blazing solar meteor core with crimson flames & embers).
+  - *Projectile:* `assets/sprites/Weapons/Projectiles/Proj_Fireball_Evo.png` (`144×32`, 4× `36×32` escalating roaring fireball frames at `14 fps`).
 - [x] **Javelin → Valkyrie Lance** (`move_speed`) *(already implemented)*
   - *Icon:* `Icon_Javelin_Evo.png`
   - *Projectile / VFX:* `Proj_Javelin_Evo_Attack.png`
+
+---
+
+## 12th Weapon & 2 New Passive Items (Planned — 12 Weapons / 12 Passives)
+Balances the roster to **12 weapons & 12 passive items**, allowing every single weapon to pair **1:1 with a unique evolution passive** (`Move Speed` moves exclusively to **Boomerang → Twin Fangs**, `Echo` pairs with **Javelin → Valkyrie Lance**, and `Duration` pairs with **Runestone → Prism Shatter**).
+
+### New Weapon #12 — **Runestone → Prism Shatter** (`behavior: "ricochet"`) *(implemented)*
+- **Required Passive for Evo:** Currently `luck` *(switch to `duration` once Passive #11 is added)*.
+- **Sprites:** `Icon_Runestone.png` (`32×32`), `Proj_Runestone.png` (`64×16`, 4× `16×16`), `Icon_Runestone_Evo.png` (`32×32`), `Proj_Runestone_Evo.png` (`96×24`, 4× `24×24`).
+- **Functionality:** Enemy-to-enemy + screen-edge ricochet, `+8%` dmg per bounce, Lv6 `overcharge` shockwave on final bounce, evo `prism_split` spawning mini bouncing shards every 3rd hit.
+
+### New Passive Item #11 — **Sun Dial** (`duration`) *(implemented)*
+- **ID:** `duration`
+- **What it does:** **`+15%` effect and pool duration per rank** — extends `Holy Water` pools, `Fireball` scorched trails, `Boomerang` flight time, and `Runestone` bounce lifetime.
+- **Evo Pairing:** **Runestone → Prism Shatter** *(wired, unique 1:1 pairing)*.
+- **Icon:** `assets/sprites/Weapons/Icons/Icon_Duration.png` (`32×32`, borderless brass sundial with glowing amber diamond core).
+
+### New Passive Item #12 — **Echo Ring** (`echo`) *(implemented)*
+- **ID:** `echo`
+- **What it does:** **`+1` projectile / attack count at ranks 2 & 5** (capped at `+2` total).
+- **Evo Pairing:** **Javelin → Valkyrie Lance** *(wired — all 12 weapons now pair 1:1 with a unique passive!)*.
+- **Icon:** `assets/sprites/Weapons/Icons/Icon_Echo.png` (`32×32`, borderless silver-and-cyan twin mirror ring with white/cyan star core).
 
 ---
 

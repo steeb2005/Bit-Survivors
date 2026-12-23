@@ -36,17 +36,29 @@ const BOSS_ANIMS := [
 # Horizontal strips: key -> [file, cell_w, cell_h, frames, fps]
 const PROJ_SHEETS := {
 	"knife": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Knife.png", 16, 16, 4, 10],
+	"knife_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Knife_Evo.png", 24, 16, 4, 18],
 	"axe": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Axe.png", 16, 16, 4, 10],
+	"axe_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Axe_Evo.png", 20, 20, 4, 14],
 	"boomerang": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Boomerang.png", 16, 16, 4, 10],
+	"boomerang_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Boomerang_Evo.png", 24, 24, 4, 14],
 	"flask": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Holy_Water_Flask.png", 16, 16, 4, 10],
 	"holy_flames": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Holy_Water_Flames.png", 16, 24, 6, 10],
+	"holy_flames_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Holy_Water_Flames_Evo.png", 16, 24, 6, 12],
 	"demon_flames": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Demon_Flames.png", 16, 24, 6, 10],
 	"lightning": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Lightning.png", 16, 32, 4, 10],
-	"whip": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Whip.png", 96, 32, 8, 44.0],
-	"orbit": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Orbit_Orb.png", 16, 16, 4, 10],
+	"lightning_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Lightning_Evo.png", 40, 64, 4, 14],
+	"whip": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Whip.png", 96, 32, 8, 34.0],
+	"whip_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Whip_Evo.png", 96, 32, 8, 32.0],
+	"orbit": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Orbit_Base.png", 16, 16, 4, 8],
+	"orbit_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Orbit_Orb.png", 16, 16, 4, 10],
 	"bolt": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Magic_Bolt.png", 16, 16, 4, 10],
-	"aura": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Aura.png", 96, 96, 4, 8],
+	"bolt_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Magic_Bolt_Evo.png", 16, 16, 4, 14],
+	"aura": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Aura_Base.png", 96, 96, 4, 8],
+	"aura_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Aura.png", 96, 96, 4, 8],
 	"fireball": [SPRITES_DIR + "/Effects/pvfx/fireball_flight.png", 72, 32, 6, 14.3],
+	"fireball_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Fireball_Evo.png", 44, 32, 4, 14],
+	"runestone": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Runestone.png", 16, 16, 4, 12],
+	"runestone_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Runestone_Evo.png", 24, 24, 4, 14],
 	"javelin": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin.png", 32, 32, 1, 1],
 	"javelin_attack": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin_Attack.png", 32, 32, 1, 1],
 	"javelin_evo_attack": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin_Evo_Attack.png", 32, 32, 1, 1],
@@ -108,7 +120,7 @@ const PICKUP_SHEETS := {
 const ICON_SHEET := SPRITES_DIR + "/Weapons/Icons_All_16px.png"
 const ICON_DIR := SPRITES_DIR + "/Weapons/Icons"
 const WEAPON_ICON_ORDER := ["knife", "axe", "lightning", "whip", "holy_water", "boomerang", "orbit", "bolt", "aura", "fireball"]
-const PASSIVE_ICON_ORDER := ["might", "armor", "max_hp", "regen", "move_speed", "magnet", "cooldown", "area", "luck", "growth"]
+const PASSIVE_ICON_ORDER := ["might", "armor", "max_hp", "regen", "move_speed", "magnet", "cooldown", "area", "luck", "growth", "duration", "echo"]
 
 # Explicit id -> dedicated icon file. Each file was verified pixel-identical to
 # the atlas cell at the same flat index (row 0 for weapons, row 1 for passives).
@@ -119,14 +131,26 @@ const WEAPON_ICON_FILES := {
 	"whip": ICON_DIR + "/Icon_Whip.png",
 	"holy_water": ICON_DIR + "/Icon_Holy_Water.png",
 	"boomerang": ICON_DIR + "/Icon_Boomerang.png",
-	"orbit": ICON_DIR + "/Icon_Orbit_Orb.png",
+	"orbit": ICON_DIR + "/Icon_Orbit_Base.png",
 	"bolt": ICON_DIR + "/Icon_Magic_Bolt.png",
-	"aura": ICON_DIR + "/Icon_Aura.png",
+	"aura": ICON_DIR + "/Icon_Aura_Base.png",
 	"fireball": ICON_DIR + "/Icon_Fireball.png",
 	"javelin": ICON_DIR + "/Icon_Javelin.png",
+	"runestone": ICON_DIR + "/Icon_Runestone.png",
 }
 const WEAPON_EVO_ICON_FILES := {
+	"knife": ICON_DIR + "/Icon_Knife_Evo.png",
+	"axe": ICON_DIR + "/Icon_Axe_Evo.png",
+	"lightning": ICON_DIR + "/Icon_Lightning_Evo.png",
+	"whip": ICON_DIR + "/Icon_Whip_Evo.png",
+	"holy_water": ICON_DIR + "/Icon_Holy_Water_Evo.png",
+	"boomerang": ICON_DIR + "/Icon_Boomerang_Evo.png",
+	"orbit": ICON_DIR + "/Icon_Orbit_Orb.png",
+	"bolt": ICON_DIR + "/Icon_Magic_Bolt_Evo.png",
+	"aura": ICON_DIR + "/Icon_Aura_Evo.png",
+	"fireball": ICON_DIR + "/Icon_Fireball_Evo.png",
 	"javelin": ICON_DIR + "/Icon_Javelin_Evo.png",
+	"runestone": ICON_DIR + "/Icon_Runestone_Evo.png",
 }
 const PASSIVE_ICON_FILES := {
 	"might": ICON_DIR + "/Icon_Might.png",
@@ -139,6 +163,8 @@ const PASSIVE_ICON_FILES := {
 	"area": ICON_DIR + "/Icon_Area.png",
 	"luck": ICON_DIR + "/Icon_Luck.png",
 	"growth": ICON_DIR + "/Icon_Growth.png",
+	"duration": ICON_DIR + "/Icon_Duration.png",
+	"echo": ICON_DIR + "/Icon_Echo.png",
 }
 
 const ELEMENT_ICON_FILES := {
@@ -1009,12 +1035,12 @@ const WEAPONS := {
 			"mult": {"damage": 1.4, "count": 3, "speed": 1.45, "lifetime": 1.3}},
 	},
 	"orbit": {
-		"name": "Sacred Orb", "desc": "Orbs circle you, striking foes.",
+		"name": "Aether Orb", "desc": "Orbs circle you, striking foes.",
 		"behavior": "orbit", "damage": 11.0, "cooldown": 0.0, "count": 2,
 		"area": 1.0, "interval": 0.6, "radius": 56.0, "spin": 2.05, "knockback": 70.0,
 		"levels": {2: {"count": 1}, 4: {"count": 1}, 5: {"radius": 1.2},
 			6: {"count": 1}, 7: {"flags": {"nova": 1}}, 8: {"count": 1}},
-		"evo": {"passive": "magnet", "name": "Guardian Angels", "desc": "A holy halo of protectors.",
+		"evo": {"passive": "magnet", "name": "Sacred Orb", "desc": "A hallowed ring of sigil-carved orbs.",
 			"mult": {"count": 2, "area": 1.05, "spin": 1.4}},
 	},
 	"bolt": {
@@ -1027,12 +1053,12 @@ const WEAPONS := {
 			"mult": {"damage": 1.05, "cooldown": 0.17, "pierce": 2, "speed": 1.12}},
 	},
 	"aura": {
-		"name": "Aura", "desc": "A holy field burns nearby foes.",
+		"name": "Halo", "desc": "A holy field burns nearby foes.",
 		"behavior": "aura", "damage": 6.5, "cooldown": 0.0, "count": 1,
 		"area": 1.0, "interval": 0.6, "radius": 38.0, "knockback": 0.0,
 		"levels": {2: {"area": 1.12}, 3: {"flags": {"holy_burst": 1}}, 4: {"area": 1.12},
 			5: {"flags": {"slow": 0.7}}, 6: {"interval": 0.85}, 8: {"area": 1.12}},
-		"evo": {"passive": "regen", "name": "Sanctuary", "desc": "Hallowed ground that slows the wicked.",
+		"evo": {"passive": "regen", "name": "Seraph's Seal", "desc": "Hallowed ground that slows the wicked.",
 			"mult": {"area": 1.25, "damage": 1.4}, "flags": {"slow": 0.45}},
 	},
 	"fireball": {
@@ -1050,9 +1076,19 @@ const WEAPONS := {
 		"paths": 1, "speed": 230.0, "area": 1.0, "knockback": 100.0,
 		"levels": {2: {"paths": 1}, 3: {"paths": 1}, 4: {"speed": 1.2},
 			5: {"count": 1}, 6: {"flags": {"jav_burst": 1}}, 7: {"paths": 1}, 8: {"damage": 1.25}},
-		"evo": {"passive": "move_speed", "name": "Valkyrie Lance", "desc": "Blinding lances that streak across the arena like lasers.",
+		"evo": {"passive": "echo", "name": "Valkyrie Lance", "desc": "Blinding lances that streak across the arena like lasers.",
 			"mult": {"damage": 1.15, "count": 1, "paths": 1, "speed": 3.8, "cooldown": 0.75},
 			"flags": {"laser_dash": 1}},
+	},
+	"runestone": {
+		"name": "Runestone", "desc": "Fires at a foe, then ricochets randomly off enemies and screen edges.",
+		"behavior": "ricochet", "damage": 13.0, "cooldown": 1.75, "count": 1,
+		"speed": 340.0, "pierce": 3, "lifetime": 3.4, "area": 1.0, "knockback": 75.0,
+		"levels": {2: {"pierce": 1}, 3: {"count": 1}, 4: {"speed": 1.18, "pierce": 1},
+			5: {"damage": 1.25}, 6: {"flags": {"overcharge": 1}}, 7: {"count": 1}, 8: {"pierce": 2, "damage": 1.2}},
+		"evo": {"passive": "duration", "name": "Prism Shatter", "desc": "Prismatic crystals that chain-bounce and split into mini shards.",
+			"mult": {"damage": 1.45, "count": 1, "pierce": 4, "speed": 1.25},
+			"flags": {"overcharge": 1, "prism_split": 1}},
 	},
 }
 
@@ -1061,6 +1097,7 @@ const WEAPON_SHEET := {
 	"knife": "knife", "axe": "axe", "lightning": "lightning", "whip": "whip",
 	"holy_water": "flask", "boomerang": "boomerang", "orbit": "orbit",
 	"bolt": "bolt", "aura": "aura", "fireball": "fireball", "javelin": "javelin",
+	"runestone": "runestone",
 }
 
 # Human-readable text for behaviour flags, shown on level-up cards so the
@@ -1079,6 +1116,8 @@ const FLAG_DESC := {
 	"jav_burst": "Emits a shockwave when changing targets",
 	"laser_dash": "Streaks at laser speed, leaving a searing beam",
 	"trail": "Leaves a burning trail behind it",
+	"overcharge": "Final bounce bursts in a shockwave",
+	"prism_split": "Bounces split off mini ricochet shards",
 	"slow": "Slows foes inside",
 	"aoe": "Explodes on impact",
 }
@@ -1228,6 +1267,8 @@ const PASSIVES := {
 	"area": {"name": "Area", "desc": "+10% attack area per rank."},
 	"luck": {"name": "Luck", "desc": "+3% crit chance and better drops per rank."},
 	"growth": {"name": "Growth", "desc": "+8% experience gained per rank."},
+	"duration": {"name": "Sun Dial", "desc": "+15% effect and pool duration per rank."},
+	"echo": {"name": "Echo Ring", "desc": "+1 projectile/attack count at ranks 2 and 5 (max +2)."},
 }
 
 const MAX_WEAPONS := 6

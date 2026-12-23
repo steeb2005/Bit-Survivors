@@ -366,6 +366,8 @@ func recalc_stats() -> void:
 		"area": 1.0 * float(mods.get("area_mult", 1.0)) * (1.0 + 0.10 * float(p.get("area", 0))),
 		"luck": float(mods.get("luck_add", 0.0)) + float(p.get("luck", 0)),
 		"growth": float(mods.get("growth_mult", 1.0)) * (1.0 + 0.08 * float(p.get("growth", 0))),
+		"duration": 1.0 + 0.15 * float(p.get("duration", 0)),
+		"echo": (1 if int(p.get("echo", 0)) >= 2 else 0) + (1 if int(p.get("echo", 0)) >= 5 else 0),
 		"crit": minf(1.0, 0.05 + 0.03 * float(p.get("luck", 0)) + blood_crit_bonus),
 	}
 	stats_changed.emit()
