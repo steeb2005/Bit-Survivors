@@ -52,10 +52,12 @@ const MonolithScript = preload("res://scripts/entities/monolith.gd")
 const SpawnBeamScript = preload("res://scripts/entities/spawn_beam.gd")
 const ForgeMenuScript = preload("res://scripts/ui/forge_menu.gd")
 const ShrineMenuScript = preload("res://scripts/ui/shrine_menu.gd")
+const ChestRewardMenuScript = preload("res://scripts/ui/chest_reward_menu.gd")
 
 var levelup_menu: LevelUpMenu
 var forge_menu: Control
 var shrine_menu: Control
+var chest_reward_menu: Control
 var pause_menu: PauseMenu
 var cheat_menu: Control
 var end_screen: EndScreen
@@ -143,6 +145,10 @@ func _ready() -> void:
 	shrine_menu.main = self
 	menu_layer.add_child(shrine_menu)
 
+	chest_reward_menu = ChestRewardMenuScript.new()
+	chest_reward_menu.main = self
+	menu_layer.add_child(chest_reward_menu)
+
 	pause_menu = PauseMenu.new()
 	pause_menu.main = self
 	menu_layer.add_child(pause_menu)
@@ -165,6 +171,7 @@ func _ready() -> void:
 	SpriteLib.prewarm_shrines()
 	hud.refresh_loadout()
 	Sfx.music_for_map(G.current_map_id())
+	_start_map_prewarm(G.current_map_id())
 	if G.is_gauntlet():
 		_start_gauntlet_stage(true)
 	_play_spawn_beam()
@@ -182,11 +189,11 @@ func _start_map_prewarm(target_map_id: String) -> void:
 	for path in Ground.biome_texture_paths(target_map_id):
 		if not SpriteLib.is_texture_cached(path):
 			_prewarm_tex_queue.append(path)
-	var section: Dictionary = DB.section_for_minute(G.effective_run_minute(), target_map_id)
-	for eid in DB.section_pool(section, 60.0):
-		var s := str(eid)
-		if not _prewarm_enemy_queue.has(s):
-			_prewarm_enemy_queue.append(s)
+	for section in DB.sections_for_map(target_map_id):
+		for eid in DB.section_pool(section, 60.0):
+			var s := str(eid)
+			if not _prewarm_enemy_queue.has(s):
+				_prewarm_enemy_queue.append(s)
 	for b in DB.boss_schedule_for_map(target_map_id):
 		var bid := str(b.get("id", ""))
 		if not bid.is_empty() and not _prewarm_boss_queue.has(bid):
@@ -195,7 +202,8 @@ func _start_map_prewarm(target_map_id: String) -> void:
 
 func _drain_map_prewarm() -> void:
 	if _prewarm_tex_queue.is_empty() and _prewarm_tileset_map.is_empty() \
-			and _prewarm_enemy_queue.is_empty() and _prewarm_boss_queue.is_empty():
+			and _prewarm_enemy_queue.is_empty() and _prewarm_boss_queue.is_empty() \
+			and (not Sfx.music_on or Sfx.is_music_name_cached("boss")):
 		return
 	var deadline := Time.get_ticks_usec() + 2500  # ~2.5ms per frame budget
 	while not _prewarm_tex_queue.is_empty():
@@ -215,6 +223,8 @@ func _drain_map_prewarm() -> void:
 		SpriteLib.boss_frames(_prewarm_boss_queue.pop_front())
 		if Time.get_ticks_usec() >= deadline:
 			return
+	if Sfx.music_on and not Sfx.is_music_name_cached("boss"):
+		Sfx.prewarm_music_name("boss")
 
 
 func _ensure_transition_veil() -> ColorRect:
@@ -944,10 +954,63 @@ func apply_choice(c: Dictionary) -> String:
 	return text
 
 
+func _build_chest_card(c: Dictionary, fallback_text: String) -> Dictionary:
+	var kind := str(c.get("kind", ""))
+	var cid := str(c.get("id", ""))
+	var d_name := fallback_text
+	var d_delta := ""
+	var icon_tex: Texture2D = null
+	var is_evo := kind == "evo"
+	match kind:
+		"new_weapon":
+			d_name = str(DB.WEAPONS[cid]["name"])
+			d_delta = "NEW!"
+			icon_tex = SpriteLib.weapon_icon(cid, false)
+		"weapon":
+			var new_lv := int(G.weapons.get(cid, 1))
+			d_name = str(DB.WEAPONS[cid]["name"])
+			d_delta = "Lv %d -> Lv %d" % [maxi(1, new_lv - 1), new_lv]
+			icon_tex = SpriteLib.weapon_icon(cid, false)
+		"evo":
+			d_name = str(DB.WEAPONS[cid]["evo"]["name"])
+			d_delta = "EVOLVED!"
+			icon_tex = SpriteLib.weapon_icon(cid, true)
+		"new_passive":
+			d_name = str(DB.PASSIVES[cid]["name"])
+			d_delta = "NEW!"
+			icon_tex = SpriteLib.passive_icon(cid)
+		"passive":
+			var new_rk := int(G.passives.get(cid, 1))
+			d_name = str(DB.PASSIVES[cid]["name"])
+			d_delta = "Rank %d -> Rank %d" % [maxi(1, new_rk - 1), new_rk]
+			icon_tex = SpriteLib.passive_icon(cid)
+		"bonus":
+			d_name = fallback_text
+			d_delta = "BONUS"
+			icon_tex = SpriteLib.passive_icon("luck" if cid == "treasure" else "max_hp")
+	return {
+		"kind": kind,
+		"id": cid,
+		"name": d_name,
+		"delta": d_delta,
+		"icon": icon_tex,
+		"is_evo": is_evo,
+	}
+
+
+func _on_chest_reward_closed() -> void:
+	if not levelup_menu.visible and not pause_menu.visible \
+			and (forge_menu == null or not forge_menu.visible) \
+			and (shrine_menu == null or not shrine_menu.visible) \
+			and (cheat_menu == null or not cheat_menu.visible):
+		get_tree().paused = false
+
+
 func open_chest(pos: Vector2) -> void:
 	Fx.sparkle(fx_layer, pos, 1.4)
 	Sfx.play("chest", -2.0)
 	if G.endless:
+		var cards: Array[Dictionary] = []
 		var rewards: PackedStringArray = []
 		var icon_path := ""
 		var any_evo := false
@@ -968,8 +1031,13 @@ func open_chest(pos: Vector2) -> void:
 					icon_path = DB.passive_icon_path(str(c.get("id", "")))
 			if kind == "evo":
 				any_evo = true
-			rewards.append(apply_choice(c))
-		hud.show_chest_reward(L.f("toast.endless_chest_fmt", [" · ".join(rewards)]), icon_path, any_evo)
+			var r_text := apply_choice(c)
+			rewards.append(r_text)
+			cards.append(_build_chest_card(c, r_text))
+		if chest_reward_menu != null and not game_over and not won:
+			chest_reward_menu.open(cards)
+		else:
+			hud.show_chest_reward(L.f("toast.endless_chest_fmt", [" · ".join(rewards)]), icon_path, any_evo)
 		return
 	# Prioritize any ready weapon evolution when opening a boss/elite chest.
 	var c: Dictionary = {}
@@ -987,7 +1055,10 @@ func open_chest(pos: Vector2) -> void:
 		icon_path = DB.weapon_icon_path(str(c.get("id", "")), kind == "evo")
 	elif kind == "new_passive" or kind == "passive":
 		icon_path = DB.passive_icon_path(str(c.get("id", "")))
-	hud.show_chest_reward(L.t("toast.chest") + " " + text, icon_path, kind == "evo")
+	if chest_reward_menu != null and not game_over and not won:
+		chest_reward_menu.open([_build_chest_card(c, text)])
+	else:
+		hud.show_chest_reward(L.t("toast.chest") + " " + text, icon_path, kind == "evo")
 
 
 # ---------------------------------------------------------------------------

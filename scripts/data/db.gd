@@ -450,28 +450,28 @@ const ELITES := {
 # ---------------------------------------------------------------------------
 const BOSSES := {
 	"Slime_King": {"hp": 900.0, "spd": 26.0, "dmg": 14.0, "xp": 60, "scale": 1.6, "r": 12.0, "title": "SLIME KING", "enrage": 120.0, "special": "slime_slam"},
-	"Treant": {"hp": 1700.0, "spd": 22.5, "dmg": 18.0, "xp": 80, "scale": 1.7, "r": 13.0, "title": "ANCIENT TREANT", "enrage": 115.0, "special": "grasping_roots"},
-	"Sand_Golem": {"hp": 2800.0, "spd": 19.0, "dmg": 22.0, "xp": 100, "scale": 1.8, "r": 14.0, "title": "SAND GOLEM", "enrage": 110.0, "special": "seismic_slam"},
-	"Demon_Lord": {"hp": 9000.0, "spd": 29.0, "dmg": 34.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "DEMON LORD", "final": true, "enrage": 95.0, "special": "hellfire_cross"},
-	"Dread_Skull": {"hp": 9000.0, "spd": 30.0, "dmg": 34.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "DREAD SKULL", "final": true, "enrage": 95.0, "special": "skull_inferno"},
-	"Reaper": {"hp": 950.0, "spd": 40.0, "dmg": 16.0, "xp": 65, "scale": 1.5, "r": 12.0, "title": "THE REAPER", "enrage": 115.0, "special": "blink_slash"},
-	"Vampire_Lord": {"hp": 4800.0, "spd": 33.5, "dmg": 26.0, "xp": 130, "scale": 1.8, "r": 14.0, "title": "VAMPIRE LORD", "enrage": 100.0, "special": "blood_nova"},
+	"Treant": {"hp": 2400.0, "spd": 22.5, "dmg": 18.0, "xp": 80, "scale": 1.7, "r": 13.0, "title": "ANCIENT TREANT", "enrage": 115.0, "special": "grasping_roots"},
+	"Sand_Golem": {"hp": 3200.0, "spd": 19.0, "dmg": 22.0, "xp": 100, "scale": 1.8, "r": 14.0, "title": "SAND GOLEM", "enrage": 110.0, "special": "seismic_slam"},
+	"Demon_Lord": {"hp": 8200.0, "spd": 29.0, "dmg": 34.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "DEMON LORD", "final": true, "enrage": 95.0, "special": "hellfire_cross"},
+	"Dread_Skull": {"hp": 6000.0, "spd": 30.0, "dmg": 34.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "DREAD SKULL", "final": true, "enrage": 95.0, "special": "skull_inferno"},
+	"Reaper": {"hp": 1100.0, "spd": 40.0, "dmg": 16.0, "xp": 65, "scale": 1.5, "r": 12.0, "title": "THE REAPER", "enrage": 115.0, "special": "blink_slash"},
+	"Vampire_Lord": {"hp": 2900.0, "spd": 33.5, "dmg": 26.0, "xp": 130, "scale": 1.8, "r": 14.0, "title": "VAMPIRE LORD", "enrage": 100.0, "special": "blood_nova"},
 	# Grass
-	"Sylvan_Hydra": {"hp": 8500.0, "spd": 32.0, "dmg": 32.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "SYLVAN HYDRA", "final": true, "enrage": 95.0, "special": "venom_volley"},
+	"Sylvan_Hydra": {"hp": 5200.0, "spd": 32.0, "dmg": 32.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "SYLVAN HYDRA", "final": true, "enrage": 95.0, "special": "venom_volley"},
 	# Snow
-	"Wendigo": {"hp": 950.0, "spd": 35.0, "dmg": 15.0, "xp": 65, "scale": 1.6, "r": 12.0, "title": "THE WENDIGO", "enrage": 115.0, "special": "triple_pounce"},
-	"Frost_Wyrm": {"hp": 2900.0, "spd": 30.5, "dmg": 23.0, "xp": 110, "scale": 1.8, "r": 14.0, "title": "FROST WYRM", "enrage": 105.0, "special": "ice_breath"},
-	"Ice_Queen": {"hp": 8800.0, "spd": 32.0, "dmg": 33.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "ICE QUEEN", "final": true, "enrage": 95.0, "special": "glacial_barrage"},
+	"Wendigo": {"hp": 1250.0, "spd": 35.0, "dmg": 15.0, "xp": 65, "scale": 1.6, "r": 12.0, "title": "THE WENDIGO", "enrage": 115.0, "special": "triple_pounce"},
+	"Frost_Wyrm": {"hp": 3200.0, "spd": 30.5, "dmg": 23.0, "xp": 110, "scale": 1.8, "r": 14.0, "title": "FROST WYRM", "enrage": 105.0, "special": "ice_breath"},
+	"Ice_Queen": {"hp": 6600.0, "spd": 32.0, "dmg": 33.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "ICE QUEEN", "final": true, "enrage": 95.0, "special": "glacial_barrage"},
 	# Sand
-	"Giant_Scorpion": {"hp": 950.0, "spd": 30.5, "dmg": 15.0, "xp": 65, "scale": 2.15, "r": 16.0, "title": "GIANT SCORPION", "enrage": 115.0, "special": "venom_lob"},
-	"Pharaoh_Lich": {"hp": 9000.0, "spd": 30.5, "dmg": 34.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "PHARAOH LICH", "final": true, "enrage": 95.0, "special": "tomb_curse"},
+	"Giant_Scorpion": {"hp": 1250.0, "spd": 30.5, "dmg": 15.0, "xp": 65, "scale": 2.15, "r": 16.0, "title": "GIANT SCORPION", "enrage": 115.0, "special": "venom_lob"},
+	"Pharaoh_Lich": {"hp": 6600.0, "spd": 30.5, "dmg": 34.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "PHARAOH LICH", "final": true, "enrage": 95.0, "special": "tomb_curse"},
 	# CrystalCaves
-	"Crystal_Wyrm": {"hp": 1800.0, "spd": 33.5, "dmg": 19.0, "xp": 85, "scale": 1.7, "r": 13.0, "title": "CRYSTAL WYRM", "enrage": 110.0, "special": "prism_ricochet"},
-	"Crystal_Titan": {"hp": 3600.0, "spd": 24.0, "dmg": 26.0, "xp": 120, "scale": 1.8, "r": 14.0, "title": "CRYSTAL TITAN", "enrage": 100.0, "special": "shatter_spires"},
-	"Crystal_Crab": {"hp": 9200.0, "spd": 33.5, "dmg": 35.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "CRYSTAL CRAB", "final": true, "enrage": 95.0, "special": "shell_spin"},
+	"Crystal_Wyrm": {"hp": 1550.0, "spd": 33.5, "dmg": 19.0, "xp": 85, "scale": 1.7, "r": 13.0, "title": "CRYSTAL WYRM", "enrage": 110.0, "special": "prism_ricochet"},
+	"Crystal_Titan": {"hp": 3700.0, "spd": 24.0, "dmg": 26.0, "xp": 120, "scale": 1.8, "r": 14.0, "title": "CRYSTAL TITAN", "enrage": 100.0, "special": "shatter_spires"},
+	"Crystal_Crab": {"hp": 7400.0, "spd": 33.5, "dmg": 35.0, "xp": 200, "scale": 2.0, "r": 15.0, "title": "CRYSTAL CRAB", "final": true, "enrage": 95.0, "special": "shell_spin"},
 	# Hell (The Pyre)
-	"Cerberus": {"hp": 1900.0, "spd": 36.0, "dmg": 20.0, "xp": 90, "scale": 1.7, "r": 13.0, "title": "CERBERUS", "enrage": 110.0, "special": "cerberus_tri"},
-	"Buer": {"hp": 3800.0, "spd": 28.0, "dmg": 26.0, "xp": 125, "scale": 1.85, "r": 14.0, "title": "BUER", "enrage": 100.0, "special": "buer_wheel"},
+	"Cerberus": {"hp": 1750.0, "spd": 36.0, "dmg": 20.0, "xp": 90, "scale": 1.7, "r": 13.0, "title": "CERBERUS", "enrage": 110.0, "special": "cerberus_tri"},
+	"Buer": {"hp": 4100.0, "spd": 28.0, "dmg": 26.0, "xp": 125, "scale": 1.85, "r": 14.0, "title": "BUER", "enrage": 100.0, "special": "buer_wheel"},
 }
 
 const BOSS_SCHEDULE := [
@@ -555,8 +555,8 @@ const MAP_FLYBY_EVENTS := {
 
 # Vampire Lord signature attack tuning (staggered Blood Nova + silent Bat flyby swarm).
 const VAMPIRE_NOVA := {
-	"orbs": 18,
-	"orbs_enraged": 24,
+	"orbs": 12,
+	"orbs_enraged": 16,
 	"rings": 2,
 	"bat_swarm": 30,
 	"bat_swarm_enraged": 36,
@@ -1012,9 +1012,9 @@ const WEAPONS := {
 		"behavior": "bow", "damage": 16.0, "cooldown": 0.95, "count": 1,
 		"speed": 540.0, "pierce": 2, "lifetime": 1.25, "knockback": 45.0,
 		"levels": {2: {"count": 1}, 3: {"cooldown": 0.88, "speed": 1.15}, 4: {"pierce": 1},
-			5: {"count": 1}, 6: {"damage": 1.25}, 7: {"cooldown": 0.88, "pierce": 1}, 8: {"count": 2}},
+			5: {"count": 1}, 6: {"damage": 1.25}, 7: {"cooldown": 0.88, "pierce": 1}, 8: {"count": 1}},
 		"evo": {"passive": "might", "name": "Arrow Storm", "desc": "Rapid sniper volley that rains falling energy arrows on impact.",
-			"mult": {"damage": 1.35, "cooldown": 0.72, "pierce": 2, "speed": 1.15},
+			"mult": {"damage": 1.18, "cooldown": 0.84, "pierce": 2, "speed": 1.15},
 			"flags": {"arrow_rain": 1}},
 	},
 	"axe": {
@@ -1070,7 +1070,7 @@ const WEAPONS := {
 		"levels": {2: {"count": 1}, 4: {"count": 1}, 5: {"radius": 1.2},
 			6: {"count": 1}, 7: {"flags": {"nova": 1}}, 8: {"count": 1}},
 		"evo": {"passive": "magnet", "name": "Sacred Orb", "desc": "A hallowed ring of sigil-carved orbs.",
-			"mult": {"count": 2, "area": 1.05, "spin": 1.4}},
+			"mult": {"damage": 1.30, "interval": 0.80, "count": 2, "area": 1.05, "spin": 1.4}},
 	},
 	"bolt": {
 		"name": "Magic Bolt", "desc": "Arcane bolts fire at the nearest foe.",
@@ -1079,7 +1079,7 @@ const WEAPONS := {
 		"levels": {2: {"count": 1}, 4: {"count": 1}, 5: {"flags": {"split": 1}},
 			6: {"pierce": 1}, 8: {"count": 1}},
 		"evo": {"passive": "growth", "name": "Arcane Torrent", "desc": "Continuous overlapping stream of bolts at the nearest foe.",
-			"mult": {"damage": 1.05, "cooldown": 0.17, "pierce": 2, "speed": 1.12}},
+			"mult": {"damage": 1.05, "cooldown": 0.25, "pierce": 2, "speed": 1.12}},
 	},
 	"aura": {
 		"name": "Shuriken", "desc": "Launches spinning shurikens that hover and slice nearby foes.",
@@ -1102,7 +1102,7 @@ const WEAPONS := {
 	},
 	"javelin": {
 		"name": "Javelin", "desc": "A magic javelin hovers nearby, then dashes through foes.",
-		"behavior": "javelin", "damage": 18.0, "cooldown": 4.0, "count": 1,
+		"behavior": "javelin", "damage": 18.0, "cooldown": 2.8, "count": 1,
 		"paths": 1, "speed": 230.0, "area": 1.0, "knockback": 100.0,
 		"levels": {2: {"paths": 1}, 3: {"paths": 1}, 4: {"speed": 1.2},
 			5: {"count": 1}, 6: {"flags": {"jav_burst": 1}}, 7: {"paths": 1}, 8: {"damage": 1.25}},
@@ -1134,7 +1134,7 @@ const WEAPONS := {
 	},
 	"void_rift": {
 		"name": "Void Rift", "desc": "Briefly opens a rift that pulls foes in, marks them (+15% dmg taken), and deals light damage.",
-		"behavior": "void_rift", "damage": 12.0, "cooldown": 3.2, "count": 1,
+		"behavior": "void_rift", "damage": 16.0, "cooldown": 3.2, "count": 1,
 		"radius": 72.0, "duration": 0.65, "interval": 0.40, "speed": 70.0,
 		"area": 1.0, "knockback": 0.0,
 		"levels": {2: {"area": 1.18}, 3: {"cooldown": 0.88}, 4: {"speed": 1.25, "damage": 1.20},

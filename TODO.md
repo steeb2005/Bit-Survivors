@@ -542,3 +542,41 @@ Repurposes the **Void Core** gravity well + mark (`+15%` dmg taken) effect into 
 - [x] Added `void_rift` entry in `scripts/data/db.gd` (`PROJ_SHEETS`, `WEAPON_ICON_FILES` → `Icon_Core_Void.png`, `WEAPON_EVO_ICON_FILES` → `Icon_Event_Horizon.png`, `WEAPON_SHEET`, `WEAPONS`, `FLAG_DESC`, `weapon_stats_text`).
 - [x] Implemented `_fire_void_rifts()` + `VoidRiftNode` in `scripts/weapons/weapon.gd` (reusing `DB.PROJ_SHEETS["void_rift"]` / `FX_Elem_Void_Well.png`, calling `apply_pull` and `apply_status("void")`, and implosion burst on expiry).
 - [x] Added unit checks (`_test_void_rift()`) in `scripts/tools/weapon_mechanic_test.gd`.
+
+---
+
+## Chest Reward Reveal Card (Completed)
+Replaces the easy-to-miss top banner from `hud.show_chest_reward()` with a punchy, **center-screen mini reward card** (pauses gameplay briefly, Vampire Survivors-style) so every chest weapon upgrade, new item, or evolution feels unmistakable.
+
+### Visual Layout
+- **Backdrop:** Soft dark dim overlay (`alpha ~0.50`) so the arena fades back without feeling like a full-page menu.
+- **Card Frame:** Reuses `UiKit.panel("ornament_frame_dark")` centered on screen (`~290×320 px` for 1 reward; auto-expands into a tight horizontal row of up to 3 compact `220×270 px` cards for multi-reward chests).
+  - **Normal upgrade / item:** Warm **gold accent** border & soft gold radial glow behind the icon.
+  - **Evolution (`EVOLVED!`):** Brighter **amber-gold / white** glowing frame, extra sparkle corners, and golden ornamental header flourish.
+- **Card Contents (top → bottom):**
+  1. **Header badge:** `TREASURE` (small dim gold) or **`EVOLVED!`** (bold pulsing gold).
+  2. **Icon container (`84×84 px` nearest-neighbor):** The rewarded weapon/passive/evo icon centered over a subtle rotating **sunburst ray halo** (drawn lightly behind it via `draw_polygon()` or a soft radial glow texture).
+  3. **Item name:** Bold `22 px` gold/white title (e.g., *Hunter's Bow*, *Event Horizon*).
+  4. **Clear state delta line:** e.g. **`NEW!`** · **`Lv 3 → Lv 4`** · **`Rank 2 → Rank 3`** · **`EVOLVED`** (plus optional compact bonus gold line like `+25 Gold` below if a chest grants both).
+  5. **Dismiss hint:** Subtle `SPACE / TAP` footer (`12 px` dim text) — appears after the reveal animation finishes (`~0.35 s` lock so accidental mid-fight clicks don't skip it instantly).
+
+### Animation Timeline
+1. **Pause + Open (`0.00 → 0.24 s`):**
+   - Freeze tree (`get_tree().paused = true`) and fade `_dim` from `0.0 → 0.50` (`0.18 s`, `TRANS_SINE`).
+   - Optional brief **chest-lid / flash pop**: card starts scaled to `0.55×` with `alpha = 0.0` and bounces in to `1.0×` using `TRANS_BACK` + `EASE_OUT` (`0.24 s`), accompanied by the chest chime (`Sfx.play("chest")` / brighter fanfare for evo).
+2. **Icon Reveal (`0.12 → 0.42 s`):**
+   - Weapon/item icon pops from `0.3× → 1.15× → 1.0×` with a quick **white flash tint** (`Color(1.8, 1.8, 1.8) → Color.WHITE`) and a burst of golden pixel sparkles around the icon.
+   - Rotating sunburst rays behind the icon gently spin while the card stays open.
+3. **Idle Hold (`0.42 s+`):**
+   - Card floats gently (`±2 px` vertical sine bob) while the player reads it.
+   - **Normal chest:** Optional auto-dismiss after `~2.2 s` *or* immediate dismiss via `Space` / `Enter` / `Esc` / click / tap.
+   - **Evolution chest:** Stays open until explicitly dismissed (`Space` / click / tap) so the player never misses an evolution.
+4. **Close (`0.00 → 0.16 s`):**
+   - Quick scale-down / fade-out (`1.0× → 0.90×`, `alpha → 0.0`), unpause tree (`get_tree().paused = false`), and optionally trigger a brief **HUD loadout slot pulse** on the rewarded weapon/passive so the eye connects the reward to the bar.
+
+### Implementation Checklist
+- [x] Added `scripts/ui/chest_reward_menu.gd` (reusing `UiKit` panel/dim helpers; `process_mode = PROCESS_MODE_ALWAYS`, rotating sunburst halo, icon flash pop, float bob).
+- [x] Updated `main.open_chest()` in `scripts/main.gd` to open the center card (supports 1 reward normally and 3 compact cards in Endless; keeps banner fallback if needed).
+- [x] Wired `0.35 s` input-guard delay, `Space`/`Enter`/`Esc`/tap dismiss, auto-close (`2.4 s` for normal chests; evolutions wait for explicit dismiss), and `debug_close()` helper for `--uitest`.
+- [ ] Optional polish: pulse the upgraded weapon's icon slot in `hud.gd` for `~1.2 s` after closing.
+- [x] Added checks in `scripts/tools/ui_test.gd` (card opens on chest reward, pauses tree, closes cleanly and resumes tree).

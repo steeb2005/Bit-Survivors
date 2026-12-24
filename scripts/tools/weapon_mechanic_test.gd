@@ -478,6 +478,8 @@ func _test_axe_aoe() -> void:
 		return
 	_check(is_equal_approx(float(p.explode_radius), 60.0),
 			"axe Lv6: explosion radius must be 60px (got %s)" % str(p.explode_radius))
+	hit.global_position = main.player.global_position
+	splash.global_position = main.player.global_position + Vector2(35.0, 0.0)
 	p.global_position = hit.global_position
 	var hp_hit := hit.hp
 	var hp_splash := splash.hp

@@ -1,6 +1,36 @@
 # Bit Survivors — Changelog
 
 
+### 2026-12-24 — 15 Weapons (Arc Lightning & Void Rift), Weapon Upgrade Shrine, Chest Reveal Card, Boss/Gauntlet Rebalance & Web Performance Fixes
+
+- **New Weapons #14 & #15 (`scripts/data/db.gd`, `scripts/weapons/weapon.gd`, `scripts/tools/weapon_mechanic_test.gd`)**:
+  - **Arc Lightning → Storm Orb (`chain_lightning`, `echo` evo):** Replaced `Icon_Lightning.png` (`32×32`) with the electric-blue bolt, reused `Icon_Lightning_Evo.png`, and extracted `Proj_Storm_Orb.png` (`192×48`, `4× 48×48`, cyan + yellow arcs). Base conjures instant jagged bolts from the player (`draw_polyline()`): single-target at Lv 1–2, unlocking chains at Lv 3–8 (up to 6 targets). Evo **Storm Orb** drifts outward slowly (`cooldown: 4.6×` mult) while zapping nearby foes with cyan/yellow arcs and brief slow.
+  - **Void Rift → Event Horizon (`void_rift`, `magnet` evo):** Reuses `Icon_Core_Void.png` (base icon) and `FX_Elem_Void_Well.png` (base rift); added `Icon_Event_Horizon.png` (`32×32`) and dedicated seamless-loop `Proj_Event_Horizon.png` (`192×32`, `6× 32×32`). Base briefly pulls enemies inward with continuous per-frame suction (`0.65 s`, no pulsing) and damages/marks each foe once upon entering the dark core (`core_r`); Evo **Event Horizon** pulses ticks and implodes on collapse (`count: -1`, `cooldown: 1.65`, `duration: +1.15`, `area: 1.18`, `speed: 0.95`, `pull_spd: 1.10×`). Fixed `VoidRiftNode._physics_process()` crash when pulling bosses (`e.get("elite") == true`, immune on `Boss`).
+- **Weapon Reworks, Balance & Hero Exclusivity (`scripts/data/db.gd`, `scripts/weapons/weapon.gd`, `scripts/entities/projectile.gd`, `scripts/autoload/game.gd`, `scripts/main.gd`)**:
+  - **Fireball Evo (Inferno):** Wired the Fire Core `ignite` effect onto `fireball` evo (pooled `ignite` flag reset in `setup_proj`, applied before `Combat.hit()` on direct hits and explosions so even one-shot kills trigger the fiery death blast).
+  - **Crescent Blade / Crimson Rend (`whip`):** Fixed slash phasing through moving enemies by padding hit reach (`reach + 14 px`), forgiving close-range hits (`d <= 22 px`), and giving `SwordSlashArc._physics_process()` live hit detection sharing `hit_ids` across the `0.18 s` swing.
+  - **Sword of Heaven (`lightning`):** Brightened `HeavenBeamStrike` shaft and ground halo alpha for clearer visibility.
+  - **5-Weapon Balance Pass:** Tuned **Hunter's Bow → Arrow Storm** (Lv 8 `count +2 → +1`, Evo `damage 1.35 → 1.18`, `cooldown 0.72 → 0.84`), **Magic Bolt → Arcane Torrent** (Evo `cooldown 0.17 → 0.25`), **Javelin** (base `cooldown 4.0 → 2.8 s`), **Void Rift** (base `damage 12 → 16`), and **Aether Orb → Sacred Orb** (added Evo `damage 1.30`, `interval 0.80`).
+  - **Hero-Exclusive Starters:** Locked `whip` (Knight), `bolt` (Wizard), `bow` (Ranger), and `holy_water` (Cleric) to their matching heroes in normal level-up pools via `DB.weapon_allowed_for_hero()` (Cheat Menu still grants all 15 weapons on any hero).
+- **Forge Anvil → Weapon Upgrade Shrine (`scripts/ui/forge_menu.gd`, `scripts/weapons/weapon.gd`, `scripts/main.gd`, `scripts/core/sprite_lib.gd`, `scripts/tools/ui_test.gd`)**:
+  - Replaced the global Elemental Core picker with 3 instant shrine choices: **Temper Weapon** (`+2` weapon levels, or `+12%` Might fallback), **Sharpen Arsenal** (`+1` passive rank, or `+8%` Might / `-5%` CD fallback), and **Catalyst / Masterwork** (instant evolution if ready, otherwise `+75` Gold, `+60` XP, and `+1` Reroll).
+  - Neutralized `_mod_tint()` to return `Color.WHITE` so weapon sprites keep their custom colors; deleted 4 unused icons (`Icon_Core_{Fire,Frost,Lightning,Poison}.png`) while keeping `Icon_Core_Void.png` for Void Rift.
+- **UI, VFX & Bug Fixes (`scripts/ui/chest_reward_menu.gd`, `scripts/entities/player.gd`, `scripts/entities/monolith.gd`, `scripts/ui/live_title_backdrop.gd`, `scripts/ui/map_select.gd`, `scripts/ui/loc.gd`)**:
+  - **Chest Reward Reveal Card:** Added `ChestRewardMenu` center-screen reveal modal (rotating sunburst halo, icon flash pop, float bob, `0.35 s` input lock, auto-close on normal chests, explicit dismiss on evolutions, supports 3-card Endless chests) and wired into `main.open_chest()`.
+  - **Player Hit-Blink Fix:** Switched i-frame blinking (`visible`) and damage/status tinting (`modulate`) from root `Player` to `sprite` so attached weapons and slashes stay solid and un-tinted when hit.
+  - **Monolith Boss Beacon:** Replaced the `132 px` boss arena ring with a `420 px` vertical biome-colored sky beacon with rising light pulses and compact base halo.
+  - **Menu Backdrop Transition:** Fixed `_fade_rect.z_index = 5` (was behind entities/flyers) and smoothed transitions to a full sine fade (`1.0` alpha) without camera jump/burst spikes.
+  - **Gauntlet Label:** Changed Crystal Caves map-select badge from hardcoded `"STAGE 3"` to `"SECTION III"` (`map.gauntlet_sec_iii`).
+- **Boss & Gauntlet Rebalance (`scripts/data/db.gd`, `scripts/entities/boss.gd`, `scripts/entities/boss_hazard.gd`)**:
+  - Smoothed all 18 bosses' HP across tiers (1st: `900 → 1,750`, 2nd: `2,400 → 4,100`, 3rd/final: `5,200 → 8,200`, fixing spikes like Dungeon's `4,800` Vampire Lord vs Grass's `1,700` Treant and the `3.5×` 2nd→3rd jump).
+  - Trimmed early Gauntlet non-finale 3rd bosses (`0.65×` Stage 1, `0.82×` Stage 2) and softened Gauntlet damage scaling (`0.18 → 0.13` per stage).
+  - Removed **Sylvan Hydra** (`venom_volley`) expanding shockwave ring on its jump slam (kept impact poof and dodgeable venom splashes).
+  - Fixed **Treant** `grasping_roots` showing a lingering frost icon after the root ended (removed redundant `apply_slow`, bumped `apply_root` to `0.90 s`) and lowered the ground telegraph `z_index` from `2` to `0` so it renders below the player.
+- **Performance & Web Lag Fixes (`scripts/main.gd`, `scripts/autoload/sfx.gd`, `scripts/weapons/weapon.gd`)**:
+  - Fixed synchronous Web stalls on boss spawn and the `5:00` mark by calling `_start_map_prewarm(G.current_map_id())` in `Main._ready()`, queueing **all** map sections' enemy pools (not only `early`), and prewarming `"boss"` music (`Sfx.prewarm_music_name("boss")`).
+  - Benchmarked all 15 weapons against 200 live enemies: replaced expensive `sort_custom()` lambdas in **Void Rift** and **Shuriken** with allocation-free `_pick_spaced_targets()` (2.4–5.1× faster peaks) and collapsed **Arc Lightning** to a single `query_circle()` per cast.
+
+
 ### 2026-12-23 — Player Status Effects (8/8), Evolved Weapon Art & VFX (12/12), Runestone + Sun Dial + Echo Ring, The Pyre Music & Mobile Joystick Fix
 
 - **Player Status Effects / Debuffs (8/8 Complete, `assets/sprites/Effects/Status/`, `scripts/entities/player.gd`, `scripts/weapons/weapon.gd`, `scripts/entities/enemy.gd`, `scripts/entities/boss_hazard.gd`, `scripts/ui/cheat_menu.gd`)**:

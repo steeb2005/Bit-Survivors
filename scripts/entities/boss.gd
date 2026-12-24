@@ -65,11 +65,14 @@ func setup(p_main: Node, boss_id: String, pos: Vector2) -> void:
 	scale = Vector2.ONE * float(data.get("scale", 1.0))
 	is_final = bool(data.get("final", false)) and not G.endless and (not G.is_gauntlet() or G.is_gauntlet_final_stage())
 	_enrage_at = float(data.get("enrage", 120.0))
-	if G.is_gauntlet() and G.gauntlet_stage > 0 and not G.endless:
+	if G.is_gauntlet() and not G.endless:
 		var st := float(G.gauntlet_stage)
-		hp *= (1.0 + 0.55 * st)
+		var early_final_trim := 1.0
+		if bool(data.get("final", false)) and not is_final:
+			early_final_trim = 0.65 if G.gauntlet_stage == 0 else (0.82 if G.gauntlet_stage == 1 else 1.0)
+		hp *= (1.0 + 0.55 * st) * early_final_trim
 		max_hp = hp
-		dmg *= (1.0 + 0.18 * st)
+		dmg *= (1.0 + 0.13 * st)
 	if G.endless and G.endless_loop > 0:
 		var lp := float(G.endless_loop)
 		hp *= pow(1.6, lp)
@@ -466,8 +469,7 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 						# Heavy AoE slam hit on impact
 						if global_position.distance_to(pl.global_position) <= 48.0 and pl.invuln <= 0.0:
 							pl.take_damage(dmg * 1.35, global_position)
-						# Emerald shockwave ring + radial venom splash puddles
-						_spawn_ring(global_position, 155.0, 215.0, dmg * 0.90, Color(0.32, 0.95, 0.42))
+						# Radial venom splash puddles (no undodgeable expanding shockwave ring)
 						var splashes := 8 if _enraged else 6
 						for i in splashes:
 							var sa := TAU * float(i) / float(splashes)
@@ -840,45 +842,53 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 					modulate = Color(0.9, 0.2, 0.35, 0.30)
 					Fx.poof(main.fx_layer, global_position, 1.2)
 					_spec_phase = 1
-					_spec_t = 0.70 if _enraged else 0.85
+					_spec_t = 0.55 if _enraged else 0.70
 				elif _spec_phase == 1:
+					if _spec_t <= 0.0:
+						# Arrive first with a brief visible mist wind-up so the player can react.
+						global_position = pl.global_position + Vector2.from_angle(randf() * TAU) * 150.0
+						modulate = Color(0.95, 0.28, 0.42, 0.65)
+						Fx.poof(main.fx_layer, global_position, 1.1)
+						Fx.sparkle(main.fx_layer, global_position, 1.2)
+						_spec_phase = 2
+						_spec_t = 0.38 if _enraged else 0.48
+				elif _spec_phase == 2:
 					if _spec_t <= 0.0:
 						_invuln_mist = false
 						modulate = Color(1, 1, 1)
-						global_position = pl.global_position + Vector2.from_angle(randf() * TAU) * 120.0
 						Fx.sparkle(main.fx_layer, global_position, 1.5)
 						sprite.play("Attack")
 						Sfx.play("boss_roar", -5.0)
 						var n: int = int(cfg["orbs_enraged"]) if _enraged else int(cfg["orbs"])
 						for i in n:
 							var a := TAU * float(i) / float(n)
-							_spawn_orb(global_position, Vector2.from_angle(a) * 135.0, dmg * 0.85,
-								Color(0.95, 0.15, 0.32), 6.5, 3.4)
+							_spawn_orb(global_position, Vector2.from_angle(a) * 115.0, dmg * 0.85,
+								Color(0.95, 0.15, 0.32), 6.0, 3.4)
 						_spec_count = 1
 						if _spec_count >= int(cfg["rings"]):
 							_spec_cycle += 1
-							_end_special(1.4)
+							_end_special(1.5)
 						else:
-							_spec_phase = 2
-							_spec_t = 0.30 if _enraged else 0.38
+							_spec_phase = 3
+							_spec_t = 0.48 if _enraged else 0.62
 				else:
 					if _spec_t <= 0.0:
 						var n: int = int(cfg["orbs_enraged"]) if _enraged else int(cfg["orbs"])
 						var half_step := PI / float(n) * float(_spec_count % 2)
-						var orb_spd := 135.0 + float(_spec_count) * 20.0
+						var orb_spd := 115.0 + float(_spec_count) * 15.0
 						Fx.sparkle(main.fx_layer, global_position, 1.2)
 						sprite.play("Attack")
 						Sfx.play("shoot", -5.0, 0.08)
 						for i in n:
 							var a := half_step + TAU * float(i) / float(n)
 							_spawn_orb(global_position, Vector2.from_angle(a) * orb_spd, dmg * 0.85,
-								Color(1.0, 0.22, 0.42), 6.0, 3.4)
+								Color(1.0, 0.22, 0.42), 5.8, 3.4)
 						_spec_count += 1
 						if _spec_count >= int(cfg["rings"]):
 							_spec_cycle += 1
-							_end_special(1.4)
+							_end_special(1.5)
 						else:
-							_spec_t = 0.30 if _enraged else 0.38
+							_spec_t = 0.48 if _enraged else 0.62
 			else:
 				if _spec_t <= 0.0:
 					sprite.play("Attack")
@@ -997,7 +1007,7 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 						h.erupt_sfx = (_spec_count == 0)
 						_spec_count += 1
 					if _spec_t <= 0.0:
-						_spawn_ring(global_position, 145.0, 225.0, dmg * 0.90, Color(0.48, 0.92, 1.0))
+						_spawn_ring(global_position, 145.0, 155.0, dmg * 0.90, Color(0.48, 0.92, 1.0))
 						var shards := 8 if _enraged else 6
 						for i in shards:
 							var sa := TAU * float(i) / float(shards)
@@ -1080,7 +1090,7 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 						Sfx.play("shoot", -6.0, 0.2)
 						_spec_count += 1
 						if _spec_count >= 3:
-							_spawn_ring(global_position, 190.0, 240.0, dmg * 0.95, Color(0.45, 0.92, 1.0))
+							_spawn_ring(global_position, 190.0, 170.0, dmg * 0.95, Color(0.45, 0.92, 1.0))
 							_spec_cycle += 1
 							_end_special(1.3)
 						else:
@@ -1293,7 +1303,7 @@ func _tick_special(delta: float, pl: Player, dir: Vector2, _dist: float) -> void
 						Sfx.play("bolt", -12.0, 0.22)
 						_spec_count += 1
 					if _spec_t <= 0.0:
-						_spawn_ring(global_position, 155.0, 235.0, dmg * 0.92, Color(0.88, 0.42, 1.0))
+						_spawn_ring(global_position, 155.0, 165.0, dmg * 0.92, Color(0.88, 0.42, 1.0))
 						var burst := 10 if _enraged else 8
 						for i in burst:
 							var ba := TAU * float(i) / float(burst)

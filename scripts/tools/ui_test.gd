@@ -146,6 +146,18 @@ func run(tree: SceneTree) -> bool:
 			smenu.call("_on_skip")
 		await _wait(tree, 2)
 		_ok(smenu != null and not smenu.visible, "greed shrine menu did not close")
+
+		# Verify Chest Reward Reveal Card opens, pauses, and closes cleanly.
+		var cmenu: Control = main.get("chest_reward_menu")
+		main.call("open_chest", Vector2.ZERO)
+		await _wait(tree, 2)
+		_ok(cmenu != null and cmenu.visible, "chest reward card did not open")
+		_ok(tree.paused, "chest reward card did not pause tree")
+		if cmenu != null and cmenu.visible:
+			cmenu.call("debug_close")
+		await _wait(tree, 2)
+		_ok(cmenu != null and not cmenu.visible, "chest reward card did not close")
+		_ok(not tree.paused, "tree stayed paused after chest reward closed")
 		main.call("open_shrine_menu", "blood_altar")
 		await _wait(tree, 2)
 		_ok(smenu != null and smenu.visible and int(smenu.call("card_count")) == 3, "blood shrine menu expected 3 cards")

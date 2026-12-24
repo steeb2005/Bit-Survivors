@@ -214,7 +214,7 @@ func setup_bone_hand(p_main: Node, pos: Vector2, p_delay: float, p_dmg: float, p
 	slow_mult = 0.55
 	slow_dur = 0.65
 	lifetime = p_delay + 0.68
-	z_index = 2
+	z_index = 0
 	queue_redraw()
 
 
@@ -243,7 +243,7 @@ func setup_grasping_roots(p_main: Node, pos: Vector2, p_delay: float, p_dmg: flo
 	slow_mult = p_slow_mult
 	slow_dur = p_slow_dur
 	lifetime = p_delay + 0.68
-	z_index = 2
+	z_index = 0
 	queue_redraw()
 
 
@@ -585,18 +585,16 @@ func _tick_grasping_roots(delta: float, pl: Player) -> void:
 		if global_position.distance_to(pl.global_position) <= radius + 4.0 and pl.invuln <= 0.0:
 			_hit_player = true
 			pl.take_damage(damage, global_position)
-			pl.apply_slow(slow_mult, slow_dur)
 			if pl.has_method("apply_root"):
-				pl.apply_root(0.75)
+				pl.apply_root(0.90)
 		return
 	# Active snare window while the roots are fully raised (~0.30s after eruption).
 	if not _hit_player and _age <= delay + 0.30:
 		if global_position.distance_to(pl.global_position) <= radius + 4.0 and pl.invuln <= 0.0:
 			_hit_player = true
 			pl.take_damage(damage, global_position)
-			pl.apply_slow(slow_mult, slow_dur)
 			if pl.has_method("apply_root"):
-				pl.apply_root(0.75)
+				pl.apply_root(0.90)
 	if _age >= lifetime:
 		queue_free()
 

@@ -164,6 +164,51 @@ func _spawn_proj(sheet_key: String, pos: Vector2) -> Projectile:
 	return p
 
 
+func _pick_spaced_targets(origin: Vector2, pool: Array, count: int, min_sep: float) -> Array[Vector2]:
+	var targets: Array[Vector2] = []
+	if count <= 0 or pool.is_empty():
+		return targets
+	var sep_sq := min_sep * min_sep
+	var used_idx: Dictionary = {}
+	for _slot in count:
+		var best_i := -1
+		var best_d := INF
+		var best_pos := Vector2.ZERO
+		for i in pool.size():
+			if used_idx.has(i):
+				continue
+			var e = pool[i]
+			if e == null or not is_instance_valid(e) or not e.alive:
+				continue
+			var ep: Vector2 = e.global_position
+			var d: float = origin.distance_squared_to(ep)
+			if d >= best_d:
+				continue
+			var too_close := false
+			for tp in targets:
+				if tp.distance_squared_to(ep) < sep_sq:
+					too_close = true
+					break
+			if not too_close:
+				best_d = d
+				best_i = i
+				best_pos = ep
+		if best_i >= 0:
+			used_idx[best_i] = true
+			targets.append(best_pos)
+	if targets.size() < count:
+		for i in pool.size():
+			if targets.size() >= count:
+				break
+			if used_idx.has(i):
+				continue
+			var e = pool[i]
+			if e == null or not is_instance_valid(e) or not e.alive:
+				continue
+			targets.append(e.global_position)
+	return targets
+
+
 func _nearest_target(max_r: float) -> Node2D:
 	return main.grid.nearest_into(player.global_position, max_r, _near_buf)
 
@@ -553,35 +598,11 @@ func _fire_sawblades() -> void:
 	var kb := float(stats["knockback"])
 	var slow := float(stats.get("slow", 0.0))
 	var rad := float(stats.get("radius", 16.0))
-	var candidates: Array = []
+	var pl_pos := player.global_position
 	var found: Array = _buf
 	found.clear()
-	main.grid.query_circle(player.global_position, 280.0, found)
-	for e in found:
-		if e != null and is_instance_valid(e) and e.alive:
-			candidates.append(e)
-	var pl_pos := player.global_position
-	candidates.sort_custom(func(a: Node2D, b: Node2D) -> bool:
-		return pl_pos.distance_squared_to(a.global_position) < pl_pos.distance_squared_to(b.global_position))
-	# Pick up to n well-spaced enemy targets so shurikens land on distinct clusters.
-	var targets: Array[Vector2] = []
-	for e in candidates:
-		if targets.size() >= n:
-			break
-		var ep: Vector2 = e.global_position
-		var too_close := false
-		for tp in targets:
-			if tp.distance_squared_to(ep) < 36.0 * 36.0:
-				too_close = true
-				break
-		if not too_close:
-			targets.append(ep)
-	for e in candidates:
-		if targets.size() >= n:
-			break
-		var ep: Vector2 = e.global_position
-		if not targets.has(ep):
-			targets.append(ep)
+	main.grid.query_circle(pl_pos, 280.0, found)
+	var targets := _pick_spaced_targets(pl_pos, found, n, 36.0)
 	var fallback_ang := randf() * TAU
 	var meta: Array = DB.PROJ_SHEETS["aura_evo" if is_evolved else "aura"]
 	for i in n:
@@ -733,16 +754,19 @@ func _fire_chain_lightning() -> void:
 
 	var used: Dictionary = {}
 	var any_hit := false
+	# Single spatial query covering cast + chain reach instead of re-querying per bounce.
+	_buf.clear()
+	main.grid.query_circle(pl_pos, cast_range + chain_range, _buf)
+	var cast_r_sq := cast_range * cast_range
+	var chain_r_sq := chain_range * chain_range
 	for _b in n:
-		_buf.clear()
-		main.grid.query_circle(pl_pos, cast_range, _buf)
 		var target: Node2D = null
-		var best_d := INF
+		var best_d := cast_r_sq
 		for e in _buf:
 			if e == null or not is_instance_valid(e) or not e.alive or used.has(e.get_instance_id()):
 				continue
-			var d := pl_pos.distance_squared_to(e.global_position)
-			if d < best_d:
+			var d: float = pl_pos.distance_squared_to(e.global_position)
+			if d <= best_d:
 				best_d = d
 				target = e
 		if target == null:
@@ -762,15 +786,14 @@ func _fire_chain_lightning() -> void:
 			cur_dmg *= 0.85
 			if step >= chains:
 				break
-			_buf.clear()
-			main.grid.query_circle(cur_target.global_position, chain_range, _buf)
 			var next_t: Node2D = null
-			var next_d := INF
+			var next_d := chain_r_sq
+			var cur_pos := cur_target.global_position
 			for e in _buf:
 				if e == null or not is_instance_valid(e) or not e.alive or used.has(e.get_instance_id()):
 					continue
-				var d := cur_target.global_position.distance_squared_to(e.global_position)
-				if d < next_d:
+				var d: float = cur_pos.distance_squared_to(e.global_position)
+				if d <= next_d:
 					next_d = d
 					next_t = e
 			cur_target = next_t
@@ -925,30 +948,7 @@ func _fire_void_rifts() -> void:
 	var found: Array = _buf
 	found.clear()
 	main.grid.query_circle(pl_pos, 280.0, found)
-	var candidates: Array = []
-	for e in found:
-		if e != null and is_instance_valid(e) and e.alive:
-			candidates.append(e)
-	candidates.sort_custom(func(a: Node2D, b: Node2D) -> bool:
-		return pl_pos.distance_squared_to(a.global_position) < pl_pos.distance_squared_to(b.global_position))
-	var targets: Array[Vector2] = []
-	for e in candidates:
-		if targets.size() >= n:
-			break
-		var ep: Vector2 = e.global_position
-		var too_close := false
-		for tp in targets:
-			if tp.distance_squared_to(ep) < 72.0 * 72.0:
-				too_close = true
-				break
-		if not too_close:
-			targets.append(ep)
-	for e in candidates:
-		if targets.size() >= n:
-			break
-		var ep: Vector2 = e.global_position
-		if not targets.has(ep):
-			targets.append(ep)
+	var targets := _pick_spaced_targets(pl_pos, found, n, 72.0)
 	var fallback_ang := randf() * TAU
 	var meta: Array = DB.PROJ_SHEETS["void_rift_evo" if is_evolved else "void_rift"]
 	for i in n:
@@ -1036,8 +1036,9 @@ class VoidRiftNode extends Node2D:
 				continue
 			var d: float = e.global_position.distance_to(global_position)
 			if d > 2.0:
-				var resist := 0.35 if bool(e.get("elite")) else 1.0
-				e.global_position = e.global_position.move_toward(global_position, minf(d - 1.0, pull_spd * resist * delta))
+				var resist := 0.0 if e is Boss else (0.35 if e.get("elite") == true else 1.0)
+				if resist > 0.0:
+					e.global_position = e.global_position.move_toward(global_position, minf(d - 1.0, pull_spd * resist * delta))
 			# Base: hit each enemy once as soon as it enters the dark core (no pulsing).
 			if not is_evo:
 				var eid: int = e.get_instance_id()

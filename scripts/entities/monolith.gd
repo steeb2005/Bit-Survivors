@@ -156,7 +156,7 @@ func _draw() -> void:
 		return
 
 	if boss_active:
-		_draw_biome_boss_ring(col, pulse, rot)
+		_draw_boss_beacon(col, pulse)
 	else:
 		# Pre-activation touch ring & rune circle
 		draw_circle(Vector2.ZERO, radius, Color(col.r, col.g, col.b, 0.08 + 0.05 * pulse))
@@ -187,7 +187,41 @@ func _draw() -> void:
 		draw_rect(Rect2(px - sz * 0.5, py - sz * 0.5, sz, sz), mcol)
 
 
-## Distinct biome-specific aura ring surrounding the Monolith while its boss is alive.
+## Towering biome-colored sky beacon emitted by the Monolith while its boss is alive.
+func _draw_boss_beacon(col: Color, pulse: float) -> void:
+	var beam_h := 420.0
+	var w_outer := 30.0 + 6.0 * pulse
+	var w_mid := 15.0 + 3.0 * pulse
+	var w_core := 6.5 + 1.5 * pulse
+
+	# Soft vertical beam segmented upward so it fades cleanly into the sky.
+	var segs := 7
+	var seg_h := beam_h / float(segs)
+	for i in segs:
+		var t := float(i) / float(segs)
+		var fade := pow(1.0 - t, 1.35)
+		var y_top := -16.0 - float(i + 1) * seg_h
+		draw_rect(Rect2(-w_outer * 0.5, y_top, w_outer, seg_h + 1.0), Color(col.r, col.g, col.b, (0.14 + 0.06 * pulse) * fade))
+		draw_rect(Rect2(-w_mid * 0.5, y_top, w_mid, seg_h + 1.0), Color(col.r, col.g, col.b, (0.28 + 0.08 * pulse) * fade))
+		draw_rect(Rect2(-w_core * 0.5, y_top, w_core, seg_h + 1.0), Color(1.0, 0.98, 0.95, (0.58 + 0.16 * pulse) * fade))
+
+	# Rising light pulses traveling up the beacon column.
+	for i in 2:
+		var pt := fmod(_pulse_t * 0.85 + float(i) * 0.5, 1.0)
+		var py := -16.0 - pt * (beam_h * 0.88)
+		var pa := sin(pt * PI) * 0.65
+		var pw := w_mid * (1.0 - pt * 0.35)
+		draw_rect(Rect2(-pw * 0.5, py - 5.0, pw, 10.0), Color(1.0, 0.98, 0.92, pa))
+
+	# Compact elliptical pedestal glow directly beneath the monolith (no giant arena ring).
+	draw_set_transform(Vector2(0.0, 2.0), 0.0, Vector2(1.0, 0.42))
+	var base_r := 26.0 + 4.0 * pulse
+	draw_circle(Vector2.ZERO, base_r, Color(col.r, col.g, col.b, 0.30 + 0.12 * pulse))
+	draw_arc(Vector2.ZERO, base_r * 0.92, 0.0, TAU, 24, Color(1.0, 0.97, 0.92, 0.65 + 0.20 * pulse), 2.0, false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Unused legacy placeholder kept out of draw path — replaced by _draw_boss_beacon().
 func _draw_biome_boss_ring(col: Color, pulse: float, rot: float) -> void:
 	var r := boss_ring_radius
 	var ripple := fmod(_pulse_t * 0.55, 1.0)

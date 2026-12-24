@@ -1016,29 +1016,26 @@ func _smoke_test_shrines(main: Node) -> bool:
 			printerr("[smoke] FAIL: javelin shrine upgrade did not refresh count: ", jav_before, "->", jav_after, " lvl=", main.weapon_nodes["javelin"].lvl)
 			ok = false
 
-	# 3. Forge Anvil: instant touch spawns fast swarm ring + 3-card Forge Overlay -> equips Global Elemental Core (max 2)
-	clear_elements()
+	# 3. Forge Anvil (Weapon Upgrade Shrine): instant touch spawns fast swarm ring + 3-card upgrade menu
 	var enemies_before: int = main.enemies.size()
 	var forge: Node2D = main.spawn_shrine("forge_anvil", main.player.global_position, true)
 	forge._physics_process(0.016)
 	var swarm_ok: bool = main.enemies.size() > enemies_before
 	var fmenu = main.get("forge_menu")
 	var forge_open_ok: bool = fmenu != null and fmenu.visible and int(fmenu.call("card_count")) == 3 and get_tree().paused
+	var prev_w_sum := 0
+	for wid in weapons:
+		prev_w_sum += int(weapons[wid])
+	var prev_might: float = float(stats.get("might", 1.0))
 	if forge_open_ok:
 		fmenu.call("debug_pick", 0)
-	var forge_pick_ok: bool = elements.size() == 1 and fmenu != null and not fmenu.visible and not get_tree().paused
-	# Verify max 2 slots cap via a second and third equip
-	var forge2: Node2D = main.spawn_shrine("forge_anvil", main.player.global_position, true)
-	forge2._physics_process(0.016)
-	if fmenu != null and fmenu.visible:
-		fmenu.call("debug_pick", 0)
-	var forge3: Node2D = main.spawn_shrine("forge_anvil", main.player.global_position, true)
-	forge3._physics_process(0.016)
-	if fmenu != null and fmenu.visible:
-		fmenu.call("debug_pick", 0)
-	var cap_ok := elements.size() == DB.ELEMENT_CORE_MAX
-	if not (swarm_ok and forge_open_ok and forge_pick_ok and cap_ok):
-		printerr("[smoke] FAIL: forge_anvil swarm=", swarm_ok, " open=", forge_open_ok, " pick=", forge_pick_ok, " cap=", cap_ok, " elems=", elements)
+	var new_w_sum := 0
+	for wid in weapons:
+		new_w_sum += int(weapons[wid])
+	var upgraded_ok: bool = new_w_sum > prev_w_sum or float(stats.get("might", 1.0)) > prev_might
+	var forge_pick_ok: bool = upgraded_ok and fmenu != null and not fmenu.visible and not get_tree().paused
+	if not (swarm_ok and forge_open_ok and forge_pick_ok):
+		printerr("[smoke] FAIL: forge_anvil swarm=", swarm_ok, " open=", forge_open_ok, " pick=", forge_pick_ok, " upgraded=", upgraded_ok)
 		ok = false
 
 	return ok

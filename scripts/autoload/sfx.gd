@@ -156,13 +156,21 @@ func music_for_map(map_id: String) -> void:
 
 ## Loads and caches the music stream for `map_id` without playing it yet.
 func prewarm_music(map_id: String) -> void:
-	if not music_on:
+	prewarm_music_name(map_music(map_id))
+
+
+func prewarm_music_name(music_name: String) -> void:
+	if not music_on or not MUSIC.has(music_name):
 		return
-	_get_music_stream(map_music(map_id))
+	_get_music_stream(music_name)
 
 
 func is_music_cached(map_id: String) -> bool:
 	return _music_streams.has(map_music(map_id))
+
+
+func is_music_name_cached(music_name: String) -> bool:
+	return _music_streams.has(music_name)
 
 
 func _get_music_stream(music_name: String) -> AudioStream:
