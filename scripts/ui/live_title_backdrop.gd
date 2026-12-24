@@ -152,6 +152,7 @@ func _ready() -> void:
 
 	_fade_rect = ColorRect.new()
 	_fade_rect.color = Color(0.03, 0.04, 0.06, 0.0)
+	_fade_rect.z_index = 5  # above _floor_layer (0), _entities (1), flyers (2), _fx_overlay (3); still below UI (z=0 absolute)
 	_fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fade_rect)
@@ -182,15 +183,13 @@ func set_biome(new_biome: String, animate := true) -> void:
 	if _fade_tween != null and _fade_tween.is_valid():
 		_fade_tween.kill()
 	_fade_tween = create_tween()
-	_fade_tween.tween_property(_fade_rect, "color:a", 0.72, 0.22).set_trans(Tween.TRANS_SINE)
+	_fade_tween.tween_property(_fade_rect, "color:a", 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_fade_tween.tween_callback(func() -> void:
 		biome_id = new_biome
-		_pan_burst = 90.0
-		_cam_pos += Vector2(64.0, 20.0)
-		_shared_cam = _cam_pos
 		_apply_biome(biome_id)
 	)
-	_fade_tween.tween_property(_fade_rect, "color:a", 0.0, 0.35).set_trans(Tween.TRANS_SINE)
+	_fade_tween.tween_interval(0.06)
+	_fade_tween.tween_property(_fade_rect, "color:a", 0.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 func _apply_biome(bid: String) -> void:
