@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6iuvlwvrwbvd"
-path="res://.godot/imported/Icon_Whip_Evo.png-d5197fee7718c3abe0f13db4c16fa968.ctex"
+uid="uid://dgy68f08gan7h"
+path="res://.godot/imported/Icon_Shuriken.png-0f067ff1693d7cb2a367c379abbcef2b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Weapons/Icons/Icon_Whip_Evo.png"
-dest_files=["res://.godot/imported/Icon_Whip_Evo.png-d5197fee7718c3abe0f13db4c16fa968.ctex"]
+source_file="res://assets/sprites/Weapons/Icons/Icon_Shuriken.png"
+dest_files=["res://.godot/imported/Icon_Shuriken.png-0f067ff1693d7cb2a367c379abbcef2b.ctex"]
 
 [params]
 

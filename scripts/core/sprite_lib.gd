@@ -155,8 +155,6 @@ static func prewarm_shrines() -> void:
 		shrine_texture(sid)
 	for mid in DB.MAP_ORDER:
 		monolith_texture(mid)
-	for eid in DB.ELEMENT_ORDER:
-		element_icon(eid)
 
 
 static func hero_frames(id: String) -> SpriteFrames:

@@ -37,6 +37,8 @@ const BOSS_ANIMS := [
 const PROJ_SHEETS := {
 	"knife": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Knife.png", 16, 16, 4, 10],
 	"knife_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Knife_Evo.png", 24, 16, 4, 18],
+	"bow": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Bow_Arrow.png", 32, 16, 4, 14.0],
+	"bow_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Arrow_Storm.png", 48, 24, 4, 18.0],
 	"axe": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Axe.png", 16, 16, 4, 10],
 	"axe_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Axe_Evo.png", 20, 20, 4, 14],
 	"boomerang": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Boomerang.png", 16, 16, 4, 10],
@@ -45,20 +47,23 @@ const PROJ_SHEETS := {
 	"holy_flames": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Holy_Water_Flames.png", 16, 24, 6, 10],
 	"holy_flames_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Holy_Water_Flames_Evo.png", 16, 24, 6, 12],
 	"demon_flames": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Demon_Flames.png", 16, 24, 6, 10],
-	"lightning": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Lightning.png", 16, 32, 4, 10],
-	"lightning_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Lightning_Evo.png", 40, 64, 4, 14],
-	"whip": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Whip.png", 96, 32, 8, 34.0],
-	"whip_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Whip_Evo.png", 96, 32, 8, 32.0],
+	"lightning": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Sword_Of_Heaven.png", 48, 64, 4, 11.0],
+	"lightning_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Judgment.png", 64, 72, 4, 11.0],
+	"whip": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Crescent_Blade.png", 48, 48, 4, 26.0],
+	"whip_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Crimson_Rend.png", 48, 48, 4, 24.0],
 	"orbit": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Orbit_Base.png", 16, 16, 4, 8],
 	"orbit_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Orbit_Orb.png", 16, 16, 4, 10],
 	"bolt": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Magic_Bolt.png", 16, 16, 4, 10],
 	"bolt_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Magic_Bolt_Evo.png", 16, 16, 4, 14],
-	"aura": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Aura_Base.png", 96, 96, 4, 8],
-	"aura_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Aura.png", 96, 96, 4, 8],
+	"aura": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Shuriken.png", 32, 32, 4, 18.0],
+	"aura_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Tempest_Star.png", 32, 32, 4, 22.0],
 	"fireball": [SPRITES_DIR + "/Effects/pvfx/fireball_flight.png", 72, 32, 6, 14.3],
 	"fireball_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Fireball_Evo.png", 44, 32, 4, 14],
 	"runestone": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Runestone.png", 16, 16, 4, 12],
 	"runestone_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Runestone_Evo.png", 24, 24, 4, 14],
+	"storm_orb": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Storm_Orb.png", 48, 48, 4, 10.0],
+	"void_rift": [SPRITES_DIR + "/Effects/FX_Elem_Void_Well.png", 32, 32, 6, 18.0],
+	"void_rift_evo": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Event_Horizon.png", 32, 32, 6, 12.0],
 	"javelin": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin.png", 32, 32, 1, 1],
 	"javelin_attack": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin_Attack.png", 32, 32, 1, 1],
 	"javelin_evo_attack": [SPRITES_DIR + "/Weapons/Projectiles/Proj_Javelin_Evo_Attack.png", 32, 32, 1, 1],
@@ -126,31 +131,37 @@ const PASSIVE_ICON_ORDER := ["might", "armor", "max_hp", "regen", "move_speed", 
 # the atlas cell at the same flat index (row 0 for weapons, row 1 for passives).
 const WEAPON_ICON_FILES := {
 	"knife": ICON_DIR + "/Icon_Knife.png",
+	"bow": ICON_DIR + "/Icon_Bow.png",
 	"axe": ICON_DIR + "/Icon_Axe.png",
-	"lightning": ICON_DIR + "/Icon_Lightning.png",
-	"whip": ICON_DIR + "/Icon_Whip.png",
+	"lightning": ICON_DIR + "/Icon_Sword_Of_Heaven.png",
+	"whip": ICON_DIR + "/Icon_Crescent_Blade.png",
 	"holy_water": ICON_DIR + "/Icon_Holy_Water.png",
 	"boomerang": ICON_DIR + "/Icon_Boomerang.png",
 	"orbit": ICON_DIR + "/Icon_Orbit_Base.png",
 	"bolt": ICON_DIR + "/Icon_Magic_Bolt.png",
-	"aura": ICON_DIR + "/Icon_Aura_Base.png",
+	"aura": ICON_DIR + "/Icon_Shuriken.png",
 	"fireball": ICON_DIR + "/Icon_Fireball.png",
 	"javelin": ICON_DIR + "/Icon_Javelin.png",
 	"runestone": ICON_DIR + "/Icon_Runestone.png",
+	"chain_lightning": ICON_DIR + "/Icon_Lightning.png",
+	"void_rift": ICON_DIR + "/Icon_Core_Void.png",
 }
 const WEAPON_EVO_ICON_FILES := {
 	"knife": ICON_DIR + "/Icon_Knife_Evo.png",
+	"bow": ICON_DIR + "/Icon_Arrow_Storm.png",
 	"axe": ICON_DIR + "/Icon_Axe_Evo.png",
-	"lightning": ICON_DIR + "/Icon_Lightning_Evo.png",
-	"whip": ICON_DIR + "/Icon_Whip_Evo.png",
+	"lightning": ICON_DIR + "/Icon_Judgment.png",
+	"whip": ICON_DIR + "/Icon_Crimson_Rend.png",
 	"holy_water": ICON_DIR + "/Icon_Holy_Water_Evo.png",
 	"boomerang": ICON_DIR + "/Icon_Boomerang_Evo.png",
 	"orbit": ICON_DIR + "/Icon_Orbit_Orb.png",
 	"bolt": ICON_DIR + "/Icon_Magic_Bolt_Evo.png",
-	"aura": ICON_DIR + "/Icon_Aura_Evo.png",
+	"aura": ICON_DIR + "/Icon_Tempest_Star.png",
 	"fireball": ICON_DIR + "/Icon_Fireball_Evo.png",
 	"javelin": ICON_DIR + "/Icon_Javelin_Evo.png",
 	"runestone": ICON_DIR + "/Icon_Runestone_Evo.png",
+	"chain_lightning": ICON_DIR + "/Icon_Lightning_Evo.png",
+	"void_rift": ICON_DIR + "/Icon_Event_Horizon.png",
 }
 const PASSIVE_ICON_FILES := {
 	"might": ICON_DIR + "/Icon_Might.png",
@@ -168,10 +179,6 @@ const PASSIVE_ICON_FILES := {
 }
 
 const ELEMENT_ICON_FILES := {
-	"fire": ICON_DIR + "/Icon_Core_Fire.png",
-	"frost": ICON_DIR + "/Icon_Core_Frost.png",
-	"lightning": ICON_DIR + "/Icon_Core_Lightning.png",
-	"poison": ICON_DIR + "/Icon_Core_Poison.png",
 	"void": ICON_DIR + "/Icon_Core_Void.png",
 }
 
@@ -223,7 +230,7 @@ const HEROES := {
 		"file": SPRITES_DIR + "/Heroes/Hero_Knight.png",
 		"weapon": "whip",
 		"color": Color(0.65, 0.78, 1.0),
-		"desc": "Sturdy frontliner. Starts with the Whip.",
+		"desc": "Sturdy frontliner. Starts with the Crescent Blade.",
 		"mods": {"max_hp": 110, "armor": 1},
 	},
 	"Wizard": {
@@ -235,9 +242,9 @@ const HEROES := {
 	},
 	"Ranger": {
 		"file": SPRITES_DIR + "/Heroes/Hero_Ranger.png",
-		"weapon": "knife",
+		"weapon": "bow",
 		"color": Color(0.65, 1.0, 0.72),
-		"desc": "Speedy skirmisher. +10% move speed, Knife start.",
+		"desc": "Speedy skirmisher. +10% move speed, Hunter's Bow start.",
 		"mods": {"max_hp": 100, "speed_mult": 1.10},
 	},
 	"Cleric": {
@@ -988,32 +995,42 @@ const WEAPONS := {
 		"evo": {"passive": "might", "name": "Blade Storm", "desc": "A relentless rapid-fire barrage of blades where you face.",
 			"mult": {"damage": 1.0, "count": 2, "pierce": 2, "cooldown": 0.62}},
 	},
+	"bow": {
+		"name": "Hunter's Bow", "desc": "Fires piercing arrows directly at the nearest foe.",
+		"behavior": "bow", "damage": 16.0, "cooldown": 0.95, "count": 1,
+		"speed": 540.0, "pierce": 2, "lifetime": 1.25, "knockback": 45.0,
+		"levels": {2: {"count": 1}, 3: {"cooldown": 0.88, "speed": 1.15}, 4: {"pierce": 1},
+			5: {"count": 1}, 6: {"damage": 1.25}, 7: {"cooldown": 0.88, "pierce": 1}, 8: {"count": 2}},
+		"evo": {"passive": "might", "name": "Arrow Storm", "desc": "Rapid sniper volley that rains falling energy arrows on impact.",
+			"mult": {"damage": 1.35, "cooldown": 0.72, "pierce": 2, "speed": 1.15},
+			"flags": {"arrow_rain": 1}},
+	},
 	"axe": {
 		"name": "Axe", "desc": "Heavy axes arc overhead, piercing foes.",
 		"behavior": "lob", "damage": 24.0, "cooldown": 1.75, "count": 1,
 		"speed": 360.0, "pierce": 3, "lifetime": 2.4, "knockback": 130.0,
-		"levels": {3: {"count": 1}, 5: {"flags": {"lob_return": 1}},
+		"levels": {3: {"count": 1}, 5: {"count": 1},
 			6: {"flags": {"aoe": 60.0}}, 8: {"damage": 1.2, "pierce": 2}},
 		"evo": {"passive": "luck", "name": "Reaper's Edge", "desc": "Fires spinning axes in all directions.",
 			"mult": {"damage": 1.25, "count": 6, "pierce": 4}},
 	},
 	"lightning": {
-		"name": "Lightning", "desc": "Bolts smite random enemies on screen.",
+		"name": "Sword of Heaven", "desc": "Shines heavenly light on random foes, then drops spectral blades.",
 		"behavior": "strike", "damage": 34.0, "cooldown": 2.15, "count": 1,
 		"area": 1.0, "knockback": 100.0,
 		"levels": {4: {"flags": {"double_strike": 1}}, 5: {"flags": {"chain": 1}},
 			6: {"count": 1}, 8: {"count": 1}},
-		"evo": {"passive": "cooldown", "name": "Thunderstorm", "desc": "The sky is always angry.",
+		"evo": {"passive": "cooldown", "name": "Judgment", "desc": "Golden angelic blades crash down in blinding pillars of light.",
 			"mult": {"damage": 1.5, "count": 2, "area": 1.5}},
 	},
 	"whip": {
-		"name": "Whip", "desc": "Lashes the space beside you.",
-		"behavior": "whip", "damage": 13.0, "cooldown": 1.25, "count": 1,
-		"area": 1.0, "knockback": 160.0,
-		"levels": {2: {"area": 1.2}, 4: {"flags": {"both_sides": 1}},
-			5: {"area": 1.3}, 6: {"flags": {"lifesteal": 0.02}}, 7: {"area": 1.3}},
-		"evo": {"passive": "armor", "name": "Bloody Tear", "desc": "Crimson lashes front and back that drink the blood of foes.",
-			"mult": {"damage": 1.7, "area": 1.3}, "flags": {"lifesteal": 0.03}},
+		"name": "Crescent Blade", "desc": "Sweeps a wide arc toward the nearest foe in any direction.",
+		"behavior": "whip", "damage": 16.0, "cooldown": 1.25, "count": 1,
+		"area": 1.0, "knockback": 150.0,
+		"levels": {2: {"area": 1.18}, 3: {"cooldown": 0.92}, 4: {"area": 1.18},
+			5: {"cooldown": 0.90}, 6: {"area": 1.20}, 7: {"cooldown": 0.90}, 8: {"area": 1.20}},
+		"evo": {"passive": "armor", "name": "Crimson Rend", "desc": "Wide red double-fan cleave that rends foes and drinks their blood.",
+			"mult": {"damage": 1.65, "area": 1.35, "cooldown": 0.85}, "flags": {"lifesteal": 0.03}},
 	},
 	"holy_water": {
 		"name": "Holy Water", "desc": "Flasks burst into burning ground around you.",
@@ -1053,13 +1070,14 @@ const WEAPONS := {
 			"mult": {"damage": 1.05, "cooldown": 0.17, "pierce": 2, "speed": 1.12}},
 	},
 	"aura": {
-		"name": "Halo", "desc": "A holy field burns nearby foes.",
-		"behavior": "aura", "damage": 6.5, "cooldown": 0.0, "count": 1,
-		"area": 1.0, "interval": 0.6, "radius": 38.0, "knockback": 0.0,
-		"levels": {2: {"area": 1.12}, 3: {"flags": {"holy_burst": 1}}, 4: {"area": 1.12},
-			5: {"flags": {"slow": 0.7}}, 6: {"interval": 0.85}, 8: {"area": 1.12}},
-		"evo": {"passive": "regen", "name": "Seraph's Seal", "desc": "Hallowed ground that slows the wicked.",
-			"mult": {"area": 1.25, "damage": 1.4}, "flags": {"slow": 0.45}},
+		"name": "Shuriken", "desc": "Launches spinning shurikens that hover and slice nearby foes.",
+		"behavior": "sawblade", "damage": 10.0, "cooldown": 3.2, "count": 2,
+		"area": 1.0, "duration": 2.6, "interval": 0.35, "radius": 16.0, "knockback": 35.0,
+		"levels": {2: {"count": 1}, 3: {"duration": 0.8}, 4: {"damage": 1.2},
+			5: {"count": 1}, 6: {"interval": 0.80}, 7: {"duration": 0.8}, 8: {"count": 2}},
+		"evo": {"passive": "regen", "name": "Tempest Star", "desc": "Glowing vortex stars that slow, pull, and shred foes.",
+			"mult": {"damage": 1.5, "count": 2, "interval": 0.65, "duration": 1.2},
+			"flags": {"slow": 0.55}},
 	},
 	"fireball": {
 		"name": "Fireball", "desc": "A roaring bolt of flame that pierces.",
@@ -1067,8 +1085,8 @@ const WEAPONS := {
 		"speed": 325.0, "pierce": 2, "lifetime": 1.85, "area": 1.0, "knockback": 110.0, "aoe": 0.0,
 		"levels": {3: {"count": 1}, 4: {"flags": {"aoe": 60.0}}, 5: {"pierce": 1},
 			6: {"area": 1.3}, 7: {"flags": {"trail": 1}}},
-		"evo": {"passive": "area", "name": "Inferno", "desc": "A colossal fireball that blazes a scorching trail.",
-			"mult": {"damage": 1.65, "area": 1.75, "pierce": 3}, "flags": {"aoe": 85.0, "trail": 1}},
+		"evo": {"passive": "area", "name": "Inferno", "desc": "A colossal fireball that blazes a scorching trail and ignites foes.",
+			"mult": {"damage": 1.65, "area": 1.75, "pierce": 3}, "flags": {"aoe": 85.0, "trail": 1, "ignite": 1}},
 	},
 	"javelin": {
 		"name": "Javelin", "desc": "A magic javelin hovers nearby, then dashes through foes.",
@@ -1090,6 +1108,30 @@ const WEAPONS := {
 			"mult": {"damage": 1.45, "count": 1, "pierce": 4, "speed": 1.25},
 			"flags": {"overcharge": 1, "prism_split": 1}},
 	},
+	"chain_lightning": {
+		"name": "Arc Lightning", "desc": "Conjures a bolt at the nearest foe. Gains chain jumps as it levels up.",
+		"behavior": "chain_lightning", "damage": 16.0, "cooldown": 1.05, "count": 1,
+		"chains": 0, "radius": 240.0, "speed": 60.0, "duration": 4.0, "interval": 0.30,
+		"area": 1.0, "knockback": 35.0,
+		"levels": {2: {"damage": 1.25}, 3: {"chains": 1}, 4: {"chains": 1, "area": 1.15},
+			5: {"cooldown": 0.88, "damage": 1.20}, 6: {"chains": 1},
+			7: {"chains": 1, "area": 1.15}, 8: {"chains": 1, "cooldown": 0.86}},
+		"evo": {"passive": "echo", "name": "Storm Orb", "desc": "Conjures a slow-moving ball of lightning that zaps nearby foes.",
+			"mult": {"damage": 1.35, "cooldown": 4.6, "duration": 0.8, "chains": 2},
+			"flags": {"storm_orb": 1}},
+	},
+	"void_rift": {
+		"name": "Void Rift", "desc": "Briefly opens a rift that pulls foes in, marks them (+15% dmg taken), and deals light damage.",
+		"behavior": "void_rift", "damage": 12.0, "cooldown": 3.2, "count": 1,
+		"radius": 72.0, "duration": 0.65, "interval": 0.40, "speed": 70.0,
+		"area": 1.0, "knockback": 0.0,
+		"levels": {2: {"area": 1.18}, 3: {"cooldown": 0.88}, 4: {"speed": 1.25, "damage": 1.20},
+			5: {"count": 1}, 6: {"area": 1.18, "cooldown": 0.90},
+			7: {"damage": 1.25}, 8: {"count": 1, "flags": {"implode": 1}}},
+		"evo": {"passive": "magnet", "name": "Event Horizon", "desc": "A sustained singularity that pulses, drags packs inward, and implodes on collapse.",
+			"mult": {"damage": 1.35, "area": 1.18, "count": -1, "cooldown": 1.65, "duration": 1.15, "interval": 0.78, "speed": 0.95},
+			"flags": {"implode": 1}},
+	},
 }
 
 # Weapon id -> projectile sheet key used for its visuals.
@@ -1098,16 +1140,18 @@ const WEAPON_SHEET := {
 	"holy_water": "flask", "boomerang": "boomerang", "orbit": "orbit",
 	"bolt": "bolt", "aura": "aura", "fireball": "fireball", "javelin": "javelin",
 	"runestone": "runestone",
+	"bow": "bow",
+	"chain_lightning": "storm_orb",
+	"void_rift": "void_rift",
 }
 
 # Human-readable text for behaviour flags, shown on level-up cards so the
 # player can tell what a new mechanic actually does.
 const FLAG_DESC := {
 	"ricochet": "Ricochets off the arena edges",
-	"lob_return": "Flies back to you after the apex",
 	"double_strike": "Each bolt strikes twice",
 	"chain": "Chains to a 2nd nearby foe",
-	"both_sides": "Lashes in front, then cracks behind you",
+	"both_sides": "Fires a wave forward and behind you",
 	"lifesteal": "Heals you for a share of damage dealt",
 	"blessed_font": "Spreads in a wide ring and ticks faster",
 	"split": "Splits into shards on the first hit",
@@ -1118,6 +1162,10 @@ const FLAG_DESC := {
 	"trail": "Leaves a burning trail behind it",
 	"overcharge": "Final bounce bursts in a shockwave",
 	"prism_split": "Bounces split off mini ricochet shards",
+	"arrow_rain": "First hit rains 3 falling energy arrows",
+	"storm_orb": "Conjures a drifting ball of lightning that zaps nearby foes",
+	"ignite": "Ignites foes; killed burning foes explode in a fiery blast",
+	"implode": "Collapses in a gravity burst when it expires",
 	"slow": "Slows foes inside",
 	"aoe": "Explodes on impact",
 }
@@ -1128,6 +1176,7 @@ const FLAG_DESC := {
 const LEVEL_BONUS_DESC := {
 	"area": "Area",
 	"radius": "Orb radius",
+	"chains": "Chain jumps",
 	"speed": "Projectile speed",
 	"interval": "Interval",
 	"knockback": "Knockback",
@@ -1405,6 +1454,7 @@ static func weapon_stats(id: String, lvl: int, evo: bool) -> Dictionary:
 		"area": float(w.get("area", 1.0)) * auto_area,
 		"speed": float(w.get("speed", 400.0)),
 		"pierce": int(w.get("pierce", 1)),
+		"chains": int(w.get("chains", 0)),
 		"knockback": float(w.get("knockback", 60.0)),
 		"lifetime": float(w.get("lifetime", 1.5)),
 		"interval": float(w.get("interval", 0.5)),
@@ -1426,7 +1476,7 @@ static func weapon_stats(id: String, lvl: int, evo: bool) -> Dictionary:
 			for k in bonus:
 				var v = bonus[k]
 				match k:
-					"count", "pierce", "paths":
+					"count", "pierce", "paths", "chains":
 						s[k] = int(s[k]) + int(v)
 					"duration":
 						s[k] = float(s[k]) + float(v)
@@ -1444,7 +1494,7 @@ static func weapon_stats(id: String, lvl: int, evo: bool) -> Dictionary:
 		for k in e.get("mult", {}):
 			var v = e["mult"][k]
 			match k:
-				"count", "pierce", "paths":
+				"count", "pierce", "paths", "chains":
 					s[k] = int(s[k]) + int(v)
 				"duration":
 					s[k] = float(s[k]) + float(v)
@@ -1511,7 +1561,7 @@ const BEHAVIOR_DESC := {
 	"nearest": "Rapid line where you face",
 	"lob": "Lobbed arc",
 	"strike": "Random strikes on screen",
-	"whip": "Melee slash beside you",
+	"whip": "Sweeping crescent arc toward nearest foe",
 	"pool": "Burning ring around you",
 	"boomerang": "Out and back",
 	"orbit": "Orbiting shields",
@@ -1550,6 +1600,15 @@ static func weapon_stat_lines(id: String, lvl: int, evo: bool) -> Array:
 		"strike":
 			lines.append("Radius: %dpx" % int(round(26.0 * float(s["area"]))))
 			lines.append("Knockback: %d" % int(s["knockback"]))
+		"chain_lightning":
+			lines.append("Chains: %d" % int(s["chains"]))
+			lines.append("Range: %dpx" % int(round(float(s["radius"]) * minf(1.4, float(s["area"])))))
+			lines.append("Knockback: %d" % int(s["knockback"]))
+		"void_rift":
+			lines.append("Rifts: %d" % int(s["count"]))
+			lines.append("Radius: %dpx" % int(round(float(s["radius"]) * float(s["area"]))))
+			lines.append("Duration: %ss" % _fmt_secs(s["duration"]))
+			lines.append("Tick interval: %ss" % _fmt_secs(s["interval"]))
 		"whip":
 			lines.append("Knockback: %d" % int(s["knockback"]))
 		"pool":

@@ -21,8 +21,14 @@ var ricochet_overcharge := false
 var ricochet_split := false
 var ricochet_seek := false
 var _ricochet_hits := 0
-var lob_return := false  # lobbed weapon arcs back to the player after the apex
+var base_hit_radius := 0.0
+var lifesteal := 0.0
+var lifesteal_cap := 2.5
+var _lifesteal_healed := 0.0
+var arrow_rain := false
+var _arrow_rain_done := false
 var trail := false       # leaves burning ground behind as it travels
+var ignite := false      # applies Fire Core burn + corpse explosion on kill
 var weapon: Node = null  # owning weapon (for lifesteal flags etc.)
 var weapon_id := ""      # owning weapon id for damage tracking
 var main: Node = null
@@ -76,7 +82,13 @@ func setup_proj(p_main: Node, sheet_key: String, pos: Vector2) -> void:
 	ricochet_split = false
 	ricochet_seek = false
 	_ricochet_hits = 0
-	lob_return = false
+	base_hit_radius = 0.0
+	lifesteal = 0.0
+	lifesteal_cap = 2.5
+	_lifesteal_healed = 0.0
+	arrow_rain = false
+	ignite = false
+	_arrow_rain_done = false
 	trail = false
 	weapon = null
 	weapon_id = ""
@@ -191,12 +203,6 @@ func _physics_process(delta: float) -> void:
 			vel.y += gravity * delta
 			position += vel * delta
 			rotation += spin * delta
-			# Boomerang Return (Axe Lv5): once the arc peaks, steer home for a
-			# second hit on the way back.
-			if lob_return and vel.y > -60.0:
-				var pl := G.player
-				if pl != null and pl.alive:
-					vel = vel.move_toward((pl.global_position - global_position).normalized() * 360.0, 1800.0 * delta)
 		"flask":
 			vel.y += gravity * delta
 			position += vel * delta
@@ -275,12 +281,15 @@ func _check_hits() -> void:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	var radius := 8.0
-	match behavior:
-		"lob": radius = 9.0
-		"boomerang": radius = 10.0
-		"homing": radius = 7.0
-		"ricochet": radius = 9.0 * scale.x
-		_: radius = 6.0
+	if base_hit_radius > 0.0:
+		radius = base_hit_radius
+	else:
+		match behavior:
+			"lob": radius = 9.0
+			"boomerang": radius = 10.0
+			"homing": radius = 7.0
+			"ricochet": radius = 9.0 * scale.x
+			_: radius = 6.0
 	var found: Array = _hit_buf
 	found.clear()
 	# Projectiles scale their hit radius with the owning weapon's area, so
@@ -296,8 +305,17 @@ func _check_hits() -> void:
 		if _hits.has(eid) and float(_hits[eid]) > now:
 			continue
 		_hits[eid] = now + rehit if rehit >= 0.0 else 1e9
-		Combat.hit(main, e, damage, global_position, knockback, 2.0, weapon_id)
+		if ignite and e.has_method("apply_status"):
+			e.apply_status("fire", damage, weapon_id)
+		var dealt := Combat.hit(main, e, damage, global_position, knockback, 2.0, weapon_id)
+		if lifesteal > 0.0 and dealt > 0.0 and _lifesteal_healed < lifesteal_cap and G.player != null and G.player.alive:
+			var gain := minf(dealt * lifesteal, lifesteal_cap - _lifesteal_healed)
+			_lifesteal_healed += gain
+			G.player.heal(gain, false)
 		Sfx.play("hit", -14.0, 0.15)
+		if arrow_rain and not _arrow_rain_done:
+			_arrow_rain_done = true
+			_spawn_arrow_rain(e.global_position)
 		if behavior == "ricochet":
 			_ricochet_hits += 1
 			if ricochet_bounces > 0:
@@ -324,6 +342,31 @@ func _check_hits() -> void:
 			if _pierce_left <= 0:
 				_expire()
 				return
+
+
+## Arrow Storm evo: first hit drops 3 falling energy arrows around the impact spot.
+func _spawn_arrow_rain(impact_pos: Vector2) -> void:
+	if main == null:
+		return
+	var dmg_sub := damage * 0.55
+	for i in 3:
+		var ox := (float(i) - 1.0) * 18.0 + randf_range(-6.0, 6.0)
+		var spawn_pos := impact_pos + Vector2(ox, -110.0 - randf_range(0.0, 26.0))
+		var s: Projectile = main.acquire_proj()
+		main.projectiles.add_child(s)
+		s.setup_proj(main, "bow_evo", spawn_pos)
+		s.behavior = "linear"
+		s.vel = Vector2(0.0, 460.0)
+		s.rotation = PI * 0.5
+		s.damage = dmg_sub
+		s.pierce = 1
+		s._pierce_left = 1
+		s.lifetime = 0.42
+		s.knockback = knockback * 0.35
+		s.scale = Vector2.ONE * 0.90
+		s.arrow_rain = false
+		s.weapon = null
+		s.weapon_id = weapon_id
 
 
 ## Runestone / Prism Shatter: evolved shards seek nearest un-hit enemy within
@@ -420,6 +463,8 @@ func _explode() -> void:
 	main.grid.query_circle(global_position, explode_radius, _boom_buf)
 	for e in _boom_buf:
 		if e != null and is_instance_valid(e) and e.alive:
+			if ignite and e.has_method("apply_status"):
+				e.apply_status("fire", damage, weapon_id)
 			Combat.hit(main, e, damage, global_position, knockback, 2.0, weapon_id)
 	_release()
 

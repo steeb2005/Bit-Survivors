@@ -349,3 +349,196 @@ Balances the roster to **12 weapons & 12 passive items**, allowing every single 
 - [ ] More heroes / weapon evolutions
 - [ ] Steam/itch packaging pipeline
 - [ ] Soundtrack polish: trim ~7 s fade-out tail and/or set custom loop points in `tools/import_music.py` / OGG import settings so loops repeat seamlessly.
+
+---
+
+## Whip → Sword Redo (Completed)
+Reworked the **Whip** weapon slot (`whip` / `armor` evo pairing) into **Crescent Blade → Crimson Rend**.
+
+### Completed Design & Assets
+- [x] **Base Weapon Name:** **Crescent Blade** — fires an outward-traveling **V-shaped sword wave** toward the **nearest enemy**, piercing along its path.
+- [x] **Evo Weapon Name:** **Crimson Rend** (`armor` passive pairing) — fires a **wider, red double-fan V-wave** (looks like two sweeping crimson fan slashes attacking together) with enhanced piercing, knockback, and lifesteal.
+- [x] **Base Icon:** `Icon_Crescent_Blade.png` (`32×32`, extracted from reference).
+- [x] **Evo Icon:** `Icon_Crimson_Rend.png` (`32×32`, extracted from reference).
+- [x] **Base Projectile:** `Proj_Crescent_Blade.png` (`192×48`, 4× `48×48`, player-attached icy crescent cleave at `26 fps`).
+- [x] **Evo Projectile & VFX:** `Proj_Crimson_Rend.png` (`192×48`, 4× `48×48`, player-attached wide red twin-fan cleave at `24 fps`).
+- [x] **Code & Tests:** Reworked `whip` in `scripts/data/db.gd`, `scripts/weapons/weapon.gd`, `scripts/entities/projectile.gd` (added `base_hit_radius` & per-projectile `lifesteal`).
+
+---
+
+## Knife → Bow & Arrow Redo (Completed)
+Reworked the **Knife** weapon slot (`knife` / `might` evo pairing) into **Hunter's Bow → Arrow Storm**.
+
+### Planned Design & Assets
+- [ ] **Base Weapon Name:** **Hunter's Bow** — rapidly fires piercing arrows in the direction you face (keeps Knife's rapid-fire line + piercing identity).
+- [ ] **Evo Weapon Name:** **Arrow Storm** (`might` passive pairing) — unleashes a rapid 3-row multi-wave barrage of glowing wind/energy arrows straight ahead.
+- [x] **Base Icon (`Icon_Bow.png`, `32×32`):** *(extracted & wired in `db.gd`)*
+  - Diagonal wooden recurve bow angled bottom-left to top-right, borderless with a dark brown-black outline (`#1c1414`).
+  - Warm oak/walnut curved limbs with subtle brass/steel grip wrap in the center and a taut pale-cream bowstring.
+  - One simple iron-tipped arrow nocked across the bowstring with crisp white/brown fletching pointing toward the top-right.
+- [x] **Base Projectile (`Proj_Bow_Arrow.png`, `128×16`, 4× `32×16` horizontal strip, facing `+X`):** *(extracted & wired in `db.gd`)*
+  - Slim, crisp wooden arrow shaft pointing right with a sharp steel-silver arrowhead (bright white leading tip highlight) and small pale-cream/tan feather fletching at the tail.
+  - Subtle 4-frame animation: faint silver/white speed-streak shimmer gliding behind the fletching.
+- [x] **Evo Icon (`Icon_Arrow_Storm.png`, `32×32`):** *(extracted & wired in `db.gd`)*
+  - Larger, ornate **composite warbow** with dark iron/obsidian limbs, glowing **golden-cyan rune inlays**, and gold-winged tips (borderless, crisp dark outline).
+  - Nocked with a glowing **radiant golden-white/cyan energy arrow** crackling with small spark flecks around the bowstring and arrowhead.
+- [x] **Evo Projectile (`Proj_Arrow_Storm.png`, `128×16`, 4× `32×16` horizontal strip, facing `+X`):** *(extracted & wired in `db.gd`)*
+  - Sleek **glowing golden-amber / pale-cyan energy arrow** with a blazing white-hot spearhead, bright luminous shaft, and fanned glowing feather/wind-trail wings at the tail.
+  - 4-frame animation: pulsing bright core and crisp trailing wind/spark flecks peeling off the tail as it speeds forward.
+- [ ] **Code & Tests:** Update `knife` entry in `scripts/data/db.gd`, icon/projectile paths, hero starting-weapon description if referenced, `scripts/tools/weapon_mechanic_test.gd`, and `GAMEDATA.md`.
+
+---
+
+## Aura → Spinning Blade Redo (Planned)
+Rework the **Halo / Aura** weapon slot (`aura` / `regen` evo pairing) into **Sawblade → Maelstrom Saw**.
+
+### Functionality
+- **Base — Sawblade:**
+  - Launches **2 spinning sawblades** outward a short/mid distance (toward nearby foes or spaced evenly around the player).
+  - Once each blade reaches its landing spot, it **hovers and spins in place for a duration** (`2.6 s` base, scales with **Sun Dial** / `duration`), repeatedly damaging any enemy that touches it every `0.35 s` with light knockback.
+  - Despawns with a crisp spark/poof when its duration expires.
+- **Evo — Maelstrom Saw (`regen` passive pairing):**
+  - Launches larger, faster-spinning **radiant teal/gold vortex blades** (`dmg ×1.5`, `area ×1.35`, `+2` blades, `tick ×0.65`, `+1.2 s` duration).
+  - **Slows** enemies touching the blade (`0.55×`) and **gently pulls** nearby foes inward toward the spinning teeth for continuous shredding.
+
+### Per-Level Progression (starts at 2 blades)
+- **Lv 1:** `2` blades · `10` dmg · `3.2 s` cd · `2.6 s` duration · `0.35 s` tick
+- **Lv 2:** **+1 blade** (`3` total)
+- **Lv 3:** **+0.8 s duration** (`3.4 s`)
+- **Lv 4:** **area ×1.20** (wider spinning blades)
+- **Lv 5:** **+1 blade** (`4` total)
+- **Lv 6:** **tick interval ×0.80** (faster slice ticks)
+- **Lv 7:** **area ×1.20** + **+0.8 s duration** (`4.2 s`)
+- **Lv 8:** **+2 blades** (`6` total)
+
+### Icon & Projectile Descriptions
+- [x] **Base Icon (`Icon_Sawblade.png`, `32×32`):** *(extracted & wired in `db.gd`)*
+  - Centered circular **steel sawblade** with 8 sharp hooked teeth (borderless, crisp dark navy-black outline `#181425`).
+  - Brushed silver-grey face with cool steel-blue shading, small inner bolt ring, and a warm brass/iron center axle hole.
+  - Subtle pale-white motion-glint ticks along two outer teeth so it reads as spinning even as a static icon.
+- [x] **Base Projectile (`Proj_Sawblade.png`, `128×32`, 4× `32×32` horizontal strip):** *(rotated 4-frame spin strip extracted & wired in `db.gd`)*
+  - Top-down circular **silver-steel sawblade** matching the icon silhouette with dark outer bevel and bright white-silver cutting tips.
+  - 4-frame smooth rotation animation (`16 fps`) with subtle white motion-blur arcs along the outer teeth as it spins in place.
+- [ ] **Evo Icon (`Icon_Maelstrom_Saw.png`, `32×32`):**
+  - Ornate, larger **razor vortex blade** with jagged crescent-hooked dark-steel teeth edged in **glowing cyan/emerald-white** energy and a bright **golden-white star core** at the hub (borderless, dark outline).
+  - Small floating teal/gold spark flecks orbiting the outer rim for instant evolved readability.
+- [ ] **Evo Projectile (`Proj_Maelstrom_Saw.png`, `128×32`, 4× `32×32` horizontal strip):**
+  - Wide glowing **cyan-white & gold energy sawblade** with swept razor teeth, inner swirling vortex ring, and radiant white-hot cutting edge.
+  - 4-frame rapid spin animation (`20 fps`) with rotating energy-streak trails and bright spark flecks shedding off the rim.
+- [ ] **Code & Tests:** Rework `aura` in `scripts/data/db.gd`, replace permanent ring logic in `scripts/weapons/weapon.gd` with hovering timed sawblade nodes (or `behavior: "sawblade"`), update `scripts/tools/weapon_mechanic_test.gd` and `GAMEDATA.md`.
+
+---
+
+## Lightning → Sword of Heaven Redo (Completed)
+Re-themed the **Lightning** weapon slot (`lightning` / `cooldown` evo pairing) into **Sword of Heaven → Judgment**, keeping the **exact same random sky-strike mechanic** (instant strikes on random on-screen enemies, Lv 4 `double_strike`, Lv 5 `chain`).
+
+### Icon & Projectile Descriptions
+- [x] **Base Icon (`Icon_Sword_Of_Heaven.png`, `32×32`):** *(extracted & wired in `db.gd`)*
+  - Vertical **celestial steel blade** pointing straight down (borderless, crisp dark navy-black outline `#181425`).
+  - Bright silver-white cutting edges with pale ice-blue flat shading, compact winged **brass/gold crossguard**, white-wrapped grip, and a small rounded gold pommel.
+  - Faint pale-gold/white halo ring or soft vertical glint ticks right behind the crossguard so it reads unmistakably as a heavenly blade.
+- [x] **Base Projectile / VFX (`Proj_Sword_Of_Heaven.png`, `192×64`, 4× `48×64` horizontal strip):** *(extracted & wired in `db.gd` + `HeavenBeamStrike` light shaft telegraph in `main.gd`)*
+  - Sleek **spectral silver-white greatsword** plunging straight down hilt-up onto the enemy (`40×64` tall vertical strike matching current lightning footprint).
+  - 4-frame animation: F1 gleaming downward flash/streak above target → F2 blade slams cleanly into the ground → F3 bright white-cyan impact flare & small ground spark ring → F4 blade dissolves upward into faint silver sparks.
+- [x] **Evo Icon (`Icon_Judgment.png`, `32×32`):** *(extracted & wired in `db.gd`)*
+  - Larger, ornate **angelic greatsword** pointing straight down with wide **golden feathered/winged crossguard**, radiant **white-gold glowing blade core** edged in pale cyan, and a glowing gem/star pommel (borderless, dark outline).
+  - Crisp floating golden spark flecks & a bright diamond halo ring behind the hilt for instant evolved readability.
+- [x] **Evo Projectile / VFX (`Proj_Judgment.png`, `256×72`, 4× `64×72` horizontal strip):** *(extracted & wired in `db.gd` + `HeavenBeamStrike` light shaft telegraph in `main.gd`)*
+  - Massive **golden-cyan angelic greatsword** surrounded by a bright vertical beam streak crashing down from the sky.
+  - 4-frame animation: F1 blinding golden-white sky shaft descending → F2 colossal blade embeds deep with bright white core → F3 wide **gold & cyan shockwave crack ring** + radial spark burst at the impact point → F4 radiant feathers/sparks dissolving upward.
+- [ ] **Code & Tests:** Update `lightning` display names (`Sword of Heaven` / `Judgment`), icon/projectile paths, and `PROJ_SHEETS` cell sizes in `scripts/data/db.gd` (plus `GAMEDATA.md`).
+
+---
+
+## Forge Anvil Rework & Elemental Core Design Bank (Planned)
+
+### Forge Anvil → Weapon Upgrade Shrine (Option A — Completed)
+Removed global Elemental Cores from the Forge Anvil (and neutralised `_mod_tint()` so custom weapon sprites keep their true colors) and turned the anvil into a clean, instant **Weapon Upgrade Shrine** offering 3 choices:
+- [x] **Temper Weapon:** `+2 levels` to a chosen owned weapon (or `+1` if Lv 7; fallback `+12%` Might if all maxed).
+- [x] **Sharpen Arsenal:** `+1 rank` to a chosen owned passive (fallback `+8%` Might / `-5%` Cooldown).
+- [x] **Catalyst / Masterwork:** Instant **evolution** if any owned weapon is Lv 8 + has its linked passive (otherwise `+75` Gold + `+60` XP + `+1` free Reroll).
+- [x] **Code & Cleanup:** Replaced `scripts/ui/forge_menu.gd` card flow, made `_mod_tint()` return `Color.WHITE` in `scripts/weapons/weapon.gd`, deleted unused `Icon_Core_{Fire,Frost,Lightning,Poison}.png` (kept `Icon_Core_Void.png` for `void_rift`), removed prewarm loop in `scripts/core/sprite_lib.gd`, and updated `scripts/main.gd` + `scripts/tools/ui_test.gd`.
+
+### Saved Elemental Effects Bank (Repurpose into Future Weapons / Evos)
+Don't delete the Elemental Core / reaction code ideas — move each effect onto its **own dedicated weapon or evolution** so every weapon stays clean and thematic:
+- **Fire Core (Ignite + Chain Explosion on Death):**
+  - *Best fit:* **Fireball → Inferno** (enemies killed by Inferno explode and ignite neighbors) — or a new **Cinder Bomb / Ember Flail** weapon.
+- **Frost Core (Chill + Freeze + Shatter into 4 Ice Shards):**
+  - *Best fit:* New **Frost Nova / Glacier Lance** weapon (freezes packs in place, shattering killed enemies into 4 piercing ice shards).
+- **Lightning / Storm Core (Chain Arc + `SHATTER` reaction w/ Frost):**
+  - *Best fit:* New **Tesla Coil / Storm Orb** weapon (fills the freed-up lightning slot after **Lightning → Sword of Heaven**!), chaining arcs across packs.
+- **Poison Core (Stacking Venom DoT + `COMBUST` reaction w/ Fire):**
+  - *Best fit:* New **Plague Flask / Venom Darts** weapon (or **Scarab/Scorpion**-themed boss-drop weapon that stacks venom and spreads on death).
+- **Void Core (Gravity Pull / Execute + Implosion):**
+  - *Best fit:* New **Black Hole / Rift Orb** weapon (pulls crowds together before imploding — moves the vortex identity off **Tempest Star** if ever desired).
+- **Cross-Weapon Synergies (Optional future bonus):**
+  - Instead of global cores, let **specific pairs of owned weapons** naturally trigger reactions (e.g. owning **Fireball + Plague Flask** → `COMBUST`, owning **Frost Nova + Tesla Coil** → `SHATTER`). Way more rewarding and intuitive than picking abstract cores from an anvil!
+
+---
+
+## New Weapon #14 — Player-Conjured Lightning → Ball Lightning (Completed)
+Adds a dedicated **player-conjured lightning** weapon (`chain_lightning`, separate from the reworked `lightning` slot which is now **Sword of Heaven → Judgment**).
+
+### Assets
+- [x] **Base Icon (`assets/sprites/Weapons/Icons/Icon_Lightning.png`, `32×32`):** *(replaced old yellow bolt with the uploaded electric-blue/cyan lightning bolt with transparent background & spark flecks)*
+- [x] **Evo Icon (`assets/sprites/Weapons/Icons/Icon_Lightning_Evo.png`, `32×32`):** *(already in repo — dark storm cloud discharging cyan & yellow lightning)*
+- [x] **Evo Projectile (`assets/sprites/Weapons/Projectiles/Proj_Storm_Orb.png`, `192×48`, 4× `48×48` strip):** Extracted from uploaded 4-frame ball lightning reference with transparent background.
+- [x] **Bolt VFX (`ChainLightningArc` procedural `draw_polyline()`):** Crisp multi-segment jagged electric-blue/white arcs (cyan-yellow for evo) drawn from the **player** (base) or **orb center** (evo) straight to each struck enemy, fading over `0.19 s`.
+
+### Mechanics
+- **Base — Arc Lightning (`behavior: "chain_lightning"`):**
+  - Conjures instant jagged lightning bolts from the player to the **nearest enemy within `240 px`**.
+  - **Lv 1–2:** Strikes **only 1 enemy** with **no chaining**.
+  - **Lv 3–8:** Unlocks **chaining** (`+1` jump at Lv 3, 4, 6, 7, 8 → up to **5 chain jumps / 6 targets total**), scaling damage, cooldown, and chain range.
+- **Evo — Storm Orb (`echo` passive pairing):**
+  - Conjures a **slow-moving ball of lightning** (`speed: 60 px/s`, `duration: 4.8 s` scaling with **Sun Dial**) drifting outward toward the nearest enemy.
+  - Zaps closest nearby enemies inside `~125 px` every `0.30 s` with jagged cyan/yellow arcs + chain jumps and brief slow (`0.78×`, `0.35 s`).
+
+### Implementation Checklist
+- [x] Added `chain_lightning` entry in `scripts/data/db.gd` (`PROJ_SHEETS`, `WEAPON_ICON_FILES`, `WEAPON_EVO_ICON_FILES`, `WEAPONS`, `WEAPON_SHEET`, `FLAG_DESC`, `LEVEL_BONUS_DESC`, `weapon_stats`, `weapon_stats_text`).
+- [x] Implemented `_fire_chain_lightning()`, `ChainLightningArc`, and `StormOrbNode` in `scripts/weapons/weapon.gd`.
+- [x] Added unit checks (`_test_chain_lightning()`) in `scripts/tools/weapon_mechanic_test.gd`.
+
+---
+
+## New Weapon #15 — Void Rift → Event Horizon (Completed)
+Repurposes the **Void Core** gravity well + mark (`+15%` dmg taken) effect into its own dedicated crowd-control & setup weapon (passive pairing: **`magnet`** shared w/ Orbit, or **`area`** shared w/ Fireball).
+
+### Icon & Projectile Assets (Reusing Existing Void VFX)
+- [x] **Base Icon (`assets/sprites/Weapons/Icons/Icon_Core_Void.png`, `32×32` — *reuse existing*):**
+  - Already in repo! Centered black-core singularity ringed by swirling purple-violet accretion arms and tiny magenta spark flecks. *(Optionally copy/alias to `Icon_Void_Rift.png` if we delete the old `Icon_Core_*` files later.)*
+- [x] **Evo Icon (`assets/sprites/Weapons/Icons/Icon_Event_Horizon.png`, `32×32` — *created from reference*):**
+  - Larger, sharper **pitch-black singularity sphere** with a blinding **white-magenta inner rim** (event horizon halo).
+  - Twin sweeping **deep-violet & neon-pink spiral arms** curving aggressively inward, ringed with cracked dark-indigo gravity arcs and bright white/gold lensing ticks at top/bottom so it pops instantly next to `Icon_Core_Void.png`.
+- [x] **Projectile / Rift Visual (`assets/sprites/Effects/FX_Elem_Void_Well.png`, `192×32`, 6× `32×32` @ `18 fps` — *reuse `DB.FX_SHEETS["elem_void_well"]`*):**
+  - Base **Void Rift**: loops `elem_void_well` scaled to match `radius` (pops in with `TRANS_BACK`, gently spins while active, shrinks cleanly on despawn — same feel as `Fx.gravity_well()`).
+  - Evo **Event Horizon**: same `elem_void_well` sheet scaled larger (`~1.45–1.85×`) with a richer violet/magenta pulse tint + brief white-flash implosion ring when it collapses.
+
+### Functionality
+- **Base — Void Rift (`behavior: "void_rift"`):**
+  - Periodically spawns a stationary **gravity rift** directly on top of a dense nearby enemy cluster (up to `280 px` from player; well-spaced if multiple rifts spawn).
+  - **Active effect** (persists for `duration`, ticks every `interval`):
+    - **Pulls** enemies within `radius` smoothly inward toward the rift center (`apply_pull`).
+    - **Marks** hit enemies with `enemy.apply_status("void", dmg, weapon_id)` (`+15%` damage taken for `3.0 s` — amplifies *all* other weapons!).
+    - **Ticks** light void damage every `0.40 s`.
+- **Evo — Event Horizon (`magnet` or `area` passive pairing):**
+  - Bigger, longer-lasting **black hole** with **stronger pull**, faster damage ticks, and an **implosion burst** when its duration expires (pulls enemies tightly to the center and detonates for `2.5×` tick damage in a shockwave).
+  - Optionally spawns **+1 extra rift** (or scales cleanly with **Echo Ring** / `echo`).
+
+### Per-Level Progression & Scaling
+- **Base stats (Lv 1):** `1` rift · `10` tick dmg · `3.8 s` cd · `2.0 s` duration · `0.40 s` tick · `68 px` pull radius · `55` pull strength
+- **Lv 2:** **area ×1.18** (`~80 px` radius)
+- **Lv 3:** **+0.8 s duration** (`2.8 s`)
+- **Lv 4:** **pull strength +25%** & **cooldown ×0.90**
+- **Lv 5:** **+1 rift** (`2` total, targeting distinct clusters)
+- **Lv 6:** **tick interval ×0.80** (`0.32 s`) + **area ×1.18**
+- **Lv 7:** **+0.8 s duration** (`3.6 s`)
+- **Lv 8:** **+1 rift** (`3` total) & **flags: `implode: 1`** (collapses in a burst on expire)
+- **Evo (`Event Horizon`):** `damage ×1.6`, `area ×1.40`, `duration +1.2 s`, `interval ×0.75`, `pull ×1.5`, stronger `implode` burst (`2.5×` dmg).
+- **Passive synergy:** Scales naturally with **Sun Dial** (`duration`), **Area**, **Cooldown**, **Might**, and **Echo Ring** (`+1` rift).
+
+### Implementation Checklist
+- [x] Created `Icon_Event_Horizon.png` (`32×32` transparent PNG).
+- [x] Added `void_rift` entry in `scripts/data/db.gd` (`PROJ_SHEETS`, `WEAPON_ICON_FILES` → `Icon_Core_Void.png`, `WEAPON_EVO_ICON_FILES` → `Icon_Event_Horizon.png`, `WEAPON_SHEET`, `WEAPONS`, `FLAG_DESC`, `weapon_stats_text`).
+- [x] Implemented `_fire_void_rifts()` + `VoidRiftNode` in `scripts/weapons/weapon.gd` (reusing `DB.PROJ_SHEETS["void_rift"]` / `FX_Elem_Void_Well.png`, calling `apply_pull` and `apply_status("void")`, and implosion burst on expiry).
+- [x] Added unit checks (`_test_void_rift()`) in `scripts/tools/weapon_mechanic_test.gd`.

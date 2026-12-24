@@ -241,7 +241,6 @@ func _spawn_elite(section: Dictionary) -> void:
 	var scale: Dictionary = DB.section_scale(section)
 	var elite_scale: Dictionary = DB.section_elite_scale(section)
 	main.spawn_enemy(id, _edge_pos(randf() * TAU), true, 0.0, scale, elite_scale)
-	main.hud.toast(L.f("banner.elite_fmt", [id.replace("_", " ").to_upper()]))
 
 
 ## Force a wave right now (used by the headless enemy test).

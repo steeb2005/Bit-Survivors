@@ -664,17 +664,60 @@ func is_frozen() -> bool:
 
 
 func lightning_strike(pos: Vector2, damage: float, radius: float, kb: float, weapon_id := "lightning", evolved := false) -> void:
-	if evolved:
-		var sc := 1.45 * radius / 26.0
-		Fx.play_strip(fx_layer, pos + Vector2(0, -28.0 * sc), DB.PROJ_SHEETS["lightning_evo"], sc)
-	else:
-		Fx.play_strip(fx_layer, pos + Vector2(0, -20), DB.PROJ_SHEETS["lightning"], 2.2 * radius / 26.0)
+	# Shine a brief heavenly light shaft on the target before the blade slams down.
+	var beam := HeavenBeamStrike.new()
+	beam.position = pos
+	beam.radius = radius
+	beam.evolved = evolved
+	fx_layer.add_child(beam)
+	var r_norm := clampf(radius / 26.0, 0.85, 1.45)
+	var sc := (0.58 if evolved else 0.72) * r_norm
+	var sheet_key := "lightning_evo" if evolved else "lightning"
+	var y_off := (-34.0 if evolved else -26.0) * sc
+	var tw := create_tween()
+	tw.tween_interval(0.20)
+	tw.tween_callback(func():
+		if is_instance_valid(fx_layer):
+			Fx.play_strip(fx_layer, pos + Vector2(0, y_off), DB.PROJ_SHEETS[sheet_key], sc))
 	_grid_buf.clear()
 	grid.query_circle(pos, radius, _grid_buf)
 	for e in _grid_buf:
 		if e != null and is_instance_valid(e) and e.alive:
 			Combat.hit(self, e, damage, pos, kb, 2.0, weapon_id)
 	hit_breakables_circle(pos, radius, damage)
+
+
+class HeavenBeamStrike extends Node2D:
+	var radius := 26.0
+	var evolved := false
+	var _t := 0.0
+	const DURATION := 0.34
+
+	func _ready() -> void:
+		z_index = 7
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t >= DURATION:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var p := clampf(_t / DURATION, 0.0, 1.0)
+		var alpha := sin(p * PI)
+		var col_beam := Color(1.0, 0.92, 0.55, 0.20 * alpha) if evolved else Color(0.85, 0.96, 1.0, 0.20 * alpha)
+		var col_core := Color(1.0, 1.0, 0.92, 0.44 * alpha)
+		var w_outer := clampf(radius * 0.36, 7.0, 16.0) * (1.0 - 0.25 * p)
+		var w_inner := w_outer * 0.38
+		# Subtle narrow vertical heavenly shaft ending in a compact ground halo.
+		draw_rect(Rect2(-w_outer * 0.5, -160.0, w_outer, 160.0), col_beam)
+		draw_rect(Rect2(-w_inner * 0.5, -160.0, w_inner, 160.0), col_core)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.42))
+		var ring_r := clampf(radius * 0.48, 10.0, 22.0) * lerpf(0.65, 1.0, p)
+		draw_circle(Vector2.ZERO, ring_r * 0.80, Color(col_beam.r, col_beam.g, col_beam.b, 0.30 * alpha))
+		draw_arc(Vector2.ZERO, ring_r, 0.0, TAU, 20, Color(col_core.r, col_core.g, col_core.b, 0.58 * alpha), 1.6)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func hit_breakables_circle(pos: Vector2, radius: float, dmg: float) -> void:
@@ -1390,8 +1433,7 @@ func _on_forge_closed(picked_elem_id := "") -> void:
 		get_tree().paused = false
 		_shrine_release_knockback()
 		if not picked_elem_id.is_empty() and player != null and is_instance_valid(player):
-			var ecol: Color = DB.ELEMENTS.get(picked_elem_id, {}).get("color", UiText.COL_GOLD)
-			Fx.shrine_forge_burst(fx_layer, player.global_position, ecol)
+			Fx.shrine_forge_burst(fx_layer, player.global_position, UiText.COL_GOLD)
 
 
 func open_shrine_menu(mode: String) -> void:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b3c8b01tducxq"
-path="res://.godot/imported/Proj_Whip.png-11492e98c3d90a3fe3fdb7119c5c24b5.ctex"
+uid="uid://cun2hgcsfyh8x"
+path="res://.godot/imported/Proj_Shuriken.png-a06e1de65227d43d19d717fd7456d9e3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Weapons/Projectiles/Proj_Whip.png"
-dest_files=["res://.godot/imported/Proj_Whip.png-11492e98c3d90a3fe3fdb7119c5c24b5.ctex"]
+source_file="res://assets/sprites/Weapons/Projectiles/Proj_Shuriken.png"
+dest_files=["res://.godot/imported/Proj_Shuriken.png-a06e1de65227d43d19d717fd7456d9e3.ctex"]
 
 [params]
 

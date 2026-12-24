@@ -17,17 +17,9 @@ extends RefCounted
 ## `flag` is empty for level bonuses that are plain stat milestones instead of
 ## behaviour flags (Boomerang Lv6 area/interval).
 const MECHANICS := {
-	"whip": [
-		{"lvl": 4, "flag": "both_sides", "value": 1.0, "phrase": "Lashes in front, then cracks behind you"},
-		{"lvl": 6, "flag": "lifesteal", "value": 0.02, "phrase": "Heals you for a share of damage dealt"},
-	],
 	"lightning": [
 		{"lvl": 4, "flag": "double_strike", "value": 1.0, "phrase": "Each bolt strikes twice"},
 		{"lvl": 5, "flag": "chain", "value": 1.0, "phrase": "Chains to a 2nd nearby foe"},
-	],
-	"aura": [
-		{"lvl": 3, "flag": "holy_burst", "value": 1.0, "phrase": "Unleashes periodic holy bursts"},
-		{"lvl": 5, "flag": "slow", "value": 0.7, "phrase": "Slows foes inside"},
 	],
 	"orbit": [
 		{"lvl": 7, "flag": "nova", "value": 1.0, "phrase": "Orbs emit periodic nova pulses"},
@@ -36,7 +28,6 @@ const MECHANICS := {
 		{"lvl": 5, "flag": "", "value": 0.0, "phrase": "Projectile speed"},
 	],
 	"axe": [
-		{"lvl": 5, "flag": "lob_return", "value": 1.0, "phrase": "Flies back to you after the apex"},
 		{"lvl": 6, "flag": "aoe", "value": 60.0, "phrase": "Explodes on impact"},
 	],
 	"holy_water": [
@@ -137,17 +128,11 @@ func _check_data_layer() -> void:
 	_check(float(b6["area"]) > float(b5["area"]), "boomerang Lv6 must widen its arc")
 	_check(float(b6["interval"]) < float(b5["interval"]), "boomerang Lv6 must re-hit faster")
 
-	# Aura grows in size at most 3 times across Lv1..8 (no silent per-level area growth).
-	var aura_growths := 0
-	var prev_r := 0.0
-	for l in range(1, 9):
-		var st: Dictionary = DB.weapon_stats("aura", l, false)
-		var cur_r := float(st["radius"]) * float(st["area"])
-		if l > 1 and cur_r > prev_r + 0.001:
-			aura_growths += 1
-		prev_r = cur_r
-	_check(aura_growths <= 3 and aura_growths > 0,
-			"aura must grow in size at most 3 times while leveling (grew %d times)" % aura_growths)
+	# Sawblade starts at 2 blades at Lv1 and scales up to 6 at Lv8.
+	var sb1: Dictionary = DB.weapon_stats("aura", 1, false)
+	var sb8: Dictionary = DB.weapon_stats("aura", 8, false)
+	_check(int(sb1["count"]) == 2, "Sawblade Lv1 must launch 2 blades (got %d)" % int(sb1["count"]))
+	_check(int(sb8["count"]) == 6, "Sawblade Lv8 must launch 6 blades (got %d)" % int(sb8["count"]))
 
 
 # ---------------------------------------------------------------------------
@@ -164,12 +149,12 @@ func _check_real_levelup_path() -> void:
 	# The card that is on screen for this upgrade.
 	var card := G.choice_desc({"kind": "weapon", "id": "whip"})
 	print("[wtest] card whip Lv4: ", card)
-	_check(card.contains("Lashes in front, then cracks behind you"),
-			"the level-up card must name the Lv4 whip mechanic (got '%s')" % card)
+	_check(card.contains("Attack area"),
+			"the level-up card must describe wider sword area at Lv4 (got '%s')" % card)
 	# Picking the card must really level the weapon up.
 	main.apply_choice({"kind": "weapon", "id": "whip"})
 	_check(w.lvl == 4, "picking the Lv4 card must set the weapon to Lv4 (got %d)" % w.lvl)
-	_check(w.stats.has("both_sides"), "picking the Lv4 card must grant the both_sides flag")
+	_check(not w.stats.has("both_sides"), "Lv4 Crescent Blade must not have both_sides backward attack")
 
 
 # ---------------------------------------------------------------------------
@@ -180,11 +165,13 @@ func _check_gameplay_layer() -> void:
 	await _test_whip_lifesteal()
 	await _test_lightning_double_strike()
 	await _test_lightning_chain()
+	await _test_chain_lightning()
+	await _test_void_rift()
 	await _test_aura_holy_burst()
 	await _test_aura_slow()
 	await _test_orb_nova()
 	await _test_knife_ricochet()
-	await _test_axe_lob_return()
+	await _test_axe_falls_naturally()
 	await _test_axe_aoe()
 	await _test_holy_water_slow()
 	await _test_boomerang_arc()
@@ -195,8 +182,7 @@ func _check_gameplay_layer() -> void:
 	await _test_elemental_mods()
 
 
-## Whip Lv4 "Two-Way Lash": one shot must slash the aimed side AND the
-## opposite side.
+## Crescent Blade: player-anchored 360° cone slash targeting nearest enemy, no backward slash.
 func _test_whip_both_sides() -> void:
 	await _clear_field()
 	var w := _set_level("whip", 4)
@@ -204,40 +190,36 @@ func _test_whip_both_sides() -> void:
 		return
 	var p: Player = main.player
 	p.aim_dir = Vector2.RIGHT
-	# Diagnostic: show the stats the whip runs on and the sides it lashes.
 	var sides: Array = w.whip_sides()
-	print("[wtest] whip Lv4 stats=", w.stats, " sides=", sides)
-	_check(sides.size() == 2, "whip Lv4: must lash both sides (sides=%s)" % str(sides))
-	var w3 := _set_level("whip", 3)
-	if w3 != null:
-		_check(w3.whip_sides().size() == 1, "whip Lv3: must lash one side only")
-	_set_level("whip", 4)
-	var left := await _spawn_at("Slime", p.global_position + Vector2(-60.0, 0.0))
-	var right := await _spawn_at("Slime", p.global_position + Vector2(60.0, 0.0))
-	var hp_l := left.hp
-	var hp_r := right.hp
+	_check(sides.size() == 1, "Crescent Blade Lv4: must slash once only (no backward slash)")
+	var up := await _spawn_at("Slime", p.global_position + Vector2(0.0, -45.0))
+	var down := await _spawn_at("Slime", p.global_position + Vector2(0.0, 55.0))
+	var hp_u := up.hp
+	var hp_d := down.hp
 	w._fire_whip()
-	_check(right.hp < hp_r, "whip Lv4: must slash the aimed side first")
-	_check(left.hp == hp_l, "whip Lv4: behind side must fire after a short stagger, not simultaneously")
+	_check(up.hp < hp_u, "Crescent Blade: must slash nearest enemy in any direction (upward)")
+	_check(down.hp == hp_d, "Crescent Blade: must not hit opposite side behind player")
 	w._physics_process(0.20)
-	_check(left.hp < hp_l, "whip Lv4: must slash the side opposite the aim after stagger")
+	_check(down.hp == hp_d, "Crescent Blade: no delayed backward slash")
 
 
-## Whip Lv6 "Life Leech": the share of damage dealt is healed back.
+## Crescent Blade / Crimson Rend evo: lifesteal heals a share of damage dealt.
 func _test_whip_lifesteal() -> void:
 	await _clear_field()
-	var w := _set_level("whip", 6)
+	var w := _set_level("whip", 8)
 	if w == null:
 		return
+	w.is_evolved = true
+	w.refresh()
 	var p: Player = main.player
 	p.aim_dir = Vector2.RIGHT
 	p.hp = maxf(1.0, p.max_hp - 30.0)
 	var hp_before := p.hp
-	var e := await _spawn_at("Toad", p.global_position + Vector2(60.0, 0.0))
+	var e := await _spawn_at("Toad", p.global_position + Vector2(45.0, 0.0))
 	w._fire_whip()
-	_check(p.hp > hp_before, "whip Lv6: must heal a share of the damage dealt")
+	_check(p.hp > hp_before, "Crimson Rend evo: must heal a share of the damage dealt")
 	if e != null:
-		_check(e.hp < e.max_hp, "whip Lv6: must still deal damage")
+		_check(e.hp < e.max_hp, "Crimson Rend evo: must deal damage")
 
 
 ## Lightning Lv4: every bolt strikes twice.
@@ -269,45 +251,165 @@ func _test_lightning_chain() -> void:
 	_check(a.hp < hp_a or b.hp < hp_b, "lightning Lv5: must chain to a second foe")
 
 
+## Arc Lightning (chain_lightning): Lv 1 hits only 1 foe (no chain); Lv 3 chains;
+## Evo Storm Orb drifts outward slowly and zaps nearby enemies.
+func _test_chain_lightning() -> void:
+	var prev_echo := int(G.stats.get("echo", 0))
+	G.stats["echo"] = 0
+	await _clear_field()
+	var w := _set_level("chain_lightning", 1)
+	if w == null:
+		G.stats["echo"] = prev_echo
+		return
+	var p: Vector2 = main.player.global_position
+	var a := await _spawn_at("Toad", p + Vector2(60.0, 0.0))
+	var b := await _spawn_at("Toad", p + Vector2(95.0, 0.0))
+	var hp_a := a.hp
+	var hp_b := b.hp
+	w._fire_chain_lightning()
+	_check(a.hp < hp_a, "chain_lightning Lv1: must hit nearest enemy")
+	_check(b.hp == hp_b, "chain_lightning Lv1: must NOT chain to 2nd enemy")
+
+	await _clear_field()
+	w = _set_level("chain_lightning", 3)
+	if w == null:
+		G.stats["echo"] = prev_echo
+		return
+	a = await _spawn_at("Toad", p + Vector2(60.0, 0.0))
+	b = await _spawn_at("Toad", p + Vector2(100.0, 0.0))
+	hp_a = a.hp
+	hp_b = b.hp
+	w._fire_chain_lightning()
+	_check(a.hp < hp_a and b.hp < hp_b, "chain_lightning Lv3: must chain to 2nd nearby enemy")
+	G.stats["echo"] = prev_echo
+
+	await _clear_field()
+	w = _set_level("chain_lightning", 8)
+	if w == null:
+		return
+	w.is_evolved = true
+	w.refresh()
+	var prev: Array = main.world.get_children()
+	var target := await _spawn_at("Toad", p + Vector2(90.0, 0.0))
+	var hp_t := target.hp
+	w._fire_chain_lightning()
+	var orb: Node2D = null
+	for ch in main.world.get_children():
+		if not prev.has(ch) and ch is Weapon.StormOrbNode:
+			orb = ch
+			break
+	_check(orb != null, "Storm Orb evo: must spawn a StormOrbNode")
+	if orb != null:
+		var start_p := orb.position
+		orb._physics_process(0.15)
+		_check(orb.position.distance_to(start_p) > 2.0, "Storm Orb evo: must drift slowly outward")
+		_check(target.hp < hp_t, "Storm Orb evo: must zap nearby enemy")
+		orb.queue_free()
+
+
+## Void Rift (void_rift): spawns on nearby enemy cluster, marks foes with void,
+## deals ticking damage, and implodes on expiry when Lv 8 / evo.
+func _test_void_rift() -> void:
+	await _clear_field()
+	var w := _set_level("void_rift", 1)
+	if w == null:
+		return
+	var p: Vector2 = main.player.global_position
+	var e := await _spawn_at("Toad", p + Vector2(85.0, 0.0))
+	var hp_e := e.hp
+	var prev: Array = main.world.get_children()
+	w._fire_void_rifts()
+	var vr: Node2D = null
+	var spawned_vrs: Array[Node2D] = []
+	for ch in main.world.get_children():
+		if not prev.has(ch) and ch is Weapon.VoidRiftNode:
+			spawned_vrs.append(ch)
+			if vr == null:
+				vr = ch
+	_check(vr != null, "void_rift Lv1: must spawn a VoidRiftNode")
+	if vr != null:
+		vr._physics_process(0.10)
+		_check(e.hp < hp_e, "void_rift Lv1: must deal tick damage")
+		_check(e.has_status("void"), "void_rift Lv1: must mark hit enemy with void status")
+	for node in spawned_vrs:
+		if is_instance_valid(node):
+			node.queue_free()
+
+	await _clear_field()
+	w = _set_level("void_rift", 8)
+	if w == null:
+		return
+	w.is_evolved = true
+	w.refresh()
+	e = await _spawn_at("Toad", p + Vector2(85.0, 0.0))
+	hp_e = e.hp
+	prev = main.world.get_children()
+	w._fire_void_rifts()
+	vr = null
+	spawned_vrs.clear()
+	for ch in main.world.get_children():
+		if not prev.has(ch) and ch is Weapon.VoidRiftNode:
+			spawned_vrs.append(ch)
+			if vr == null:
+				vr = ch
+	_check(vr != null, "Event Horizon evo: must spawn a VoidRiftNode")
+	if vr != null:
+		vr._physics_process(vr.duration + 0.1)
+		_check(e.hp < hp_e, "Event Horizon evo: must implode for burst damage on expiry")
+	for node in spawned_vrs:
+		if is_instance_valid(node):
+			node.queue_free()
+
+
 ## Aura Lv3 "Holy Burst": periodic burst deals bonus holy damage without knockback,
 ## and the aura sprite renders strictly above Ground and below enemies/player.
+## Sawblade Lv1: launches 2 spinning blades that slice enemies touching them.
 func _test_aura_holy_burst() -> void:
 	await _clear_field()
-	var w := _set_level("aura", 3)
+	var w := _set_level("aura", 1)
 	if w == null:
 		return
-	_check(w._aura_sprite != null, "aura Lv3: aura sprite must exist")
-	if w._aura_sprite != null:
-		_check(not w._aura_sprite.z_as_relative, "aura: sprite must use absolute z_index")
-		_check(w._aura_sprite.z_index > main.ground.z_index,
-				"aura: sprite z (%d) must be above Ground (%d)" % [w._aura_sprite.z_index, main.ground.z_index])
-		_check(w._aura_sprite.z_index < 0 and w._aura_sprite.z_index < main.player.z_index,
-				"aura: sprite z (%d) must be below enemies (0) and player (%d)" % [w._aura_sprite.z_index, main.player.z_index])
-	var e := await _spawn_at("Slime", main.player.global_position + Vector2(24.0, 0.0))
+	var prev: Array = main.world.get_children()
+	w._fire_sawblades()
+	var blades: Array = []
+	for ch in main.world.get_children():
+		if not prev.has(ch) and ch.get("target_pos") != null:
+			blades.append(ch)
+	var expected := int(w.stats["count"]) + int(G.stats.get("echo", 0))
+	_check(blades.size() == expected, "Sawblade Lv1: must spawn %d spinning blades (got %d)" % [expected, blades.size()])
+	if blades.is_empty():
+		return
+	var sb = blades[0]
+	var e := await _spawn_at("Slime", sb.target_pos)
 	var hp_before := e.hp
-	# Suppress the regular aura tick so only Holy Burst fires.
-	w._aura_t = 10.0
-	w._aura_pulse_t = 0.0
-	w._aura_tick(0.1)
-	_check(e.hp < hp_before, "aura Lv3: Holy Burst must deal bonus damage inside the field")
-	var kb = e.get("_kb")
-	_check(kb is Vector2 and is_zero_approx((kb as Vector2).length()),
-			"aura Lv3: Holy Burst must not knock foes back")
+	sb._physics_process(0.30)
+	sb._physics_process(0.10)
+	_check(e.hp < hp_before, "Sawblade: hovering blade must damage enemies touching it")
 
 
-## Aura Lv5 "Holy Ground": foes inside the field are slowed.
+## Maelstrom Saw evo: slows enemies touching the spinning vortex blade.
 func _test_aura_slow() -> void:
 	await _clear_field()
-	var w := _set_level("aura", 5)
+	var w := _set_level("aura", 8)
 	if w == null:
 		return
-	var e := await _spawn_at("Slime", main.player.global_position + Vector2(30.0, 0.0))
-	# Force the field's damage tick to run now -- that is the tick that also
-	# applies the slow.
-	w._aura_t = 0.0
-	w._aura_tick(0.1)
+	w.is_evolved = true
+	w.refresh()
+	var prev: Array = main.world.get_children()
+	w._fire_sawblades()
+	var sb = null
+	for ch in main.world.get_children():
+		if not prev.has(ch) and ch.get("target_pos") != null:
+			sb = ch
+			break
+	if sb == null:
+		_check(false, "Maelstrom Saw evo: no blade spawned")
+		return
+	var e := await _spawn_at("Slime", sb.target_pos)
+	sb._physics_process(0.30)
+	sb._physics_process(0.10)
 	var slow := float(e.get("_slow_mult"))
-	_check(slow < 1.0, "aura Lv5: must slow foes inside the field (speed %s)" % str(slow))
+	_check(slow < 1.0, "Maelstrom Saw evo: must slow foes touching the blade (speed %s)" % str(slow))
 
 
 ## Sacred Orb Lv7: the orbs emit a nova pulse.
@@ -344,8 +446,8 @@ func _test_knife_ricochet() -> void:
 	_check(p.vel.x > 0.0 and absf(p.vel.y) < 1.0, "knife Lv5: blades must fly straight where the player faces")
 
 
-## Axe Lv5 "Boomerang Return": the axe steers back to the player.
-func _test_axe_lob_return() -> void:
+## Axe Lv5: fires an extra axe and keeps falling under gravity (no boomerang return).
+func _test_axe_falls_naturally() -> void:
 	await _clear_field()
 	var w := _set_level("axe", 5)
 	if w == null:
@@ -355,11 +457,10 @@ func _test_axe_lob_return() -> void:
 	if p == null:
 		_check(false, "axe Lv5: no projectile was fired")
 		return
-	_check(p.lob_return, "axe Lv5: projectiles must carry the lob_return flag")
 	p.global_position = main.player.global_position + Vector2(120.0, 0.0)
-	p.vel = Vector2(0.0, 100.0)
+	p.vel = Vector2(40.0, 100.0)
 	p._physics_process(0.1)
-	_check(p.vel.x < 0.0, "axe Lv5: the axe must steer back towards the player")
+	_check(p.vel.x > 0.0 and p.vel.y > 100.0, "axe Lv5: the axe must keep arcing down under gravity instead of returning")
 
 
 ## Axe Lv6 "Explosive Impact": the axe bursts for 60px of AoE.

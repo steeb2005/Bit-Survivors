@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnvb7rqy0o7l2"
-path="res://.godot/imported/Icon_Core_Frost.png-b0d9712bed73dce94e230a0959c736d9.ctex"
+uid="uid://d0hpxfj8jqcqi"
+path="res://.godot/imported/Icon_Sword_Of_Heaven.png-a041f9f51318c9adb430f896cf92b280.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Weapons/Icons/Icon_Core_Frost.png"
-dest_files=["res://.godot/imported/Icon_Core_Frost.png-b0d9712bed73dce94e230a0959c736d9.ctex"]
+source_file="res://assets/sprites/Weapons/Icons/Icon_Sword_Of_Heaven.png"
+dest_files=["res://.godot/imported/Icon_Sword_Of_Heaven.png-a041f9f51318c9adb430f896cf92b280.ctex"]
 
 [params]
 

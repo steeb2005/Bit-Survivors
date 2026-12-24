@@ -729,20 +729,16 @@ class BloodOrbSpiral extends Node2D:
 	var _t := 0.0
 	var _r := 8.0
 	var _ang := 0.0
-	var _orbs: Array[AnimatedSprite2D] = []
+	var _positions: Array[Vector2] = []
 
 	func _ready() -> void:
 		_ang = base_ang
-		z_index = 4
+		z_index = 8
+		_positions.resize(6)
 		for i in 6:
-			var s := AnimatedSprite2D.new()
-			s.sprite_frames = frames
-			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			s.scale = Vector2.ONE * 0.62
-			s.play("fx")
-			s.frame = i % 4
-			add_child(s)
-			_orbs.append(s)
+			var a := _ang + float(i) * (TAU / 6.0)
+			_positions[i] = Vector2(cos(a), sin(a)) * _r
+		queue_redraw()
 
 	func _physics_process(delta: float) -> void:
 		_t += delta
@@ -753,19 +749,28 @@ class BloodOrbSpiral extends Node2D:
 		_ang += spin_spd * delta
 		var pl := G.player
 		var any_on_screen := false
-		for i in _orbs.size():
+		for i in _positions.size():
 			var a := _ang + float(i) * (TAU / 6.0)
 			var off := Vector2(cos(a), sin(a)) * _r
 			var wp := global_position + off
-			_orbs[i].position = off
+			_positions[i] = off
 			if pl != null and pl.alive and pl.invuln <= 0.0 and wp.distance_to(pl.global_position) < 9.0:
 				pl.take_damage(dmg, wp)
 				if pl.has_method("apply_bleed"):
 					pl.apply_bleed(3.0)
 			if main_ref != null and main_ref.is_in_camera_view(wp, 36.0):
 				any_on_screen = true
+		queue_redraw()
 		if (_t > 0.6 and not any_on_screen) or _t > 6.0:
 			queue_free()
+
+	func _draw() -> void:
+		var pulse := 1.0 + 0.14 * sin(_t * 14.0)
+		for off in _positions:
+			draw_circle(off, 12.5 * pulse, Color(1.0, 0.08, 0.12, 0.22))
+			draw_circle(off, 8.2 * pulse, Color(1.0, 0.12, 0.16, 0.48))
+			draw_circle(off, 5.2, Color(1.0, 0.22, 0.24, 0.96))
+			draw_circle(off, 2.6, Color(1.0, 0.88, 0.88, 1.0))
 
 
 func _spawn_dread_slash(dir: Vector2) -> void:

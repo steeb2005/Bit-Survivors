@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bbh12g0ruk07r"
-path="res://.godot/imported/Icon_Core_Poison.png-b26203716dc41a2ea1d59972a83b31eb.ctex"
+uid="uid://d15gd8gswfl40"
+path="res://.godot/imported/Proj_Crimson_Rend.png-fc68d05bc1479e4edeef296c77e1811e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Weapons/Icons/Icon_Core_Poison.png"
-dest_files=["res://.godot/imported/Icon_Core_Poison.png-b26203716dc41a2ea1d59972a83b31eb.ctex"]
+source_file="res://assets/sprites/Weapons/Projectiles/Proj_Crimson_Rend.png"
+dest_files=["res://.godot/imported/Proj_Crimson_Rend.png-fc68d05bc1479e4edeef296c77e1811e.ctex"]
 
 [params]
 

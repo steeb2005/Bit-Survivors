@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://benh0bahenpsm"
-path="res://.godot/imported/Icon_Core_Lightning.png-e4ea79e222a733c856089dffcd4341b7.ctex"
+uid="uid://di47ii3qg5o3k"
+path="res://.godot/imported/Proj_Storm_Orb.png-36394d60f513a28ba8c22cf1a7bc6126.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Weapons/Icons/Icon_Core_Lightning.png"
-dest_files=["res://.godot/imported/Icon_Core_Lightning.png-e4ea79e222a733c856089dffcd4341b7.ctex"]
+source_file="res://assets/sprites/Weapons/Projectiles/Proj_Storm_Orb.png"
+dest_files=["res://.godot/imported/Proj_Storm_Orb.png-36394d60f513a28ba8c22cf1a7bc6126.ctex"]
 
 [params]
 

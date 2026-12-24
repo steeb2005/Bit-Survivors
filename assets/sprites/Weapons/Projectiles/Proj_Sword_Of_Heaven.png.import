@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6jods4v8hqqb"
-path="res://.godot/imported/Icon_Whip.png-3e97d99ccdd7f402dcc281994d96654b.ctex"
+uid="uid://drhhtuu34x70w"
+path="res://.godot/imported/Proj_Sword_Of_Heaven.png-4817c5a2380b598d75ef0ef6d379303f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Weapons/Icons/Icon_Whip.png"
-dest_files=["res://.godot/imported/Icon_Whip.png-3e97d99ccdd7f402dcc281994d96654b.ctex"]
+source_file="res://assets/sprites/Weapons/Projectiles/Proj_Sword_Of_Heaven.png"
+dest_files=["res://.godot/imported/Proj_Sword_Of_Heaven.png-4817c5a2380b598d75ef0ef6d379303f.ctex"]
 
 [params]
 

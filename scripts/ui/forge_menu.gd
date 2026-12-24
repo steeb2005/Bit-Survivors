@@ -1,13 +1,15 @@
 class_name ForgeMenu
 extends Control
-## Forge Anvil overlay: 3-card Elemental Core picker reusing LevelUpMenu style.
-## Pauses the tree while open; lets the player pick/equip a Global Elemental
-## Core from DB.ELEMENTS (max 2 slots; replaces oldest when full).
+## Forge Anvil -> Weapon Upgrade Shrine (Option A).
+## Pauses the tree while open and offers 3 instant upgrade choices:
+##   1. Temper Weapon (+2 levels to an owned weapon, or +12% Might fallback)
+##   2. Sharpen Arsenal (+1 rank to an owned passive, or +8% Might / -5% CD)
+##   3. Catalyst (instant evolution if ready, otherwise Gold + XP + Reroll)
 
 const CARD_SIZE := Vector2(252, 300)
 
 var main: Node = null
-var _choices: Array[String] = []
+var _choices: Array[Dictionary] = []
 var _dim: ColorRect
 var _header_nodes: Array = []
 var _cards_box: HBoxContainer
@@ -31,8 +33,8 @@ func _ready() -> void:
 	center.add_child(box)
 
 	var fl := UiKit.flourish("flourish_light")
-	var title := UiText.label(L.t("forge.title"), 38, UiText.COL_GOLD, 6)
-	var sub := UiText.label(L.t("forge.subtitle"), 16, UiText.COL_DIM, 2)
+	var title := UiText.label("WEAPON SHRINE", 38, UiText.COL_GOLD, 6)
+	var sub := UiText.label("Choose one instant blessing for your arsenal", 16, UiText.COL_DIM, 2)
 	box.add_child(fl)
 	box.add_child(title)
 	box.add_child(sub)
@@ -52,7 +54,7 @@ func _ready() -> void:
 
 
 func open() -> void:
-	_choices = _build_element_choices()
+	_choices = _build_shrine_choices()
 	_picking = false
 	visible = true
 	UiKit.kill_card_tweens(_card_panels)
@@ -66,53 +68,123 @@ func open() -> void:
 	UiKit.animate_menu_open(self, _dim, _header_nodes, _card_panels, "forge", 0.6)
 
 
-func _build_element_choices() -> Array[String]:
-	var pool: Array[String] = []
-	for eid in DB.ELEMENT_ORDER:
-		if not G.has_element(eid):
-			pool.append(eid)
-	# Fallback in case DB.ELEMENT_ORDER ever has fewer than 3 unequipped entries.
-	if pool.size() < 3:
-		for eid in DB.ELEMENT_ORDER:
-			if not pool.has(eid):
-				pool.append(eid)
-	pool.shuffle()
-	var out: Array[String] = []
-	for i in mini(3, pool.size()):
-		out.append(pool[i])
+func _build_shrine_choices() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+
+	# 1) Temper Weapon: +2 levels to an owned weapon under WEAPON_MAX (fallback: +12% Might)
+	var w_pool: Array[String] = []
+	for wid in G.weapons:
+		if int(G.weapons[wid]) < DB.WEAPON_MAX and not G.evolved.has(wid):
+			w_pool.append(str(wid))
+	w_pool.shuffle()
+	if not w_pool.is_empty():
+		var wid := w_pool[0]
+		var cur := int(G.weapons[wid])
+		var gain := mini(2, DB.WEAPON_MAX - cur)
+		var wname := str(DB.WEAPONS[wid]["name"])
+		out.append({
+			"kind": "temper",
+			"id": wid,
+			"gain": gain,
+			"badge": "TEMPER",
+			"name": wname,
+			"desc": "+%d level%s (%d -> %d)" % [gain, "s" if gain > 1 else "", cur, cur + gain],
+			"color": Color(1.0, 0.72, 0.28),
+			"icon": SpriteLib.weapon_icon(wid, false),
+			"special": false,
+		})
+	else:
+		out.append({
+			"kind": "might_boost",
+			"id": "might",
+			"badge": "TEMPER",
+			"name": "Forged Edge",
+			"desc": "All weapons maxed! Gain +12% Might permanently.",
+			"color": Color(1.0, 0.62, 0.28),
+			"icon": SpriteLib.passive_icon("might"),
+			"special": false,
+		})
+
+	# 2) Sharpen Arsenal: +1 rank to an owned passive under PASSIVE_MAX (fallback: +8% Might & -5% CD)
+	var p_pool: Array[String] = []
+	for pid in G.passives:
+		if int(G.passives[pid]) < DB.PASSIVE_MAX:
+			p_pool.append(str(pid))
+	p_pool.shuffle()
+	if not p_pool.is_empty():
+		var pid := p_pool[0]
+		var cur_p := int(G.passives[pid])
+		var pname := str(DB.PASSIVES[pid]["name"])
+		out.append({
+			"kind": "sharpen",
+			"id": pid,
+			"badge": "SHARPEN",
+			"name": pname,
+			"desc": "+1 rank (%d -> %d)" % [cur_p, cur_p + 1],
+			"color": Color(0.45, 0.85, 1.0),
+			"icon": SpriteLib.passive_icon(pid),
+			"special": false,
+		})
+	else:
+		out.append({
+			"kind": "arsenal_boost",
+			"id": "cooldown",
+			"badge": "SHARPEN",
+			"name": "Honed Arsenal",
+			"desc": "Gain +8% Might and -5% Cooldown permanently.",
+			"color": Color(0.45, 0.85, 1.0),
+			"icon": SpriteLib.passive_icon("cooldown"),
+			"special": false,
+		})
+
+	# 3) Catalyst: instant evolution if any weapon is ready; otherwise Gold + XP + Reroll
+	var evo_id := ""
+	for wid in G.weapons:
+		if DB.evolution_ready(str(wid), G.weapons, G.evolved, G.passives):
+			evo_id = str(wid)
+			break
+	if not evo_id.is_empty():
+		var ename := str(DB.WEAPONS[evo_id]["evo"]["name"])
+		out.append({
+			"kind": "catalyst_evo",
+			"id": evo_id,
+			"badge": "MASTERWORK",
+			"name": ename,
+			"desc": "Instantly evolve %s!" % str(DB.WEAPONS[evo_id]["name"]),
+			"color": UiText.COL_GOLD,
+			"icon": SpriteLib.weapon_icon(evo_id, true),
+			"special": true,
+		})
+	else:
+		out.append({
+			"kind": "catalyst_cache",
+			"id": "cache",
+			"badge": "CATALYST",
+			"name": "Artisan's Cache",
+			"desc": "+75 Gold, +60 XP, and +1 free Reroll.",
+			"color": UiText.COL_XP,
+			"icon": SpriteLib.passive_icon("luck"),
+			"special": false,
+		})
+
 	return out
 
 
-func _make_card(elem_id: String, index: int) -> PanelContainer:
-	var edata: Dictionary = DB.ELEMENTS[elem_id]
-	var ecol: Color = edata.get("color", UiText.COL_GOLD)
+func _make_card(choice: Dictionary, index: int) -> PanelContainer:
+	var ecol: Color = choice.get("color", UiText.COL_GOLD)
+	var is_special := bool(choice.get("special", false))
 
-	# Check if equipping this core creates a reaction with a retained core.
-	var syn_name := ""
-	var cur := G.get_elements()
-	if cur.size() == 1:
-		var r := DB.reaction_for(cur[0], elem_id)
-		if not r.is_empty():
-			syn_name = str(r.get("name", ""))
-	elif cur.size() >= DB.ELEMENT_CORE_MAX:
-		# Oldest slot (cur[0]) would be replaced; cur[1] stays.
-		var r := DB.reaction_for(cur[1], elem_id)
-		if not r.is_empty():
-			syn_name = str(r.get("name", ""))
-
-	# pad=2 keeps content margin identical (32px) across all Forge cards
 	var panel := UiKit.panel("ornament_frame_dark", 2.0, 2)
 	panel.custom_minimum_size = CARD_SIZE
-	var has_syn := not syn_name.is_empty()
-	var base_tint := Color(1.15, 1.05, 0.72) if has_syn else Color(0.92 + ecol.r * 0.16, 0.92 + ecol.g * 0.16, 0.92 + ecol.b * 0.16)
-	var hot_tint := Color(1.35, 1.24, 0.85) if has_syn else Color(1.08 + ecol.r * 0.22, 1.08 + ecol.g * 0.22, 1.08 + ecol.b * 0.22)
+	var base_tint := Color(1.18, 1.05, 0.68) if is_special else Color(0.92 + ecol.r * 0.14, 0.92 + ecol.g * 0.14, 0.92 + ecol.b * 0.14)
+	var hot_tint := Color(1.36, 1.24, 0.85) if is_special else Color(1.08 + ecol.r * 0.20, 1.08 + ecol.g * 0.20, 1.08 + ecol.b * 0.20)
 	panel.tint = base_tint
 	panel.accent_color = Color(ecol.r, ecol.g, ecol.b, 0.92)
-	if has_syn:
-		panel.ornament_tint = Color(1.0, 0.86, 0.36, 0.82)
+	if is_special:
+		panel.ornament_tint = Color(1.0, 0.86, 0.36, 0.85)
 	panel.set_meta("base_tint", base_tint)
 	panel.set_meta("hot_tint", hot_tint)
-	panel.set_meta("is_special", has_syn)
+	panel.set_meta("is_special", is_special)
 	panel.set_meta("flash_tint", Color(minf(1.5, ecol.r + 0.45), minf(1.5, ecol.g + 0.45), minf(1.5, ecol.b + 0.45)))
 
 	var btn := UiKit.overlay_button()
@@ -127,35 +199,24 @@ func _make_card(elem_id: String, index: int) -> PanelContainer:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(v)
 
-	# Elemental core icon (matches LevelUpMenu card icon sizing)
 	var badge_wrap := CenterContainer.new()
 	badge_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(badge_wrap)
 	var icon := TextureRect.new()
-	icon.texture = SpriteLib.element_icon(elem_id)
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var tex: Texture2D = choice.get("icon", null)
+	if tex != null:
+		icon.texture = tex
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.custom_minimum_size = Vector2(68, 68)
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge_wrap.add_child(icon)
 
-	# Equip vs Replace status
-	var status_txt := L.t("forge.equip")
-	if cur.size() >= DB.ELEMENT_CORE_MAX:
-		var old_name := str(DB.ELEMENTS.get(cur[0], {}).get("short", cur[0].to_upper()))
-		status_txt = L.f("forge.replace_fmt", [old_name])
-	v.add_child(UiText.label(status_txt, 15, UiText.COL_XP, 2))
+	v.add_child(UiText.label(str(choice.get("badge", "")), 14, UiText.COL_GOLD if is_special else UiText.COL_XP, 2))
+	v.add_child(UiText.label(str(choice.get("name", "")), 22, ecol, 4))
 
-	# Element name
-	v.add_child(UiText.label(str(edata.get("name", elem_id)), 22, ecol, 4))
-
-	# Synergy preview if applicable
-	if has_syn:
-		v.add_child(UiText.label(L.f("forge.synergy_fmt", [syn_name]), 14, UiText.COL_GOLD, 2))
-
-	# Description
-	var desc := UiText.label(str(edata.get("desc", "")), 16, UiText.COL_DIM, 0)
+	var desc := UiText.label(str(choice.get("desc", "")), 16, UiText.COL_DIM, 0)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.custom_minimum_size = Vector2(CARD_SIZE.x - 72, 0)
 	v.add_child(desc)
@@ -186,14 +247,52 @@ func _on_pick(index: int) -> void:
 func _commit_pick(index: int) -> void:
 	if index < 0 or index >= _choices.size():
 		return
-	var elem_id := _choices[index]
-	G.equip_element_core(elem_id)
+	var choice: Dictionary = _choices[index]
+	var kind := str(choice.get("kind", ""))
+	var toast_txt := ""
+	match kind:
+		"temper":
+			var wid := str(choice["id"])
+			var gain := int(choice.get("gain", 2))
+			G.weapons[wid] = mini(DB.WEAPON_MAX, int(G.weapons.get(wid, 1)) + gain)
+			if main != null and main.weapon_nodes.has(wid):
+				main.weapon_nodes[wid].lvl = int(G.weapons[wid])
+				main.weapon_nodes[wid].refresh()
+			toast_txt = "%s tempered to Lv %d!" % [str(DB.WEAPONS[wid]["name"]), int(G.weapons[wid])]
+		"might_boost":
+			G.stats["might"] = float(G.stats.get("might", 1.0)) + 0.12
+			toast_txt = "Forged Edge: +12% Might!"
+		"sharpen":
+			var pid := str(choice["id"])
+			G.passives[pid] = mini(DB.PASSIVE_MAX, int(G.passives.get(pid, 0)) + 1)
+			G.recalc_stats()
+			if pid == "area" and main != null and main.has_method("_refresh_persistent_weapons"):
+				main._refresh_persistent_weapons()
+			toast_txt = "%s sharpened to Rank %d!" % [str(DB.PASSIVES[pid]["name"]), int(G.passives[pid])]
+		"arsenal_boost":
+			G.stats["might"] = float(G.stats.get("might", 1.0)) + 0.08
+			G.stats["cooldown"] = maxf(0.30, float(G.stats.get("cooldown", 1.0)) * 0.95)
+			toast_txt = "Honed Arsenal: +8% Might, -5% Cooldown!"
+		"catalyst_evo":
+			var eid := str(choice["id"])
+			G.evolved[eid] = true
+			if main != null and main.weapon_nodes.has(eid):
+				main.weapon_nodes[eid].is_evolved = true
+				main.weapon_nodes[eid].refresh()
+			toast_txt = "Masterwork: %s evolved!" % str(DB.WEAPONS[eid]["evo"]["name"])
+		"catalyst_cache":
+			G.add_gold(75)
+			G.add_xp(60)
+			G.rerolls += 1
+			toast_txt = "Artisan's Cache: +75 Gold, +60 XP, +1 Reroll!"
+
 	Sfx.play("levelup", -4.0)
 	if main != null:
 		if main.hud != null:
 			main.hud.refresh_loadout()
-			main.hud.toast(L.f("forge.equipped_fmt", [str(DB.ELEMENTS[elem_id]["name"])]))
-		main._on_forge_closed(elem_id)
+			if not toast_txt.is_empty():
+				main.hud.toast(toast_txt)
+		main._on_forge_closed(kind)
 
 
 func _on_skip() -> void:

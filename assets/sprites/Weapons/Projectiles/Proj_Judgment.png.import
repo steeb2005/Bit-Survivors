@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5fmh17vynb6u"
-path="res://.godot/imported/Icon_Core_Fire.png-5331fb3270785679233d38d3f1ae5ea1.ctex"
+uid="uid://cltc0u7vk5ocs"
+path="res://.godot/imported/Proj_Judgment.png-ac7c03231f0482592ad74ed8916697b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Weapons/Icons/Icon_Core_Fire.png"
-dest_files=["res://.godot/imported/Icon_Core_Fire.png-5331fb3270785679233d38d3f1ae5ea1.ctex"]
+source_file="res://assets/sprites/Weapons/Projectiles/Proj_Judgment.png"
+dest_files=["res://.godot/imported/Proj_Judgment.png-ac7c03231f0482592ad74ed8916697b6.ctex"]
 
 [params]
 

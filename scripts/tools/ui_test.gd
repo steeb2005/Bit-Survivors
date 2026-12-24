@@ -122,14 +122,11 @@ func run(tree: SceneTree) -> bool:
 					found_ptr = true
 		_ok(found_ptr, "off-screen gold shrine pointer missing in HUD")
 
-		# Verify all 5 Elemental Core icons and 3 World Shrine sprites load cleanly.
-		for eid in DB.ELEMENT_ORDER:
-			_ok(SpriteLib.element_icon(eid) != null, "missing elemental core icon for %s" % eid)
+		# Verify all 3 World Shrine sprites load cleanly.
 		for sid in DB.SHRINE_ORDER:
 			_ok(SpriteLib.shrine_texture(sid) != null, "missing shrine sprite texture for %s" % sid)
 
-		# Open Forge Overlay and verify 3 cards + pick equips Elemental Core.
-		G.clear_elements()
+		# Open Weapon Upgrade Shrine overlay and verify 3 cards + pick closes cleanly.
 		main.call("open_forge_menu")
 		await _wait(tree, 2)
 		var fmenu: Control = main.get("forge_menu")
@@ -139,7 +136,6 @@ func run(tree: SceneTree) -> bool:
 			fmenu.call("debug_pick", 0)
 		await _wait(tree, 2)
 		_ok(fmenu != null and not fmenu.visible, "forge menu did not close after pick")
-		_ok(G.get_elements().size() == 1, "forge pick did not equip Global Elemental Core")
 
 		# Open Greed Obelisk & Blood Altar 3-card ShrineMenu overlays.
 		var smenu: Control = main.get("shrine_menu")

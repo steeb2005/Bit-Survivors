@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nmqyhh07g2cb"
-path="res://.godot/imported/Proj_Whip_Evo.png-80a80e2588d37fbded09ddd4d73ca99d.ctex"
+uid="uid://csiwvl3g6ldq5"
+path="res://.godot/imported/Proj_Tempest_Star.png-d4dfd443b28ccb3bb2cf46e303df0495.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Weapons/Projectiles/Proj_Whip_Evo.png"
-dest_files=["res://.godot/imported/Proj_Whip_Evo.png-80a80e2588d37fbded09ddd4d73ca99d.ctex"]
+source_file="res://assets/sprites/Weapons/Projectiles/Proj_Tempest_Star.png"
+dest_files=["res://.godot/imported/Proj_Tempest_Star.png-d4dfd443b28ccb3bb2cf46e303df0495.ctex"]
 
 [params]
 
