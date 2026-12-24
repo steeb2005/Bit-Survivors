@@ -256,6 +256,18 @@ const HEROES := {
 	},
 }
 
+const HERO_EXCLUSIVE_WEAPONS := {
+	"whip": "Knight",
+	"bolt": "Wizard",
+	"bow": "Ranger",
+	"holy_water": "Cleric",
+}
+
+static func weapon_allowed_for_hero(wid: String, hero_id: String) -> bool:
+	if not HERO_EXCLUSIVE_WEAPONS.has(wid):
+		return true
+	return str(HERO_EXCLUSIVE_WEAPONS[wid]) == hero_id
+
 # ---------------------------------------------------------------------------
 # Maps — the arenas a run can take place in. `tiles` is the floor tilesheet
 # and `preview` the thumbnail shown on the map-select screen. Map ids double

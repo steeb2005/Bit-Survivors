@@ -444,7 +444,7 @@ func _refresh_cards() -> void:
 					stat_lbl.text = L.t("map.gauntlet_sec2")
 					stat_lbl.add_theme_color_override("font_color", Color(0.45, 0.85, 1.0))
 				elif sec_n == 3:
-					stat_lbl.text = "STAGE 3"
+					stat_lbl.text = L.t("map.gauntlet_sec_iii")
 					stat_lbl.add_theme_color_override("font_color", Color(0.84, 0.56, 1.0))
 				else:
 					stat_lbl.text = L.t("map.gauntlet_sec3")

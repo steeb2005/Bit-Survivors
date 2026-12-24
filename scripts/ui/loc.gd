@@ -40,6 +40,7 @@ const STRINGS := {
 	"map.gauntlet_subtitle": "Sec I: Grass / Dungeon → Sec II: Snow / Sand → Finale: Crystal Caves (3 Monoliths each)",
 	"map.gauntlet_sec1": "SECTION I · START",
 	"map.gauntlet_sec2": "SECTION II",
+	"map.gauntlet_sec_iii": "SECTION III",
 	"map.gauntlet_sec3": "FINALE",
 	"map.gauntlet_cleared_fmt": "★ GAUNTLET CLEARED · Best %s",
 	"map.gauntlet_best_stage_fmt": "Gauntlet Best: Map %d/5",

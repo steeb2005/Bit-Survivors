@@ -471,7 +471,7 @@ func build_choices() -> Array:
 			pool.append({"kind": "weapon", "id": id, "w": 3.0})
 	if weapons.size() < DB.MAX_WEAPONS:
 		for id in DB.WEAPONS:
-			if not weapons.has(id):
+			if not weapons.has(id) and DB.weapon_allowed_for_hero(str(id), hero_id):
 				pool.append({"kind": "new_weapon", "id": id, "w": 1.6})
 	for id in DB.PASSIVES:
 		var lvl := int(passives.get(id, 0))

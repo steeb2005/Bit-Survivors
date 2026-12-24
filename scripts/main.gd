@@ -706,17 +706,17 @@ class HeavenBeamStrike extends Node2D:
 	func _draw() -> void:
 		var p := clampf(_t / DURATION, 0.0, 1.0)
 		var alpha := sin(p * PI)
-		var col_beam := Color(1.0, 0.92, 0.55, 0.20 * alpha) if evolved else Color(0.85, 0.96, 1.0, 0.20 * alpha)
-		var col_core := Color(1.0, 1.0, 0.92, 0.44 * alpha)
+		var col_beam := Color(1.0, 0.92, 0.55, 0.26 * alpha) if evolved else Color(0.88, 0.97, 1.0, 0.38 * alpha)
+		var col_core := Color(1.0, 1.0, 0.92, 0.52 * alpha) if evolved else Color(1.0, 1.0, 0.96, 0.72 * alpha)
 		var w_outer := clampf(radius * 0.36, 7.0, 16.0) * (1.0 - 0.25 * p)
 		var w_inner := w_outer * 0.38
-		# Subtle narrow vertical heavenly shaft ending in a compact ground halo.
+		# Narrow vertical heavenly shaft ending in a compact ground halo.
 		draw_rect(Rect2(-w_outer * 0.5, -160.0, w_outer, 160.0), col_beam)
 		draw_rect(Rect2(-w_inner * 0.5, -160.0, w_inner, 160.0), col_core)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.42))
 		var ring_r := clampf(radius * 0.48, 10.0, 22.0) * lerpf(0.65, 1.0, p)
-		draw_circle(Vector2.ZERO, ring_r * 0.80, Color(col_beam.r, col_beam.g, col_beam.b, 0.30 * alpha))
-		draw_arc(Vector2.ZERO, ring_r, 0.0, TAU, 20, Color(col_core.r, col_core.g, col_core.b, 0.58 * alpha), 1.6)
+		draw_circle(Vector2.ZERO, ring_r * 0.80, Color(col_beam.r, col_beam.g, col_beam.b, (0.34 if evolved else 0.46) * alpha))
+		draw_arc(Vector2.ZERO, ring_r, 0.0, TAU, 20, Color(col_core.r, col_core.g, col_core.b, (0.64 if evolved else 0.82) * alpha), 1.8)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

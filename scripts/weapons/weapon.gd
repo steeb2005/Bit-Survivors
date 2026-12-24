@@ -308,20 +308,23 @@ func _whip_lash(_side: int, _is_back: bool, aim_dir_override := Vector2.ZERO) ->
 	var dmg := float(stats["damage"])
 	var kb := float(stats["knockback"])
 	var mt := _mod_tint(0.75)
+	var hit_reach := reach + 14.0
 	for i in n:
 		var spread := (float(i) - float(n - 1) * 0.5) * deg_to_rad(28.0)
 		var dir := base_dir.rotated(spread)
+		var hit_ids: Dictionary = {}
 		var found: Array = _buf
 		found.clear()
-		main.grid.query_circle(player.global_position, reach, found)
+		main.grid.query_circle(player.global_position, hit_reach, found)
 		main.hit_breakables_circle(player.global_position + dir * (reach * 0.5), reach * 0.52, dmg)
 		for e in found:
 			if e == null or not is_instance_valid(e) or not e.alive:
 				continue
 			var to_e: Vector2 = e.global_position - player.global_position
 			var d := to_e.length()
-			if d > 0.001 and (to_e / d).dot(dir) < cos_half:
+			if d > 22.0 and (to_e / d).dot(dir) < cos_half:
 				continue
+			hit_ids[e.get_instance_id()] = true
 			var dealt := Combat.hit(main, e, dmg, player.global_position, kb, 2.0, id)
 			if ls > 0.0 and dealt > 0.0 and _whip_back_healed < heal_cap:
 				var gain := minf(dealt * ls, heal_cap - _whip_back_healed)
@@ -329,23 +332,71 @@ func _whip_lash(_side: int, _is_back: bool, aim_dir_override := Vector2.ZERO) ->
 				player.heal(gain, false)
 		var arc := SwordSlashArc.new()
 		arc.reach = reach
+		arc.hit_reach = hit_reach
 		arc.half_angle = deg_to_rad(half_deg)
+		arc.cos_half = cos_half
 		arc.rotation = dir.angle()
+		arc.slash_dir = dir
 		arc.tint = mt
 		arc.is_evo = is_evolved
 		arc.z_index = 8
+		arc.main_ref = main
+		arc.player_ref = player
+		arc.weapon_id = id
+		arc.damage = dmg
+		arc.knockback = kb
+		arc.lifesteal = ls
+		arc.heal_cap = heal_cap
+		arc.healed = _whip_back_healed
+		arc.hit_ids = hit_ids
 		player.add_child(arc)
 	Sfx.play("whip", -8.0, 0.04)
 
 
 class SwordSlashArc extends Node2D:
 	var reach := 78.0
+	var hit_reach := 92.0
 	var half_angle := 0.90
+	var cos_half := 0.615
+	var slash_dir := Vector2.RIGHT
 	var tint := Color.WHITE
 	var is_evo := false
+	var main_ref: Node = null
+	var player_ref: Node2D = null
+	var weapon_id := ""
+	var damage := 0.0
+	var knockback := 0.0
+	var lifesteal := 0.0
+	var heal_cap := 2.5
+	var healed := 0.0
+	var hit_ids: Dictionary = {}
+	var _hit_buf: Array = []
 	var _t := 0.0
 	const DURATION := 0.18
 	const SEGS := 16
+
+	func _physics_process(_delta: float) -> void:
+		if main_ref == null or player_ref == null or not is_instance_valid(player_ref) or main_ref.is_frozen():
+			return
+		var p_pos: Vector2 = player_ref.global_position
+		_hit_buf.clear()
+		main_ref.grid.query_circle(p_pos, hit_reach, _hit_buf)
+		for e in _hit_buf:
+			if e == null or not is_instance_valid(e) or not e.alive:
+				continue
+			var eid: int = e.get_instance_id()
+			if hit_ids.has(eid):
+				continue
+			var to_e: Vector2 = e.global_position - p_pos
+			var d: float = to_e.length()
+			if d > 22.0 and (to_e / d).dot(slash_dir) < cos_half:
+				continue
+			hit_ids[eid] = true
+			var dealt: float = Combat.hit(main_ref, e, damage, p_pos, knockback, 2.0, weapon_id)
+			if lifesteal > 0.0 and dealt > 0.0 and healed < heal_cap and player_ref.alive:
+				var gain := minf(dealt * lifesteal, heal_cap - healed)
+				healed += gain
+				player_ref.heal(gain, false)
 
 	func _process(delta: float) -> void:
 		_t += delta

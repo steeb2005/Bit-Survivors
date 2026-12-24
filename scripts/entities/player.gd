@@ -100,9 +100,10 @@ func _physics_process(delta: float) -> void:
 	# I-frames flicker.
 	if invuln > 0.0:
 		invuln -= delta
-		visible = fmod(invuln, 0.10) > 0.04
-		if invuln <= 0.0:
-			visible = true
+		if sprite != null:
+			sprite.visible = fmod(invuln, 0.10) > 0.04
+		if invuln <= 0.0 and sprite != null:
+			sprite.visible = true
 	# Status effect decay (flat scalar timers vs G.run_time).
 	var now := G.run_time
 	if _slow_mult < 1.0 and now > _slow_until:
@@ -145,13 +146,15 @@ func _physics_process(delta: float) -> void:
 		if top == "":
 			if _status_icon != null:
 				_status_icon.visible = false
-			modulate = Color(1, 1, 1)
+			if sprite != null:
+				sprite.modulate = Color(1, 1, 1)
 		else:
 			if _status_icon != null:
 				_status_icon.sprite_frames = _get_status_frames(top)
 				_status_icon.play("default")
 				_status_icon.visible = true
-			modulate = STATUS_TINTS.get(top, Color(1, 1, 1))
+			if sprite != null:
+				sprite.modulate = STATUS_TINTS.get(top, Color(1, 1, 1))
 	# Movement (keyboard/gamepad + mobile floating touch joystick).
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if input.length_squared() < 0.001 and touch_move.length_squared() > 0.001:
@@ -322,7 +325,7 @@ func clear_statuses() -> void:
 		_status_icon.visible = false
 	if sprite != null:
 		sprite.speed_scale = 1.0
-	modulate = Color(1, 1, 1)
+		sprite.modulate = Color(1, 1, 1)
 
 
 func take_damage(amount: float, _from_pos: Vector2) -> void:
@@ -341,9 +344,10 @@ func take_damage(amount: float, _from_pos: Vector2) -> void:
 	Sfx.play("hurt", -4.0)
 	queue_redraw()
 	var target_tint: Color = STATUS_TINTS.get(_shown_status, Color(1, 1, 1)) if _shown_status != "" else Color(1, 1, 1)
-	var tw := create_tween()
-	modulate = Color(1.6, 0.5, 0.5)
-	tw.tween_property(self, "modulate", target_tint, 0.25)
+	if sprite != null:
+		var tw := create_tween()
+		sprite.modulate = Color(1.6, 0.5, 0.5)
+		tw.tween_property(sprite, "modulate", target_tint, 0.25)
 	if hp <= 0.0:
 		die()
 
@@ -361,9 +365,10 @@ func sacrifice_hp(ratio: float) -> int:
 	if paid > 0:
 		DamageNumber.spawn(main.dmg_layer if main != null else null, global_position + Vector2(0, -16), "-" + str(paid), DamageNumber.COLOR_PLAYER, 11)
 		Sfx.play("hurt", -4.0)
-		var tw := create_tween()
-		modulate = Color(1.6, 0.45, 0.45)
-		tw.tween_property(self, "modulate", Color(1, 1, 1), 0.28)
+		if sprite != null:
+			var tw := create_tween()
+			sprite.modulate = Color(1.6, 0.45, 0.45)
+			tw.tween_property(sprite, "modulate", Color(1, 1, 1), 0.28)
 	return paid
 
 
@@ -383,7 +388,8 @@ func die() -> void:
 		return
 	alive = false
 	hp = 0.0
-	visible = true
+	if sprite != null:
+		sprite.visible = true
 	queue_redraw()
 	sprite.play("Death")
 	died.emit()
