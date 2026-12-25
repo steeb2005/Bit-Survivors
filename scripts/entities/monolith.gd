@@ -21,7 +21,42 @@ var _pulse_t := 0.0
 var _draw_t := 0.0
 var _color := Color(0.96, 0.30, 0.52)
 var _sprite: Sprite2D = null
+var _beam: _BeaconBeam = null
 var _motes: Array = []
+
+
+class _BeaconBeam extends Node2D:
+	var owner_monolith: Node2D = null
+
+	func _draw() -> void:
+		if owner_monolith == null or not owner_monolith.boss_active:
+			return
+		var col: Color = owner_monolith._color
+		var t: float = owner_monolith._pulse_t
+		var pulse := 0.5 + 0.5 * sin(t * 5.2)
+		var beam_h := 420.0
+		var w_outer := 30.0 + 6.0 * pulse
+		var w_mid := 15.0 + 3.0 * pulse
+		var w_core := 6.5 + 1.5 * pulse
+
+		# Soft vertical beam segmented upward so it fades cleanly into the sky.
+		var segs := 7
+		var seg_h := beam_h / float(segs)
+		for i in segs:
+			var frac := float(i) / float(segs)
+			var fade := pow(1.0 - frac, 1.35)
+			var y_top := -16.0 - float(i + 1) * seg_h
+			draw_rect(Rect2(-w_outer * 0.5, y_top, w_outer, seg_h + 1.0), Color(col.r, col.g, col.b, (0.14 + 0.06 * pulse) * fade))
+			draw_rect(Rect2(-w_mid * 0.5, y_top, w_mid, seg_h + 1.0), Color(col.r, col.g, col.b, (0.28 + 0.08 * pulse) * fade))
+			draw_rect(Rect2(-w_core * 0.5, y_top, w_core, seg_h + 1.0), Color(1.0, 0.98, 0.95, (0.58 + 0.16 * pulse) * fade))
+
+		# Rising light pulses traveling up the beacon column.
+		for i in 2:
+			var pt := fmod(t * 0.85 + float(i) * 0.5, 1.0)
+			var py := -16.0 - pt * (beam_h * 0.88)
+			var pa := sin(pt * PI) * 0.65
+			var pw := w_mid * (1.0 - pt * 0.35)
+			draw_rect(Rect2(-pw * 0.5, py - 5.0, pw, 10.0), Color(1.0, 0.98, 0.92, pa))
 
 
 func setup(p_main: Node, p_kind: String, pos: Vector2, p_biome_id := "") -> void:
@@ -51,6 +86,13 @@ func setup(p_main: Node, p_kind: String, pos: Vector2, p_biome_id := "") -> void
 		_sprite.visible = true
 	elif _sprite != null:
 		_sprite.visible = false
+
+	if _beam == null:
+		_beam = _BeaconBeam.new()
+		_beam.owner_monolith = self
+		_beam.z_index = 7
+		add_child(_beam)
+	_beam.visible = false
 
 	_motes.clear()
 	var mote_count := 10 if kind == "portal" else 8
@@ -118,6 +160,8 @@ func _physics_process(delta: float) -> void:
 		if _draw_t >= 0.05:
 			_draw_t = 0.0
 			queue_redraw()
+			if _beam != null and _beam.visible:
+				_beam.queue_redraw()
 
 
 func _trigger() -> void:
@@ -135,6 +179,9 @@ func _trigger() -> void:
 		# Keep the Monolith alive in boss_active state so its biome aura ring
 		# surrounds it until the boss is defeated!
 		boss_active = true
+		if _beam != null:
+			_beam.visible = true
+			_beam.queue_redraw()
 		Sfx.play("boss_roar", -3.0)
 		if main.has_method("on_monolith_activated"):
 			main.on_monolith_activated(self)
@@ -187,32 +234,8 @@ func _draw() -> void:
 		draw_rect(Rect2(px - sz * 0.5, py - sz * 0.5, sz, sz), mcol)
 
 
-## Towering biome-colored sky beacon emitted by the Monolith while its boss is alive.
+## Ground pedestal glow beneath the Monolith while its boss is alive (sky beam renders on _beam at z_index = 7).
 func _draw_boss_beacon(col: Color, pulse: float) -> void:
-	var beam_h := 420.0
-	var w_outer := 30.0 + 6.0 * pulse
-	var w_mid := 15.0 + 3.0 * pulse
-	var w_core := 6.5 + 1.5 * pulse
-
-	# Soft vertical beam segmented upward so it fades cleanly into the sky.
-	var segs := 7
-	var seg_h := beam_h / float(segs)
-	for i in segs:
-		var t := float(i) / float(segs)
-		var fade := pow(1.0 - t, 1.35)
-		var y_top := -16.0 - float(i + 1) * seg_h
-		draw_rect(Rect2(-w_outer * 0.5, y_top, w_outer, seg_h + 1.0), Color(col.r, col.g, col.b, (0.14 + 0.06 * pulse) * fade))
-		draw_rect(Rect2(-w_mid * 0.5, y_top, w_mid, seg_h + 1.0), Color(col.r, col.g, col.b, (0.28 + 0.08 * pulse) * fade))
-		draw_rect(Rect2(-w_core * 0.5, y_top, w_core, seg_h + 1.0), Color(1.0, 0.98, 0.95, (0.58 + 0.16 * pulse) * fade))
-
-	# Rising light pulses traveling up the beacon column.
-	for i in 2:
-		var pt := fmod(_pulse_t * 0.85 + float(i) * 0.5, 1.0)
-		var py := -16.0 - pt * (beam_h * 0.88)
-		var pa := sin(pt * PI) * 0.65
-		var pw := w_mid * (1.0 - pt * 0.35)
-		draw_rect(Rect2(-pw * 0.5, py - 5.0, pw, 10.0), Color(1.0, 0.98, 0.92, pa))
-
 	# Compact elliptical pedestal glow directly beneath the monolith (no giant arena ring).
 	draw_set_transform(Vector2(0.0, 2.0), 0.0, Vector2(1.0, 0.42))
 	var base_r := 26.0 + 4.0 * pulse

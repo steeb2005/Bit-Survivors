@@ -560,19 +560,12 @@ func _die_clear_elite_fx() -> void:
 
 
 func _spawn_blood_orb_spiral() -> void:
-	if _blood_orb_frames == null:
-		_blood_orb_frames = SpriteLib.strip_frames(
-			"blood_acolyte_orb",
-			"res://assets/sprites/Elites/dungeon/Elite_Blood_Acolyte_Orb.png",
-			12, 12, 4, 10.0, true
-		)
 	if main == null or main.fx_layer == null:
 		return
 	var base_ang := randf() * TAU
 	var ring := BloodOrbSpiral.new()
 	ring.global_position = global_position
 	ring.main_ref = main
-	ring.frames = _blood_orb_frames
 	ring.dmg = dmg * 0.90
 	ring.base_ang = base_ang
 	main.fx_layer.add_child(ring)
@@ -722,8 +715,8 @@ func _tick_blood_acolyte_orbs(delta: float, pl: Node2D, dir: Vector2, dist: floa
 
 
 class BloodOrbSpiral extends Node2D:
+	static var _orb_tex: ImageTexture = null
 	var main_ref: Node = null
-	var frames: SpriteFrames = null
 	var dmg := 10.0
 	var base_ang := 0.0
 	var _t := 0.0
@@ -731,9 +724,33 @@ class BloodOrbSpiral extends Node2D:
 	var _ang := 0.0
 	var _positions: Array[Vector2] = []
 
+	static func _get_orb_tex() -> ImageTexture:
+		if _orb_tex != null:
+			return _orb_tex
+		const SZ := 28
+		var img := Image.create(SZ, SZ, false, Image.FORMAT_RGBA8)
+		var c := float(SZ) * 0.5 - 0.5
+		for y in SZ:
+			for x in SZ:
+				var dx := float(x) - c
+				var dy := float(y) - c
+				var d := sqrt(dx * dx + dy * dy)
+				if d <= 2.6:
+					img.set_pixel(x, y, Color(1.0, 0.88, 0.88, 1.0))
+				elif d <= 5.2:
+					img.set_pixel(x, y, Color(1.0, 0.22, 0.24, 0.96))
+				elif d <= 8.2:
+					img.set_pixel(x, y, Color(1.0, 0.12, 0.16, 0.48))
+				elif d <= 12.5:
+					img.set_pixel(x, y, Color(1.0, 0.08, 0.12, 0.22))
+		_orb_tex = ImageTexture.create_from_image(img)
+		return _orb_tex
+
 	func _ready() -> void:
 		_ang = base_ang
 		z_index = 8
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_get_orb_tex()
 		_positions.resize(6)
 		for i in 6:
 			var a := _ang + float(i) * (TAU / 6.0)
@@ -748,16 +765,19 @@ class BloodOrbSpiral extends Node2D:
 		_r += radial_spd * delta
 		_ang += spin_spd * delta
 		var pl := G.player
+		var can_hit: bool = pl != null and pl.alive and pl.invuln <= 0.0
+		var pl_pos: Vector2 = pl.global_position if can_hit else Vector2.ZERO
 		var any_on_screen := false
 		for i in _positions.size():
 			var a := _ang + float(i) * (TAU / 6.0)
 			var off := Vector2(cos(a), sin(a)) * _r
 			var wp := global_position + off
 			_positions[i] = off
-			if pl != null and pl.alive and pl.invuln <= 0.0 and wp.distance_to(pl.global_position) < 9.0:
+			if can_hit and wp.distance_squared_to(pl_pos) < 81.0:
 				pl.take_damage(dmg, wp)
 				if pl.has_method("apply_bleed"):
 					pl.apply_bleed(3.0)
+				can_hit = false
 			if main_ref != null and main_ref.is_in_camera_view(wp, 36.0):
 				any_on_screen = true
 		queue_redraw()
@@ -765,12 +785,12 @@ class BloodOrbSpiral extends Node2D:
 			queue_free()
 
 	func _draw() -> void:
+		var tex := _get_orb_tex()
 		var pulse := 1.0 + 0.14 * sin(_t * 14.0)
+		var sz := 28.0 * pulse
+		var half := sz * 0.5
 		for off in _positions:
-			draw_circle(off, 12.5 * pulse, Color(1.0, 0.08, 0.12, 0.22))
-			draw_circle(off, 8.2 * pulse, Color(1.0, 0.12, 0.16, 0.48))
-			draw_circle(off, 5.2, Color(1.0, 0.22, 0.24, 0.96))
-			draw_circle(off, 2.6, Color(1.0, 0.88, 0.88, 1.0))
+			draw_texture_rect(tex, Rect2(off.x - half, off.y - half, sz, sz), false)
 
 
 func _spawn_dread_slash(dir: Vector2) -> void:
