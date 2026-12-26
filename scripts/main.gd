@@ -998,12 +998,19 @@ func _build_chest_card(c: Dictionary, fallback_text: String) -> Dictionary:
 	}
 
 
+var _pending_chest_pulses: Array = []
+
+
 func _on_chest_reward_closed() -> void:
 	if not levelup_menu.visible and not pause_menu.visible \
 			and (forge_menu == null or not forge_menu.visible) \
 			and (shrine_menu == null or not shrine_menu.visible) \
 			and (cheat_menu == null or not cheat_menu.visible):
 		get_tree().paused = false
+	if hud != null and hud.has_method("pulse_loadout_slot"):
+		for p in _pending_chest_pulses:
+			hud.pulse_loadout_slot(str(p.get("kind", "")), str(p.get("id", "")))
+	_pending_chest_pulses.clear()
 
 
 func open_chest(pos: Vector2) -> void:
@@ -1011,6 +1018,7 @@ func open_chest(pos: Vector2) -> void:
 	Sfx.play("chest", -2.0)
 	if G.endless:
 		var cards: Array[Dictionary] = []
+		var endless_pulses: Array = []
 		var rewards: PackedStringArray = []
 		var icon_path := ""
 		var any_evo := false
@@ -1034,7 +1042,11 @@ func open_chest(pos: Vector2) -> void:
 			var r_text := apply_choice(c)
 			rewards.append(r_text)
 			cards.append(_build_chest_card(c, r_text))
+			var cid := str(c.get("id", ""))
+			if not cid.is_empty():
+				endless_pulses.append({"kind": kind, "id": cid})
 		if chest_reward_menu != null and not game_over and not won:
+			_pending_chest_pulses = endless_pulses
 			chest_reward_menu.open(cards)
 		else:
 			hud.show_chest_reward(L.f("toast.endless_chest_fmt", [" · ".join(rewards)]), icon_path, any_evo)
@@ -1056,6 +1068,7 @@ func open_chest(pos: Vector2) -> void:
 	elif kind == "new_passive" or kind == "passive":
 		icon_path = DB.passive_icon_path(str(c.get("id", "")))
 	if chest_reward_menu != null and not game_over and not won:
+		_pending_chest_pulses = [{"kind": kind, "id": str(c.get("id", ""))}]
 		chest_reward_menu.open([_build_chest_card(c, text)])
 	else:
 		hud.show_chest_reward(L.t("toast.chest") + " " + text, icon_path, kind == "evo")

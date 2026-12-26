@@ -578,5 +578,5 @@ Replaces the easy-to-miss top banner from `hud.show_chest_reward()` with a punch
 - [x] Added `scripts/ui/chest_reward_menu.gd` (reusing `UiKit` panel/dim helpers; `process_mode = PROCESS_MODE_ALWAYS`, rotating sunburst halo, icon flash pop, float bob).
 - [x] Updated `main.open_chest()` in `scripts/main.gd` to open the center card (supports 1 reward normally and 3 compact cards in Endless; keeps banner fallback if needed).
 - [x] Wired `0.35 s` input-guard delay, `Space`/`Enter`/`Esc`/tap dismiss, auto-close (`2.4 s` for normal chests; evolutions wait for explicit dismiss), and `debug_close()` helper for `--uitest`.
-- [ ] Optional polish: pulse the upgraded weapon's icon slot in `hud.gd` for `~1.2 s` after closing.
+- [x] Optional polish: pulse the upgraded weapon's icon slot in `hud.gd` for `~1.2 s` after closing.
 - [x] Added checks in `scripts/tools/ui_test.gd` (card opens on chest reward, pauses tree, closes cleanly and resumes tree).

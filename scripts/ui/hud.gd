@@ -22,6 +22,8 @@ var _kills_label: Label
 var _weapons_box: HBoxContainer
 var _passives_box: HBoxContainer
 var _elements_box: HBoxContainer
+var _slot_frame_base: Texture2D
+var _slot_frame_evo: Texture2D
 var _boss_panel: VBoxContainer
 var _boss_name: Label
 var _boss_bar: UiKit.FillBar
@@ -189,7 +191,7 @@ func _ready() -> void:
 	loadout.add_child(_weapons_box)
 	_passives_box = HBoxContainer.new()
 	_passives_box.add_theme_constant_override("separation", 4)
-	_passives_box.modulate = Color(1, 1, 1, 0.8)
+	_passives_box.modulate = Color(1, 1, 1, 0.92)
 	loadout.add_child(_passives_box)
 	_elements_box = HBoxContainer.new()
 	_elements_box.add_theme_constant_override("separation", 5)
@@ -408,6 +410,76 @@ func update_gauntlet_status() -> void:
 		_gauntlet_chip.visible = false
 
 
+func pulse_loadout_slot(kind: String, item_id: String, duration := 1.2) -> void:
+	if item_id.is_empty():
+		return
+	var box: HBoxContainer = null
+	var target_key := ""
+	if kind == "weapon" or kind == "new_weapon" or kind == "evo":
+		box = _weapons_box
+		target_key = "w:" + item_id
+	elif kind == "passive" or kind == "new_passive":
+		box = _passives_box
+		target_key = "p:" + item_id
+	else:
+		return
+	if box == null:
+		return
+	for slot in box.get_children():
+		if str(slot.get_meta("loadout_key", "")) == target_key:
+			var target: Control = slot.get_meta("pulse_target", slot.get_meta("icon", null))
+			if target == null or not is_instance_valid(target):
+				return
+			target.pivot_offset = target.custom_minimum_size * 0.5
+			var base_mod: Color = target.get_meta("base_modulate", target.modulate)
+			target.set_meta("base_modulate", base_mod)
+			var flash_col := Color(1.9, 1.65, 0.85, 1.0) if kind == "evo" else Color(1.65, 1.55, 1.15, 1.0)
+			var beats := 3
+			var half_beat := duration / float(beats * 2)
+			var tw := target.create_tween()
+			for _i in beats:
+				tw.tween_property(target, "scale", Vector2(1.24, 1.24), half_beat).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+				tw.parallel().tween_property(target, "modulate", flash_col, half_beat).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+				tw.tween_property(target, "scale", Vector2.ONE, half_beat).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+				tw.parallel().tween_property(target, "modulate", base_mod, half_beat).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+			return
+
+
+const SLOT_BOX_SIZE := Vector2(32, 32)
+const SLOT_ICON_PAD := 4
+
+
+func _make_loadout_box(is_evo: bool, icon: TextureRect) -> Control:
+	if _slot_frame_base == null:
+		_slot_frame_base = load("res://assets/sprites/UI/slot_frame_base.png")
+	if _slot_frame_evo == null:
+		_slot_frame_evo = load("res://assets/sprites/UI/slot_frame_evo.png")
+	var frame := Control.new()
+	frame.custom_minimum_size = SLOT_BOX_SIZE
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	frame.mouse_filter = Control.MOUSE_FILTER_PASS
+	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+	icon.offset_left = SLOT_ICON_PAD
+	icon.offset_top = SLOT_ICON_PAD
+	icon.offset_right = -SLOT_ICON_PAD
+	icon.offset_bottom = -SLOT_ICON_PAD
+	icon.custom_minimum_size = Vector2.ZERO
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	frame.add_child(icon)
+	var bg := TextureRect.new()
+	bg.texture = _slot_frame_evo if is_evo else _slot_frame_base
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	bg.modulate = Color(1.0, 1.0, 1.0, 0.94 if is_evo else 0.78)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(bg)
+	return frame
+
+
 func refresh_loadout() -> void:
 	# The icons are rebuilt from scratch, so the pointer may be over a slot
 	# that no longer exists -- drop the tooltip instead of leaving it stuck.
@@ -422,11 +494,11 @@ func refresh_loadout() -> void:
 			c.queue_free()
 	for id in G.weapons:
 		var slot := VBoxContainer.new()
+		slot.add_theme_constant_override("separation", 1)
 		var icon := TextureRect.new()
 		var is_evo_w: bool = G.evolved.has(id)
 		icon.texture = SpriteLib.weapon_icon(id, is_evo_w)
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.custom_minimum_size = Vector2(30, 30)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		if is_evo_w and not DB.WEAPON_EVO_ICON_FILES.has(id):
@@ -448,17 +520,22 @@ func refresh_loadout() -> void:
 				else:
 					_tapped_tip_key = k
 					_tooltip.show_weapon(id, int(G.weapons.get(id, 1)), G.evolved.has(id)))
-		slot.add_child(icon)
+		var frame := _make_loadout_box(is_evo_w, icon)
+		slot.set_meta("loadout_key", "w:" + str(id))
+		slot.set_meta("icon", icon)
+		slot.set_meta("pulse_target", frame)
+		slot.add_child(frame)
 		var lvl_text := str(G.weapons[id])
-		var l := UiText.label(lvl_text, 15, UiText.COL_GOLD if G.evolved.has(id) else UiText.COL_DIM, 2)
+		var l := UiText.label(lvl_text, 14, UiText.COL_GOLD if G.evolved.has(id) else UiText.COL_DIM, 2)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		slot.add_child(l)
 		_weapons_box.add_child(slot)
 	for id in G.passives:
 		var slot := VBoxContainer.new()
+		slot.add_theme_constant_override("separation", 1)
 		var icon := TextureRect.new()
 		icon.texture = SpriteLib.passive_icon(id)
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.custom_minimum_size = Vector2(24, 24)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		# Hover (desktop) or tap (mobile/touch) -> tooltip with passive rank & effect.
@@ -478,8 +555,14 @@ func refresh_loadout() -> void:
 				else:
 					_tapped_tip_key = k
 					_tooltip.show_passive(id, int(G.passives.get(id, 0))))
-		slot.add_child(icon)
-		slot.add_child(UiText.label(str(G.passives[id]), 14, UiText.COL_DIM, 2))
+		var frame := _make_loadout_box(false, icon)
+		slot.set_meta("loadout_key", "p:" + str(id))
+		slot.set_meta("icon", icon)
+		slot.set_meta("pulse_target", frame)
+		slot.add_child(frame)
+		var pl := UiText.label(str(G.passives[id]), 13, UiText.COL_DIM, 2)
+		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		slot.add_child(pl)
 		_passives_box.add_child(slot)
 	# Global Elemental Core slots (up to 2) + active Synergy pill.
 	if _elements_box != null:

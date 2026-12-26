@@ -56,10 +56,19 @@ func _make_label(size: int, col: Color, outline: int) -> Label:
 	return l
 
 
+func _set_evo_border(is_evo: bool) -> void:
+	if _panel == null:
+		return
+	_panel.accent_color = Color(0.98, 0.80, 0.24, 0.98) if is_evo else Color.TRANSPARENT
+	_panel.ornament_tint = Color.TRANSPARENT
+	_panel.tint = Color.WHITE
+
+
 ## Tooltip for a weapon: current level (or its evolution) plus the live stats.
 func show_weapon(id: String, lvl: int, evolved: bool) -> void:
 	if not DB.WEAPONS.has(id):
 		return
+	_set_evo_border(evolved)
 	var w: Dictionary = DB.WEAPONS[id]
 	var evo: Dictionary = w["evo"]
 	if evolved:
@@ -81,6 +90,7 @@ func show_weapon(id: String, lvl: int, evolved: bool) -> void:
 func show_passive(id: String, rank: int) -> void:
 	if not DB.PASSIVES.has(id):
 		return
+	_set_evo_border(false)
 	var p: Dictionary = DB.PASSIVES[id]
 	_title.text = str(p["name"])
 	_level.text = "Rank %d" % rank
@@ -94,6 +104,7 @@ func show_passive(id: String, rank: int) -> void:
 func show_element(elem_id: String) -> void:
 	if not DB.ELEMENTS.has(elem_id):
 		return
+	_set_evo_border(false)
 	var e: Dictionary = DB.ELEMENTS[elem_id]
 	_title.text = str(e["name"])
 	_level.text = "Global Core  -  All Weapons"
